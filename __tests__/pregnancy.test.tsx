@@ -36,6 +36,12 @@ describe("java e shtatzënisë", () => {
     expect(pregnancyProgress(null, NOW)).toBeNull();
   });
 
+  it("javë të plota, si te mjeku: 24 javë e 4 ditë = java 24 (jo 25)", () => {
+    expect(pregnancyProgress(ymd(inDays(108)), NOW)).toEqual({ week: 24, daysLeft: 108 });
+    expect(pregnancyProgress(ymd(inDays(1)), NOW)).toEqual({ week: 39, daysLeft: 1 });
+    expect(pregnancyProgress(ymd(inDays(274)), NOW)).toEqual({ week: 1, daysLeft: 274 });
+  });
+
   it("data e pritur: nga 2 javë më parë deri 10 muaj përpara", () => {
     expect(parseDueInput("01.03.2027", NOW)).toBe("2027-03-01");
     expect(parseDueInput("01.10.2026", NOW)).toBe("2026-10-01");
