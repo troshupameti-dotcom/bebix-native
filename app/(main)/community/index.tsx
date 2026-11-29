@@ -12,6 +12,7 @@ import { shadows } from "@/lib/shadows";
 import { PostCard } from "@/components/community/PostCard";
 import { SuggestedGroupsCard } from "@/components/community/SuggestedGroupsCard";
 import { ComposerPrompt, FeedEmpty, FeedSkeleton } from "@/components/community/FeedParts";
+import { LearnHome } from "@/components/learn/LearnHome";
 import { useCurrentUserId } from "@/lib/hooks/useCurrentUserId";
 import { logWarn } from "@/lib/log";
 import { useSpecialties } from "@/lib/community/useSpecialties";
@@ -73,6 +74,8 @@ export default function CommunityScreen() {
   const listRef = useRef<FlatList<CommunityPost>>(null);
   const myId = useCurrentUserId();
   const [scrolled, setScrolled] = useState(false);
+  /** Skeda "Mëso": vetëm këtu në ekran (jo filtër i postimeve), ndaj rrjedha s'preket. */
+  const [learnOpen, setLearnOpen] = useState(false);
 
   const [filters, setFiltersState] = useState<Filters>(NO_FILTERS);
   const { tab, topic, specialty, query } = filters;
@@ -287,7 +290,15 @@ export default function CommunityScreen() {
     void reload({ reset: true, spinner: false });
   }, [reload]);
 
-  function pickTab(next: FeedTab) {
+  function pickTab(next: FeedTab | "learn") {
+    if (next === "learn") {
+      setLearnOpen(true);
+      return;
+    }
+    if (learnOpen) {
+      setLearnOpen(false);
+      if (next === tab) return;
+    }
     if (next === tab) {
       listRef.current?.scrollToOffset({ offset: 0, animated: true });
       return;
@@ -324,11 +335,12 @@ export default function CommunityScreen() {
 
   // Në telefonat e ngushtë (≤ 340 pt) emrat e skedave dalin më të vegjël, që të mos priten ("Për mos…").
   const tabFont = winWidth <= 340 ? "text-[12.5px]" : "text-[14px]";
-  const tabs: { key: FeedTab; label: string }[] = [
+  const tabs: { key: FeedTab | "learn"; label: string }[] = [
     { key: "all", label: ageGroup ? t("community_tab_all") : t("community_tab_foryou") },
     ...(ageGroup ? [{ key: "age" as FeedTab, label: t("community_tab_age") }] : []),
     { key: "following", label: t("community_tab_following") },
     { key: "experts", label: t("community_tab_experts") },
+    { key: "learn", label: t("learn_tab") },
   ];
 
   const header = (
@@ -480,6 +492,7 @@ export default function CommunityScreen() {
 
       {/* Kërkimi lart, nën titull: gjithmonë i dukshëm, edhe kur rrjedha zbret poshtë. I hollë (rreth 38 pt), që të mos
           zërë vend; pa mbushjen e brendshme të Android-it, që e bënte më të trashë se te iPhone. */}
+      {learnOpen ? null : (
       <View className="pb-2">
         <View className="px-5">
           <View className="flex-row items-center bg-surface border border-cream-line rounded-xl px-3" style={{ height: 38 }}>
@@ -502,11 +515,12 @@ export default function CommunityScreen() {
           </View>
         </View>
       </View>
+      )}
 
       {/* Skedat rrinë të ngulura: duken gjithmonë, edhe kur rrjedha ka zbritur poshtë. Vija nën skedën e zgjedhur. */}
       <View className="flex-row border-b border-cream-line px-3" accessibilityRole="tablist">
         {tabs.map((tb) => {
-          const on = tab === tb.key;
+          const on = learnOpen ? tb.key === "learn" : tab === tb.key;
           return (
             <Pressable key={tb.key} onPress={() => pickTab(tb.key)} accessibilityRole="tab" accessibilityState={{ selected: on }} className="flex-1 items-center pt-1" style={{ minHeight: 44 }}>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className={`py-2 ${tabFont} ${on ? "font-bodySemibold text-ink" : "font-bodyMedium text-ink-faint"}`}>
@@ -518,6 +532,13 @@ export default function CommunityScreen() {
         })}
       </View>
 
+      {learnOpen ? (
+        <LearnHome
+          onOpenArticle={(id) => router.push(`/community/learn/article/${id}`)}
+          onOpenCategory={(kind) => router.push(`/community/learn/${kind}`)}
+          onOpenRisk={() => router.push("/community/learn/risk")}
+        />
+      ) : (
       <FlatList
         ref={listRef}
         data={feedLoading || failed ? [] : posts}
@@ -558,8 +579,9 @@ export default function CommunityScreen() {
         initialNumToRender={6}
         windowSize={7}
       />
+      )}
 
-      {newPosts && (
+      {newPosts && !learnOpen && (
         <View pointerEvents="box-none" className="absolute top-40 left-0 right-0 items-center">
           <Pressable
             onPress={showNewPosts}
@@ -573,7 +595,7 @@ export default function CommunityScreen() {
       )}
 
       {/* Butoni rrethor del vetëm kur fusha "Ndaj diçka…" s'duket (ke zbritur poshtë, ose skeda s'e ka). */}
-      {scrolled || filtering || (tab !== "all" && tab !== "age") ? (
+      {!learnOpen && (scrolled || filtering || (tab !== "all" && tab !== "age")) ? (
         <Pressable
           onPress={() => router.push("/community/new")}
           style={shadows.softLg}
