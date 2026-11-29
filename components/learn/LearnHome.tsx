@@ -1,16 +1,15 @@
 import { useMemo, type ReactNode } from "react";
-import { View, Text, ScrollView, Pressable, ActivityIndicator, useWindowDimensions } from "react-native";
+import { View, Text, ScrollView, Pressable, useWindowDimensions } from "react-native";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { TONES, useTone } from "@/lib/theme/tone";
 import { Icon } from "@/components/ui/Icon";
-import { useActiveChild } from "@/lib/age/useActiveChild";
-import { learnProgress, LEARN_MAX_MONTH, LEARN_MAX_WEEK } from "@/lib/learn/dates";
-import { useToday } from "@/lib/learn/useToday";
+import { LEARN_MAX_MONTH, LEARN_MAX_WEEK } from "@/lib/learn/dates";
+import { useLearnProgress } from "@/lib/learn/useLearnProgress";
 import { useLearnData } from "@/lib/learn/useLearnData";
 import { phaseOf, pickHero, readingMinutes, visibleCategories, type LearnCategory } from "@/lib/learn/select";
-import type { LearnLang } from "@/lib/learn/types";
 import { ProgressRing } from "./ProgressRing";
+import { LearnLoadState, PrimaryButton, StaleNote, useLearnLang } from "./parts";
 
 type Props = {
   onOpenArticle: (id: string) => void;
@@ -26,13 +25,10 @@ type Props = {
  * Përmbajtja vjen vetëm nga Supabase (e publikuar); këtu s'ka asnjë tekst mjekësor.
  */
 export function LearnHome({ onOpenArticle, onOpenCategory, onOpenRisk, onSetDate }: Props) {
-  const { t, lang: appLang } = useTranslation();
-  const lang: LearnLang = appLang === "en" ? "en" : "sq";
-  const theme = useThemeColors();
+  const { t } = useTranslation();
+  const lang = useLearnLang();
   const { height } = useWindowDimensions();
-  const today = useToday();
-  const { child } = useActiveChild();
-  const progress = useMemo(() => learnProgress(child, today), [child, today]);
+  const progress = useLearnProgress();
   const { data, status, stale, reload } = useLearnData();
 
   const phase = phaseOf(progress);
@@ -82,20 +78,8 @@ export function LearnHome({ onOpenArticle, onOpenCategory, onOpenRisk, onSetDate
           {leftText ? <Text className="font-bodyMedium text-sm text-ink-soft mt-2">{leftText}</Text> : null}
         </View>
 
-        {!data && status === "loading" ? (
-          <ActivityIndicator className="mt-8" color={theme.olive} />
-        ) : !data && status === "error" ? (
-          <View className="items-center mt-8">
-            <Text className="font-body text-[15px] text-ink-soft text-center">{t("learn_load_failed")}</Text>
-            <Pressable
-              onPress={reload}
-              accessibilityRole="button"
-              className="mt-3 px-6 rounded-full border border-cream-line bg-surface items-center justify-center"
-              style={{ minHeight: 44 }}
-            >
-              <Text className="font-bodySemibold text-sm text-ink">{t("learn_retry")}</Text>
-            </Pressable>
-          </View>
+        {!data ? (
+          <LearnLoadState status={status} onRetry={reload} />
         ) : (
           <View>
             {hero ? (
@@ -130,7 +114,7 @@ export function LearnHome({ onOpenArticle, onOpenCategory, onOpenRisk, onSetDate
               </View>
             ) : null}
 
-            {stale ? <Text className="font-body text-xs text-ink-faint text-center mt-4">{t("learn_offline_copy")}</Text> : null}
+            <StaleNote stale={stale} />
           </View>
         )}
       </View>
@@ -150,19 +134,6 @@ export function LearnHome({ onOpenArticle, onOpenCategory, onOpenRisk, onSetDate
         <RiskPill label={t("learn_risk")} onPress={onOpenRisk} />
       </View>
     </View>
-  );
-}
-
-function PrimaryButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      className="mt-5 px-10 rounded-full bg-olive items-center justify-center"
-      style={{ minHeight: 48 }}
-    >
-      <Text className="font-bodySemibold text-[15px] text-on-accent">{label}</Text>
-    </Pressable>
   );
 }
 
