@@ -135,16 +135,17 @@ describe("shenjat e rrezikut", () => {
     risk({ id: "p1", level: "emergency", phase: "postpartum", text: "PLACEHOLDER pas lindjes" }),
   ];
 
-  it("dy nivelet, vetëm për fazën e sotme; burimet nga baza; pa buton urgjence pa numër të konfirmuar", async () => {
+  it("dy nivelet, vetëm për fazën e sotme; burimet nga baza; 'Thirr urgjencën · 112' thërret 112", async () => {
     fakeSupabase().tables.learn_risk_signs = RISKS;
     const r = await renderScreen(<RiskScreen />);
     await settle();
     const text = visibleText(r.root);
-    for (const s of ["Shenjat e rrezikut", "Thirr urgjencën menjëherë", "PLACEHOLDER urgjencë", "Thirr mjekun sot", "PLACEHOLDER sot", "Burimi: CDC, NHS", "Thirr mjekun tënd"]) {
+    for (const s of ["Shenjat e rrezikut", "Thirr urgjencën menjëherë", "PLACEHOLDER urgjencë", "Thirr mjekun sot", "PLACEHOLDER sot", "Burimi: CDC, NHS", "Thirr mjekun tënd", "Thirr urgjencën · 112"]) {
       expect(text).toContain(s);
     }
     expect(text).not.toContain("PLACEHOLDER pas lindjes");
-    expect(text.some((s) => s.startsWith("Thirr urgjencën ·"))).toBe(false);
+    await press(r.root, "Thirr urgjencën · 112");
+    expect(openURL).toHaveBeenCalledWith("tel:112");
   });
 
   it("pa internet: 'Provo prapë', por 'Thirr mjekun tënd' mbetet", async () => {
