@@ -161,34 +161,8 @@ export default function HospitalBagScreen() {
           </View>
         </View>
 
-        <Text className="mt-5 font-bodySemibold text-[15px] text-ink">{t("bag_suggested")}</Text>
-        {phase === "hospital"
-          ? GROUPS.map((g) => (
-              <View key={g.id} className="mt-3">
-                <Text className="font-bodyMedium text-[13px] text-ink-soft">{t(g.label)}</Text>
-                {suggested.filter((i) => i.group === g.id).map((item) => row(item.id, t(`bag_item_${item.id}` as TranslationKey)))}
-              </View>
-            ))
-          : suggested.map((item) => row(item.id, t(`bag_item_${item.id}` as TranslationKey), item.shopQuery ? shopLink(item.shopQuery) : null))}
-
-        <Text className="mt-6 font-bodySemibold text-[15px] text-ink">{t("bag_yours")}</Text>
-        {own.map((c) =>
-          row(
-            c.id,
-            c.label,
-            <Pressable
-              onPress={() => {
-                haptics.select();
-                update(removeCustomItem(state, c.id));
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={`${t("bag_remove")}: ${c.label}`}
-              hitSlop={10}
-            >
-              <Icon name="close" size={16} color={tones.inkSoft} />
-            </Pressable>,
-          ),
-        )}
+        {/* Shtimi rri lart, para listave: s'duhet lëvizur deri në fund për të shkruar një send. */}
+        <Text className="mt-5 font-bodySemibold text-[15px] text-ink">{t("bag_yours")}</Text>
         <View className="mt-2 flex-row items-center gap-2">
           <TextInput
             value={draft}
@@ -214,6 +188,34 @@ export default function HospitalBagScreen() {
             <Text className="font-bodySemibold text-[14.5px] text-on-accent">{t("bag_add")}</Text>
           </Pressable>
         </View>
+        {/* Më i riu sipër, aty ku sapo u shkrua. */}
+        {[...own].reverse().map((c) =>
+          row(
+            c.id,
+            c.label,
+            <Pressable
+              onPress={() => {
+                haptics.select();
+                update(removeCustomItem(state, c.id));
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`${t("bag_remove")}: ${c.label}`}
+              hitSlop={10}
+            >
+              <Icon name="close" size={16} color={tones.inkSoft} />
+            </Pressable>,
+          ),
+        )}
+
+        <Text className="mt-6 font-bodySemibold text-[15px] text-ink">{t("bag_suggested")}</Text>
+        {phase === "hospital"
+          ? GROUPS.map((g) => (
+              <View key={g.id} className="mt-3">
+                <Text className="font-bodyMedium text-[13px] text-ink-soft">{t(g.label)}</Text>
+                {suggested.filter((i) => i.group === g.id).map((item) => row(item.id, t(`bag_item_${item.id}` as TranslationKey)))}
+              </View>
+            ))
+          : suggested.map((item) => row(item.id, t(`bag_item_${item.id}` as TranslationKey), item.shopQuery ? shopLink(item.shopQuery) : null))}
 
         <Pressable
           onPress={() => {

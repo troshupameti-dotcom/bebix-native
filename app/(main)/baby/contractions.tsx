@@ -4,14 +4,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { Timer } from "lucide-react-native";
 import { BackButton } from "@/components/ui/BackButton";
-import { useTones } from "@/lib/theme/tone";
+import { TONES, useTones } from "@/lib/theme/tone";
 import { shadows } from "@/lib/shadows";
 import { haptics } from "@/lib/haptics";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { clockTime } from "@/lib/dateUtils";
 import {
   activeContraction, durationSec, formatSec, intervalSec, loadContractions, saveContractions, startContraction,
-  stopContraction, summarizeContractions, type Contraction,
+  stopContraction, stopwatch, summarizeContractions, type Contraction,
 } from "@/lib/parent/pregnancyTools";
 
 /**
@@ -93,36 +93,46 @@ export default function ContractionsScreen() {
       <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingBottom: 32 }}>
         <Text className="font-body text-[14px] leading-5 text-ink-soft">{t("contr_intro")}</Text>
 
-        <Pressable
-          onPress={toggle}
-          disabled={!list}
-          accessibilityRole="button"
-          accessibilityState={{ selected: !!active }}
-          style={({ pressed }) => [
-            shadows.soft,
-            {
-              backgroundColor: active ? tones.purple.tint : tones.purple.tintBg,
-              minHeight: 112,
-              marginTop: 20,
-              borderRadius: 28,
-              paddingHorizontal: 16,
-              paddingVertical: 20,
-              alignItems: "center",
-              justifyContent: "center",
-              transform: [{ scale: pressed ? 0.98 : 1 }],
-            },
-          ]}
-        >
-          <Timer size={28} color={active ? "#FFFFFF" : tones.purple.tint} strokeWidth={2} />
-          <Text className="mt-2 font-bodySemibold text-[17px]" style={{ color: active ? "#FFFFFF" : tones.ink }}>
-            {active ? t("contr_stop") : t("contr_start")}
+        {/* Kronometri: ora e madhe (00:00 kur s'po mat) dhe një buton i rrumbullakët Fillo / Ndalo. */}
+        <View style={shadows.soft} className="mt-5 items-center rounded-[28px] bg-surface px-4 pb-6 pt-5">
+          <Text className="font-bodyMedium text-[13px] text-ink-soft">
+            {active ? t("contr_hint_running") : t("contr_hint_idle")}
           </Text>
-          {active ? (
-            <Text accessibilityLiveRegion="polite" className="mt-1 font-display text-[26px]" style={{ color: "#FFFFFF" }}>
-              {t("contr_running", { t: formatSec(durationSec(active, now)) })}
+          <Text
+            accessibilityLiveRegion="polite"
+            accessibilityLabel={active ? t("contr_running", { t: formatSec(durationSec(active, now)) }) : undefined}
+            maxFontSizeMultiplier={1.2}
+            className="mt-1 font-display text-ink"
+            style={{ fontSize: 64, lineHeight: 74, fontVariant: ["tabular-nums"] }}
+          >
+            {stopwatch(active ? durationSec(active, now) : 0)}
+          </Text>
+          <Pressable
+            onPress={toggle}
+            disabled={!list}
+            accessibilityRole="button"
+            accessibilityLabel={active ? t("contr_stop") : t("contr_start")}
+            style={({ pressed }) => [
+              shadows.soft,
+              {
+                // Ngjyra e plotë e tonit në të dyja temat, që teksti i bardhë të lexohet.
+                backgroundColor: active ? TONES.orange.tint : TONES.green.tint,
+                width: 120,
+                height: 120,
+                borderRadius: 60,
+                marginTop: 16,
+                alignItems: "center",
+                justifyContent: "center",
+                transform: [{ scale: pressed ? 0.96 : 1 }],
+              },
+            ]}
+          >
+            <Timer size={26} color="#FFFFFF" strokeWidth={2} />
+            <Text maxFontSizeMultiplier={1.3} className="mt-1 font-bodySemibold text-[18px]" style={{ color: "#FFFFFF" }}>
+              {active ? t("contr_btn_stop") : t("contr_btn_start")}
             </Text>
-          ) : null}
-        </Pressable>
+          </Pressable>
+        </View>
 
         {summary && summary.count > 0 ? (
           <View style={shadows.soft} className="mt-5 rounded-2xl bg-surface p-4">

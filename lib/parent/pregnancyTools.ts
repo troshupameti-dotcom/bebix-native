@@ -137,6 +137,15 @@ export function summarizeContractions(list: Contraction[], now: Date = new Date(
 }
 
 /** "1:05" ose "45 s". */
+/** Ora e kronometrit të kontraksioneve: "00:00", "01:05", pas një ore "1:02:05". */
+export function stopwatch(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(s % 60)}` : `${pad(m)}:${pad(s % 60)}`;
+}
+
 export function formatSec(sec: number): string {
   if (sec < 60) return `${sec} s`;
   const m = Math.floor(sec / 60);

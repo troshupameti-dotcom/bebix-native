@@ -39,6 +39,8 @@ export default function CreateProfileScreen() {
   const [kind, setKind] = useState<Kind | null>(null);
   const [step, setStep] = useState<Step>("kind");
   const [babyName, setBabyName] = useState("");
+  // "Pres bebe": shumë prindër s'e kanë vendosur ende emrin, prandaj pyetet para se të kërkohet.
+  const [nameDecided, setNameDecided] = useState<boolean | null>(null);
   const [parentName, setParentName] = useState("");
   const [dobInput, setDobInput] = useState("");
   // "Pres bebe": vetëm muaji i pritur, se ditën e saktë s'e di askush.
@@ -66,7 +68,12 @@ export default function CreateProfileScreen() {
 
   function handleNext() {
     setError(null);
-    if (step === "baby" && !babyName.trim()) {
+    if (step === "baby" && kind === "expecting" && nameDecided === null) {
+      setError(t("onb_name_decided_required"));
+      return;
+    }
+    const nameNeeded = kind !== "expecting" || nameDecided === true;
+    if (step === "baby" && nameNeeded && !babyName.trim()) {
       setError(t("create_profile_error_baby_name"));
       return;
     }
@@ -95,7 +102,7 @@ export default function CreateProfileScreen() {
   async function handleFinish() {
     const babyDob = kind === "born" ? parseDobInput(dobInput) : null;
     const babyDueDate = kind === "expecting" && dueMonth ? dueFromMonth(dueMonth) : null;
-    const name = kind === "none" ? "" : babyName.trim();
+    const name = kind === "none" || (kind === "expecting" && nameDecided !== true) ? "" : babyName.trim();
 
     // Edhe në telefon menjëherë (jo vetëm te serveri pas regjistrimit): Cilësimet e bebit i shohin që në hapjen e parë.
     const [y, m, d] = (babyDob ?? "").split("-").map(Number);
@@ -114,11 +121,16 @@ export default function CreateProfileScreen() {
 
   const title: Record<Exclude<Step, "done">, string> = {
     kind: t("onb_kind_title"),
-    baby: t("create_profile_step_baby_title"),
+    baby: kind === "expecting" ? t("onb_name_decided_title") : t("create_profile_step_baby_title"),
     parent: t("create_profile_step_parent_title"),
     date: kind === "expecting" ? t("onb_due_month_title") : t("create_profile_step_dob_title"),
   };
-  const sub = step === "date" && kind === "expecting" ? t("onb_due_month_sub") : t("create_profile_step_sub");
+  const sub =
+    step === "date" && kind === "expecting"
+      ? t("onb_due_month_sub")
+      : step === "baby" && kind === "expecting"
+        ? t("onb_name_decided_sub")
+        : t("create_profile_step_sub");
 
   return (
     <SafeAreaView className="flex-1 bg-cream" edges={["top", "bottom"]}>
@@ -169,7 +181,42 @@ export default function CreateProfileScreen() {
                     ))}
                   </View>
                 )}
-                {step === "baby" && (
+                {step === "baby" && kind === "expecting" && (
+                  <View style={{ gap: 12 }}>
+                    {([true, false] as const).map((yes) => (
+                      <Pressable
+                        key={String(yes)}
+                        onPress={() => {
+                          setNameDecided(yes);
+                          setError(null);
+                        }}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: nameDecided === yes }}
+                        style={{ borderRadius: 18, borderWidth: 1, paddingHorizontal: 18, paddingVertical: 16 }}
+                        className={nameDecided === yes ? "border-olive bg-olive/10" : "border-cream-line bg-surface"}
+                      >
+                        <Text className="font-bodySemibold text-[16px] text-ink">{yes ? t("onb_name_decided_yes") : t("onb_name_decided_no")}</Text>
+                      </Pressable>
+                    ))}
+                    {nameDecided === true ? (
+                      <View className="mt-2">
+                        <AuthInput
+                          label={t("create_profile_baby_name_label")}
+                          placeholder={t("create_profile_baby_name_ph")}
+                          value={babyName}
+                          error={error ?? undefined}
+                          onChangeText={setBabyName}
+                          autoFocus
+                        />
+                      </View>
+                    ) : error ? (
+                      <Text accessibilityRole="alert" className="font-body text-[13px] text-orange">
+                        {error}
+                      </Text>
+                    ) : null}
+                  </View>
+                )}
+                {step === "baby" && kind !== "expecting" && (
                   <AuthInput
                     label={t("create_profile_baby_name_label")}
                     placeholder={t("create_profile_baby_name_ph")}

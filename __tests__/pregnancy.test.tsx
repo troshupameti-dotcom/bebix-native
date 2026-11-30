@@ -122,6 +122,12 @@ describe("onboarding-u", () => {
     const r = await renderScreen(<CreateProfile />);
     const type = async (v: string) => act(async () => { r.root.findByType(TextInput).props.onChangeText(v); });
     await press(r.root, "Pres bebe");
+    // Emri s'kërkohet pa pyetur: shumë prindër s'e kanë vendosur ende.
+    expect(visibleText(r.root)).toContain("A e ke vendosur emrin e bebes?");
+    expect(r.root.findAllByType(TextInput)).toHaveLength(0);
+    await press(r.root, "Vazhdo");
+    expect(visibleText(r.root)).toContain("Zgjidh njërën për të vazhduar.");
+    await press(r.root, "Po, e kemi vendosur");
     await type("Bebi");
     await press(r.root, "Vazhdo");
     await type("Mami");
@@ -140,6 +146,25 @@ describe("onboarding-u", () => {
     await press(r.root, "Krijo llogarinë");
     const pending = await getPendingProfile();
     expect(pending).toMatchObject({ babyName: "Bebi", babyDob: null, babyDueDate: `${m.year}-${pad(m.month + 1)}-15` });
+  });
+
+  it("“Pres bebe” → “Jo ende”: pa emër bebeje, kalon te prindi", async () => {
+    const r = await renderScreen(<CreateProfile />);
+    await press(r.root, "Pres bebe");
+    await press(r.root, "Jo ende");
+    expect(r.root.findAllByType(TextInput)).toHaveLength(0);
+    await press(r.root, "Vazhdo");
+    expect(visibleText(r.root)).toContain("Si quhesh?");
+    await act(async () => { r.root.findByType(TextInput).props.onChangeText("Mami"); });
+    await press(r.root, "Vazhdo");
+    const m = dueMonthOptions()[2];
+    const months = "Janar,Shkurt,Mars,Prill,Maj,Qershor,Korrik,Gusht,Shtator,Tetor,Nëntor,Dhjetor".split(",");
+    await act(async () => {
+      r.root.find((n) => n.props.accessibilityLabel === `${months[m.month]} ${m.year}` && typeof n.props.onPress === "function").props.onPress();
+    });
+    await press(r.root, "Vazhdo");
+    await press(r.root, "Krijo llogarinë");
+    expect(await getPendingProfile()).toMatchObject({ parentName: "Mami", babyName: "", babyDob: null });
   });
 
   it("“S'kam ende fëmijë”: vetëm emri i prindit, pa bebe dhe pa data", async () => {
