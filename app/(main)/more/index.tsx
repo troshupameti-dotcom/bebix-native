@@ -5,7 +5,7 @@ import { useRouter, useScrollToTop } from "expo-router";
 import Constants from "expo-constants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  Baby, Bell, BookOpen, Bookmark, ChevronRight, CloudMoon, Contrast, FileText, Gift, Heart, Info, Languages, LifeBuoy, LogOut, Package, Search, ShieldCheck, Sparkles, Stethoscope, Trash, UserRound, Users, X, type LucideIcon,
+  Baby, Bell, BookOpen, Bookmark, CalendarDays, ChevronRight, CloudMoon, Contrast, FileText, Gift, Heart, Info, Languages, LifeBuoy, LogOut, Package, Search, ShieldCheck, Sparkles, Stethoscope, Trash, UserRound, Users, X, type LucideIcon,
 } from "lucide-react-native";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -24,6 +24,8 @@ import { IconTile, TILE_COLORS } from "@/components/settings/IconTile";
 import { useIsAdmin } from "@/lib/admin/access";
 import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
 import { setScreenshotMode, useScreenshotMode } from "@/lib/demo/screenshotMode";
+import { useActiveChild } from "@/lib/age/useActiveChild";
+import { useHouseholdRole } from "@/lib/hooks/useHouseholdRole";
 
 type Row = {
   key: string;
@@ -168,6 +170,11 @@ export default function MoreScreen() {
   const [whatsNewSeen, setWhatsNewSeen] = useState(true);
   // Paneli i adminit shfaqet vetëm për llogaritë te tabela `admins`.
   const isAdmin = useIsAdmin() === true;
+  // "Mëso": data e pritur dhe "Bebja lindi", për prindin me llogari, para lindjes.
+  const { child } = useActiveChild();
+  const householdRole = useHouseholdRole();
+  const canEditDates = !!provider && householdRole !== "viewer" && !child.birthDate;
+  const hasDue = !!child.dueDate;
 
   useEffect(() => {
     let alive = true;
@@ -246,6 +253,12 @@ export default function MoreScreen() {
             onPress: () => router.push("/more/language"),
           },
           { key: "children", icon: Baby, color: C.pink, label: t("children_title"), keywords: "femijet femije shto premium children kids add", onPress: () => router.push("/more/children") },
+          ...(canEditDates
+            ? [{ key: "dueDate", icon: CalendarDays, color: C.purple, label: t("more_learn_due"), keywords: "data e pritur shtatzeni java meso due date pregnancy week", onPress: () => router.push("/more/due-date") }]
+            : []),
+          ...(canEditDates && hasDue
+            ? [{ key: "babyBorn", icon: Heart, color: C.pink, label: t("more_learn_born"), keywords: "lindi lindja datelindja bebja born birth", onPress: () => router.push("/more/baby-born") }]
+            : []),
           { key: "family", icon: Users, color: C.green, label: t("family_title"), keywords: "partneri gjyshrit ftese anetare family invite", onPress: () => router.push("/more/family") },
         ],
       },
@@ -272,7 +285,7 @@ export default function MoreScreen() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, language, state.darkMode, night.prefs.auto, provider, whatsNewSeen]
+    [t, language, state.darkMode, night.prefs.auto, provider, whatsNewSeen, canEditDates, hasDue]
   );
 
   const results = useMemo(

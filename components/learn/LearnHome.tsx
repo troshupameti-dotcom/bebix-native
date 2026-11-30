@@ -1,35 +1,61 @@
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { View, Text, ScrollView, Pressable, useWindowDimensions } from "react-native";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { TONES, useTone } from "@/lib/theme/tone";
 import { Icon } from "@/components/ui/Icon";
-import { LEARN_MAX_MONTH, LEARN_MAX_WEEK } from "@/lib/learn/dates";
-import { useLearnProgress } from "@/lib/learn/useLearnProgress";
+import { LEARN_MAX_MONTH, LEARN_MAX_WEEK, shouldShowBirthPrompt } from "@/lib/learn/dates";
+import { useCanEditLearnDates, useLearnDates } from "@/lib/learn/useLearnProgress";
 import { useLearnData } from "@/lib/learn/useLearnData";
+import { loadLearnLocal, saveLearnLocal } from "@/lib/learn/storage";
 import { phaseOf, pickHero, readingMinutes, visibleCategories, type LearnCategory } from "@/lib/learn/select";
 import { ProgressRing } from "./ProgressRing";
+import { DueDateForm } from "./DueDateForm";
+import { BirthPromptSheet } from "./BirthPromptSheet";
 import { LearnLoadState, PrimaryButton, StaleNote, useLearnLang } from "./parts";
 
 type Props = {
   onOpenArticle: (id: string) => void;
   onOpenCategory: (kind: LearnCategory) => void;
   onOpenRisk: () => void;
-  /** Rrota e datës (faza 6); pa të, butoni s'shfaqet. */
-  onSetDate?: () => void;
+  /** Mysafiri s'ka ku ta ruajë datën: e çon te hyrja. */
+  onSignIn?: () => void;
 };
+
+/** "A lindi bebja?" del më së shumti një herë për çdo hapje të app-it. */
+let birthPromptShown = false;
+export function __resetBirthPromptForTests() {
+  birthPromptShown = false;
+}
 
 /**
  * Kreu i "Mëso" te Komuniteti: rrethi i javës (ose i muajit pas lindjes), karta e kësaj jave, dy pllaka dhe
- * "Shenjat e rrezikut", që rri poshtë, gjithmonë e dukshme pa lëvizur faqen.
+ * "Shenjat e rrezikut", që rri poshtë, gjithmonë e dukshme pa lëvizur faqen. Pa data: "Kur pritet bebja?" me rrotën.
  * Përmbajtja vjen vetëm nga Supabase (e publikuar); këtu s'ka asnjë tekst mjekësor.
  */
-export function LearnHome({ onOpenArticle, onOpenCategory, onOpenRisk, onSetDate }: Props) {
+export function LearnHome({ onOpenArticle, onOpenCategory, onOpenRisk, onSignIn }: Props) {
   const { t } = useTranslation();
   const lang = useLearnLang();
   const { height } = useWindowDimensions();
-  const progress = useLearnProgress();
+  const { child, childId, today, progress } = useLearnDates();
+  const { userId, canEdit } = useCanEditLearnDates();
   const { data, status, stale, reload } = useLearnData();
+
+  // "A lindi bebja?": data e pritur ka kaluar, pa datëlindje, dhe "Jo ende" s'u shtyp në 3 ditët e fundit.
+  const [birthPrompt, setBirthPrompt] = useState(false);
+  const duePassed = progress.mode === "pregnancy" && progress.duePassed;
+  useEffect(() => {
+    if (birthPromptShown || !canEdit || !duePassed) return;
+    let alive = true;
+    void loadLearnLocal(userId).then((local) => {
+      if (!alive || birthPromptShown || !shouldShowBirthPrompt(child, local.birthPromptDismissedAt, today)) return;
+      birthPromptShown = true;
+      setBirthPrompt(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [canEdit, duePassed, userId, child, today]);
 
   const phase = phaseOf(progress);
   const hero = useMemo(() => (data ? pickHero(data.content, progress, lang) : null), [data, progress, lang]);
@@ -41,10 +67,18 @@ export function LearnHome({ onOpenArticle, onOpenCategory, onOpenRisk, onSetDate
 
   let body: ReactNode;
   if (progress.mode === "onboarding") {
-    body = (
+    body = canEdit ? (
+      <DueDateForm childId={childId} initialDue={null} today={today} />
+    ) : (
+      // Mysafiri (pa llogari) ose gjyshërit (vetëm shikim): data s'ruhet dot nga ky telefon.
       <View className="flex-1 items-center justify-center py-10">
         <Text className="font-display text-[26px] leading-8 text-ink text-center">{t("learn_onboarding_title")}</Text>
-        {onSetDate ? <PrimaryButton label={t("learn_set_date")} onPress={onSetDate} /> : null}
+        {!userId ? (
+          <>
+            <Text className="font-body text-[15px] leading-[22px] text-ink-soft text-center mt-2">{t("learn_guest_dates")}</Text>
+            {onSignIn ? <PrimaryButton label={t("learn_sign_in")} onPress={onSignIn} /> : null}
+          </>
+        ) : null}
       </View>
     );
   } else {
@@ -133,6 +167,16 @@ export function LearnHome({ onOpenArticle, onOpenCategory, onOpenRisk, onSetDate
       <View className="px-5 pt-2 pb-3 items-center">
         <RiskPill label={t("learn_risk")} onPress={onOpenRisk} />
       </View>
+      {birthPrompt ? (
+        <BirthPromptSheet
+          today={today}
+          onClose={() => setBirthPrompt(false)}
+          onNotYet={() => {
+            setBirthPrompt(false);
+            void saveLearnLocal(userId, { birthPromptDismissedAt: new Date().toISOString() });
+          }}
+        />
+      ) : null}
     </View>
   );
 }

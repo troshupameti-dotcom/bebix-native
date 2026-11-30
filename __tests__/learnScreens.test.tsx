@@ -53,7 +53,7 @@ const press = (root: Parameters<typeof button>[0], label: string) => act(async (
 let openURL: jest.SpyInstance;
 beforeEach(async () => {
   __resetLearnMemoryForTests();
-  openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+  openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
   await pregnantChild();
   fakeSupabase().tables.learn_content = CONTENT;
   fakeSupabase().tables.learn_risk_signs = [];

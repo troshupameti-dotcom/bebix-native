@@ -32,22 +32,26 @@ export function PrimaryButton({
   label,
   onPress,
   chevron = false,
+  disabled = false,
   className = "mt-5 px-10",
 }: {
   label: string;
   onPress: () => void;
   chevron?: boolean;
+  disabled?: boolean;
   /** Vetëm hapësira (p.sh. "mt-8"). */
   className?: string;
 }) {
   const theme = useThemeColors();
   return (
     <Pressable
-      onPress={onPress}
+      onPress={disabled ? undefined : onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled }}
       className={`${className} flex-row rounded-full bg-olive items-center justify-center active:opacity-80`}
-      style={{ minHeight: 48 }}
+      style={{ minHeight: 48, opacity: disabled ? 0.45 : 1 }}
     >
       <Text className="font-bodySemibold text-[15px] text-on-accent">{label}</Text>
       {chevron ? (

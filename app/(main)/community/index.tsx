@@ -537,6 +537,7 @@ export default function CommunityScreen() {
           onOpenArticle={(id) => router.push(`/community/learn/article/${id}`)}
           onOpenCategory={(kind) => router.push(`/community/learn/${kind}`)}
           onOpenRisk={() => router.push("/community/learn/risk")}
+          onSignIn={() => router.push({ pathname: "/(auth)/login", params: { redirect: "/community" } })}
         />
       ) : (
       <FlatList
