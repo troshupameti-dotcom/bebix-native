@@ -110,7 +110,7 @@ export default function LearnRiskScreen() {
           <Text className="font-bodySemibold text-[16px] text-cream">{t("learn_call_doctor")}</Text>
         </Pressable>
         {phone ? (
-          <View className="flex-row items-center justify-center mt-1">
+          <View className="flex-row flex-wrap items-center justify-center mt-1">
             <Text className="font-body text-[13px] text-ink-soft">{t("learn_doctor_saved", { phone })}</Text>
             <Pressable
               onPress={() => setSheet("edit")}

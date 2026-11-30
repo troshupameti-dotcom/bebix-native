@@ -60,8 +60,8 @@ export function LearnHome({ onOpenArticle, onOpenCategory, onOpenRisk, onSignIn 
   const phase = phaseOf(progress);
   const hero = useMemo(() => (data ? pickHero(data.content, progress, lang) : null), [data, progress, lang]);
   const categories = useMemo(() => (data ? visibleCategories(data.content, phase, lang) : []), [data, phase, lang]);
-  // Rrethi zvogëlohet në telefonat e ulët (360×640), që "Shenjat e rrezikut" të mbetet në ekran.
-  const ringSize = Math.round(Math.min(220, Math.max(150, height * 0.27)));
+  // Rrethi zvogëlohet në telefonat e ulët (360×640), që karta e javës dhe "Lexo" të dalin pa lëvizur faqen.
+  const ringSize = Math.round(Math.min(220, Math.max(150, height * 0.23)));
 
   const catLabel = (k: LearnCategory) => (k === "normal_or_not" ? t("learn_cat_normal") : t("learn_cat_myth"));
 
@@ -137,10 +137,11 @@ export function LearnHome({ onOpenArticle, onOpenCategory, onOpenRisk, onSignIn 
                     key={k}
                     onPress={() => onOpenCategory(k)}
                     accessibilityRole="button"
-                    className="flex-1 rounded-full bg-surface border border-cream-line items-center justify-center px-3"
+                    className="flex-1 rounded-full bg-surface border border-cream-line items-center justify-center px-3 py-2"
                     style={{ minHeight: 46 }}
                   >
-                    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="font-bodyMedium text-[14px] text-ink">
+                    {/* Me shkronja të mëdha të telefonit kalon në dy rreshta, pa u prerë. */}
+                    <Text maxFontSizeMultiplier={1.5} className="font-bodyMedium text-[14px] text-ink text-center">
                       {catLabel(k)}
                     </Text>
                   </Pressable>
@@ -189,7 +190,7 @@ function RiskPill({ label, onPress }: { label: string; onPress: () => void }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className="w-full flex-row items-center rounded-full px-4 bg-surface"
+      className="w-full flex-row items-center rounded-full px-4 py-2 bg-surface"
       style={{ minHeight: 48, maxWidth: 360, borderWidth: 1.5, borderColor: red.tint }}
     >
       <View className="w-5 h-5 rounded-full items-center justify-center mr-3" style={{ backgroundColor: red.tint }}>
@@ -197,7 +198,7 @@ function RiskPill({ label, onPress }: { label: string; onPress: () => void }) {
           !
         </Text>
       </View>
-      <Text numberOfLines={1} className="flex-1 font-bodySemibold text-[15px]" style={{ color: red.tint }}>
+      <Text maxFontSizeMultiplier={1.6} className="flex-1 font-bodySemibold text-[15px]" style={{ color: red.tint }}>
         {label}
       </Text>
       <Icon name="chevronRight" size={18} color={red.tint} />
