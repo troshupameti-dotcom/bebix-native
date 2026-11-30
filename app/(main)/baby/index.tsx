@@ -745,6 +745,8 @@ export default function BabyProfileScreen() {
           <MotiView from={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ type: "timing", duration: 200 }}>
             {/* Hero — foto e madhe, jo ikonë e vogël. Kjo âsht qendra
                 emocionale e app-it, duhet me u ndje si e tillë. */}
+            {/* Gjatë shtatzënisë s'ka ende foto bebeje: kreu nis me javën (PregnancyHome). */}
+            {ageInfo.stage !== "pregnancy" ? (
             <View className="mt-2 items-center">
               <BabyHeroPhoto uri={profile.babyPhoto} onChange={() => setPhotoSheet(true)} />
               {/* Emri është tashmë në krye të faqes: këtu mjafton mosha, pa e përsëritur. */}
@@ -755,6 +757,7 @@ export default function BabyProfileScreen() {
                 </Text>
               )}
             </View>
+            ) : null}
 
             {/* Gjendja e castit dhe tre veprimet e perditshme — kjo pjese
                 vinte nga faqja e vjeter kryesore, ku rrinte nje tab larg
@@ -885,7 +888,8 @@ export default function BabyProfileScreen() {
                 </View>
               </Pressable>
               ) : null}
-              {can("medical") ? (
+              {/* Gjatë shtatzënisë karta tregonte "0" (s'ka ende bebe): fshihet deri në lindje. */}
+              {can("medical") && ageInfo.stage !== "pregnancy" ? (
               <Pressable
                 onPress={() => router.push("/(main)/baby/medical")}
                 className="flex-1 flex-row items-center gap-3 rounded-2xl border border-ink/10 bg-surface p-4"

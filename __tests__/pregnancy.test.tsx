@@ -94,8 +94,15 @@ describe("kreu gjatë shtatzënisë", () => {
     const r = await renderScreen(<BabyHome />);
     await settle();
     const text = visibleText(r.root);
-    expect(text).toContain("Java 20 e shtatzënisë");
+    // Numri i madh i javës; lexuesi i ekranit e dëgjon si fjali.
+    expect(text).toContain("JAVA E SHTATZËNISË");
+    expect(text).toContain("20");
+    expect(r.root.findAll((n) => n.props.accessibilityLabel === "Java 20 e shtatzënisë", { deep: false })).toHaveLength(1);
     expect(text).toContain("Rreth 140 ditë deri në lindje");
+    expect(text).toContain("Tremujori 2");
+    // Pa vendin bosh për foton e bebit dhe pa kartën "Mjekësore 0" para lindjes.
+    expect(text).not.toContain("Shto një foto");
+    expect(text).not.toContain("Mjekësore");
     expect(r.root.findAll((n) => n.type === NowCard)).toHaveLength(0);
     expect(text).not.toContain("Ditari");
   });
