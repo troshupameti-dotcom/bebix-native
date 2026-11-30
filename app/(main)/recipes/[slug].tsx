@@ -19,7 +19,7 @@ import { findRecipe } from "@/lib/recipes/api";
 import { toggleRecipeFavorite, useRecipeFavorites } from "@/lib/recipes/favorites";
 import { useRecipeChild } from "@/lib/recipes/useRecipeChild";
 import { allergyConflicts, ingredientLine, shareText } from "@/lib/recipes/catalog";
-import { LIKING_OPTIONS, ReactionCard, SymptomChips } from "@/components/recipes/FoodParts";
+import { LIKING_OPTIONS, NUTRIENT_LABEL, ReactionCard, SymptomChips } from "@/components/recipes/FoodParts";
 import { useFoods } from "@/lib/recipes/foods";
 import { addFoodTry, updateFoodTry } from "@/lib/recipes/foodTries";
 import { recipeFoodKeys } from "@/lib/recipes/firstFoods";
@@ -54,7 +54,7 @@ export default function RecipeDetail() {
   const { baby } = useAppState();
   const { showToast } = useToast();
   const role = useHouseholdRole();
-  const index = useRecipes();
+  const index = useRecipes("all");
   const favs = useRecipeFavorites();
   const child = useRecipeChild();
   const [family, setFamily] = useState(false);
@@ -87,11 +87,14 @@ export default function RecipeDetail() {
     );
   }
 
-  const conflicts = allergyConflicts(recipe, child.allergens);
+  // Recetat për shtatzëninë dhe para shtatzënisë s'janë për bebin: pa moshë, pa alergjitë e fëmijës, pa planin e
+  // bebit dhe pa "Shëno si ushqim"; kutia e mbytjes bëhet "Për sigurinë".
+  const forBaby = (recipe.audience ?? "baby") === "baby";
+  const conflicts = forBaby ? allergyConflicts(recipe, child.allergens) : [];
   const favorite = favs.isFavorite(recipe.slug);
   const factor = family ? recipe.familyFactor : 1;
   const months = child.months;
-  const canLog = role !== "viewer";
+  const canLog = role !== "viewer" && forBaby;
 
   function logAsFood() {
     if (!recipe) return;
@@ -186,9 +189,10 @@ export default function RecipeDetail() {
           <Text className="mt-2 font-body text-[15.5px] leading-6 text-ink-soft">{recipe.summary}</Text>
 
           <View className="mt-3 flex-row flex-wrap" style={{ gap: 6 }}>
-            <Badge label={text.age(recipe)} />
+            {forBaby ? <Badge label={text.age(recipe)} /> : null}
             <Badge label={text.time(recipe)} icon={<Clock size={13} color={c.inkSoft} />} />
-            <Badge label={t(STAGE_LABEL[recipe.stage])} />
+            {forBaby ? <Badge label={t(STAGE_LABEL[recipe.stage])} /> : null}
+            {!forBaby ? recipe.nutrients.map((n) => <Badge key={n} label={t(NUTRIENT_LABEL[n])} />) : null}
             {recipe.freezerFriendly ? <Badge label={t("recipes_freezes")} icon={<Snowflake size={13} color={c.inkSoft} />} /> : null}
           </View>
 
@@ -197,7 +201,7 @@ export default function RecipeDetail() {
             {recipe.allergens.length ? (
               <>
                 <AllergenBadges allergens={recipe.allergens} conflicts={conflicts} />
-                <Text className="mt-2 font-body text-[12.5px] leading-[18px] text-ink-soft">{t("recipes_allergen_note")}</Text>
+                {forBaby ? <Text className="mt-2 font-body text-[12.5px] leading-[18px] text-ink-soft">{t("recipes_allergen_note")}</Text> : null}
               </>
             ) : (
               <Text className="font-body text-[13.5px] text-ink-soft">{t("recipes_no_allergens")}</Text>
@@ -325,7 +329,7 @@ export default function RecipeDetail() {
           ))}
 
           {/* Si ta servirësh sipas moshës: grupi i fëmijës del i theksuar. */}
-          {box(
+          {forBaby ? box(
             <Utensils size={17} color={c.olive} />,
             t("recipes_serve"),
             <View style={{ gap: 10 }}>
@@ -339,16 +343,19 @@ export default function RecipeDetail() {
                 );
               })}
             </View>
-          )}
+          ) : null}
 
-          {box(
-            <ShieldAlert size={17} color={tones.orange.tint} />,
-            t("recipes_choking_title"),
-            <Text className="font-body text-[15px] leading-[22px]" style={{ color: tones.orange.ink }}>
-              {recipe.chokingNote}
-            </Text>,
-            tones.orange.tintBg
-          )}
+          {/* Te recetat e të rriturve e njëjta fushë mban shënimin e sigurisë (p.sh. gatimi i plotë gjatë shtatzënisë). */}
+          {recipe.chokingNote
+            ? box(
+                <ShieldAlert size={17} color={tones.orange.tint} />,
+                forBaby ? t("recipes_choking_title") : t("recipes_safety_title"),
+                <Text className="font-body text-[15px] leading-[22px]" style={{ color: tones.orange.ink }}>
+                  {recipe.chokingNote}
+                </Text>,
+                tones.orange.tintBg
+              )
+            : null}
 
           {box(
             <Snowflake size={17} color={c.olive} />,
@@ -404,7 +411,13 @@ export default function RecipeDetail() {
               )
             : null}
 
-          {box(<Users size={17} color={c.olive} />, t("recipes_family_title"), <Text className="font-body text-[15px] leading-[22px] text-ink">{recipe.familyTip}</Text>)}
+          {recipe.familyTip
+            ? box(
+                <Users size={17} color={c.olive} />,
+                forBaby ? t("recipes_family_title") : t("recipes_note_title"),
+                <Text className="font-body text-[15px] leading-[22px] text-ink">{recipe.familyTip}</Text>
+              )
+            : null}
 
           <View className="mt-6 flex-row" style={{ gap: 8 }}>
             <Info size={14} color={c.inkFaint} style={{ marginTop: 2 }} />

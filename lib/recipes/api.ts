@@ -7,13 +7,16 @@ import {
   ALLERGENS,
   DIET_TAGS,
   FEEDING_STYLES,
+  FOR_WHOM,
   MEAL_TYPES,
   NUTRIENTS,
+  RECIPE_AUDIENCES,
   RECIPE_STAGES,
   SEASONS,
   UNITS,
   type Ingredient,
   type Recipe,
+  type RecipeAudience,
   type RecipeStage,
   type ServeByAge,
   type Unit,
@@ -25,10 +28,19 @@ import {
  * app-in (content/recipes/sq.json). Recetat janë të shkurtra, ndaj lista merret e plotë: faqja e recetës hapet
  * menjëherë, edhe pa rrjet.
  */
-const COLUMNS =
+const LEGACY_COLUMNS =
   "slug, title, summary, age_min_months, age_max_months, stage, feeding_style, meal_types, prep_minutes, cook_minutes, yield_note, " +
   "family_factor, ingredients, steps, serve_by_age, allergens, diet_tags, nutrients, freezer_friendly, storage_note, freezer_note, " +
   "reheat_note, choking_note, family_tip, season, is_albanian, cover_key, cover_url, cover_svg, featured, sort_order, updated_at";
+/** Me recetat e të rriturve (migrimi 20261201090000_recipes_audience.sql). */
+const COLUMNS = `${LEGACY_COLUMNS}, audience, for_whom`;
+/**
+ * Kolonat që lexohen. Para se migrimi të jetë ekzekutuar, serveri s'i njeh `audience`/`for_whom` (gabimi 42703):
+ * atëherë lexohen kolonat e vjetra dhe gjithçka është për bebin, që recetat të mos ndalen kurrë.
+ */
+let columnsInUse = COLUMNS;
+let lastErrorCode: string | null = null;
+const MISSING_COLUMN = "42703";
 const PAGE = 200;
 /** Deri në 10 000 receta: praktikisht pa kufi. Kufiri mbron vetëm nga një cikël pa fund nëse serveri gabon. */
 const MAX_PAGES = 50;
@@ -56,6 +68,15 @@ function cacheFile(): File | null {
  */
 export type RecipeCache = { recipes: Recipe[]; count: number | null; maxUpdatedAt: string | null; slugs: string[] };
 
+/** Receta pa `audience` (kopje e vjetër, recetat e app-it) është për bebin. */
+function withAudience(r: Recipe): Recipe {
+  return {
+    ...r,
+    audience: (RECIPE_AUDIENCES as readonly string[]).includes(r.audience) ? r.audience : "baby",
+    forWhom: Array.isArray(r.forWhom) ? only(FOR_WHOM, r.forWhom) : [],
+  };
+}
+
 async function writeCache(cache: RecipeCache): Promise<void> {
   const json = JSON.stringify({ v: 2, ...cache });
   try {
@@ -71,12 +92,13 @@ async function writeCache(cache: RecipeCache): Promise<void> {
 
 /** Kopja e ruajtur; formati i parë (vetëm lista e recetave) lexohet ende, pa të dhënat e sinkronizimit. */
 export function parseCache(raw: unknown): RecipeCache | null {
-  if (Array.isArray(raw)) return raw.length ? { recipes: raw as Recipe[], count: null, maxUpdatedAt: null, slugs: [] } : null;
+  if (Array.isArray(raw)) return raw.length ? { recipes: (raw as Recipe[]).map(withAudience), count: null, maxUpdatedAt: null, slugs: [] } : null;
   if (!raw || typeof raw !== "object") return null;
   const c = raw as Partial<RecipeCache>;
   if (!Array.isArray(c.recipes) || !c.recipes.length) return null;
   return {
-    recipes: c.recipes,
+    // Kopjet e vjetra s'kanë `audience`: ishin të gjitha për bebin.
+    recipes: c.recipes.map(withAudience),
     count: typeof c.count === "number" ? c.count : null,
     maxUpdatedAt: typeof c.maxUpdatedAt === "string" ? c.maxUpdatedAt : null,
     slugs: Array.isArray(c.slugs) ? c.slugs.filter((x): x is string => typeof x === "string") : [],
@@ -94,9 +116,17 @@ async function readCache(): Promise<RecipeCache | null> {
   return saved ? parseCache(JSON.parse(saved)) : null;
 }
 
-type BundledRecipe = Omit<Recipe, "coverUrl" | "coverSvg" | "updatedAt">;
+type BundledRecipe = Omit<Recipe, "coverUrl" | "coverSvg" | "updatedAt" | "audience" | "forWhom">;
 
-export const BUNDLED_RECIPES: Recipe[] = (bundled as unknown as BundledRecipe[]).map((r) => ({ ...r, coverUrl: null, coverSvg: null, updatedAt: null }));
+/** Recetat që vijnë me app-in janë të gjitha për bebin. */
+export const BUNDLED_RECIPES: Recipe[] = (bundled as unknown as BundledRecipe[]).map((r) => ({
+  ...r,
+  coverUrl: null,
+  coverSvg: null,
+  updatedAt: null,
+  audience: "baby",
+  forWhom: [],
+}));
 
 type Row = {
   slug: string;
@@ -131,6 +161,9 @@ type Row = {
   featured: boolean | null;
   sort_order: number | null;
   updated_at: string | null;
+  /** Mungojnë kur migrimi s'është ekzekutuar ende. */
+  audience?: string | null;
+  for_whom?: string[] | null;
 };
 
 /** Vetëm vlerat që app-i i njeh: një vlerë e re nga paneli s'e prish ekranin. */
@@ -190,6 +223,8 @@ export function toRecipe(r: Row): Recipe {
     featured: !!r.featured,
     sortOrder: r.sort_order ?? 1000,
     updatedAt: r.updated_at,
+    audience: (RECIPE_AUDIENCES as readonly string[]).includes(r.audience ?? "") ? (r.audience as RecipeAudience) : "baby",
+    forWhom: only(FOR_WHOM, r.for_whom),
   };
 }
 
@@ -219,11 +254,20 @@ async function fetchPages<T>(columns: string, since: string | null, pageSize: nu
       .order("sort_order", { ascending: true })
       .order("slug", { ascending: true })
       .range(page * pageSize, page * pageSize + pageSize - 1);
+    lastErrorCode = error?.code ?? null;
     if (error || !Array.isArray(data)) return null;
     rows.push(...(data as unknown as T[]));
     if (data.length < pageSize) break;
   }
   return rows;
+}
+
+/** Recetat (të gjitha ose të ndryshuarat), me kolonat e reja; pa migrimin, me ato të vjetrat. */
+async function fetchRecipeRows(since: string | null): Promise<Row[] | null> {
+  const rows = await fetchPages<Row>(columnsInUse, since, PAGE);
+  if (rows || lastErrorCode !== MISSING_COLUMN || columnsInUse === LEGACY_COLUMNS) return rows;
+  columnsInUse = LEGACY_COLUMNS;
+  return fetchPages<Row>(columnsInUse, since, PAGE);
 }
 
 /** "A ka ndryshuar diçka?": numri i recetave të publikuara dhe ndryshimi i fundit, pa shkarkuar receta. */
@@ -262,12 +306,12 @@ async function syncServer(cache: RecipeCache | null): Promise<RecipeCache | null
   if (cache && cache.count === summary.count && cache.maxUpdatedAt === summary.maxUpdatedAt && cache.maxUpdatedAt) return cache;
 
   if (!cache || !cache.maxUpdatedAt || cache.count == null) {
-    const rows = await fetchPages<Row>(COLUMNS, null, PAGE);
+    const rows = await fetchRecipeRows(null);
     if (!rows) return null;
     return { recipes: rows.map(toRecipe).filter(valid), count: summary.count, maxUpdatedAt: summary.maxUpdatedAt, slugs: rows.map((r) => r.slug) };
   }
 
-  const changedRows = await fetchPages<Row>(COLUMNS, cache.maxUpdatedAt, PAGE);
+  const changedRows = await fetchRecipeRows(cache.maxUpdatedAt);
   if (!changedRows) return null;
   const known = new Set([...cache.slugs, ...changedRows.map((r) => r.slug)]);
   let slugs = [...known];
@@ -304,4 +348,9 @@ export async function loadRecipes(): Promise<RecipeIndex> {
 
 export function __resetRecipesForTests() {
   memory = null;
+  columnsInUse = COLUMNS;
+  lastErrorCode = null;
 }
+
+/** Recetat për një grup: bebja (si më parë) ose të rriturit (shtatzënia, para shtatzënisë). */
+export const recipesFor = (list: Recipe[], audience: RecipeAudience): Recipe[] => list.filter((r) => (r.audience ?? "baby") === audience);

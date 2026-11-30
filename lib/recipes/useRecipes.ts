@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
-import { cachedRecipes, loadRecipes, type RecipeIndex } from "@/lib/recipes/api";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { cachedRecipes, loadRecipes, recipesFor, type RecipeIndex } from "@/lib/recipes/api";
+import type { RecipeAudience } from "@/lib/recipes/types";
 
 let loadedOnce = false;
 let pending: Promise<RecipeIndex> | null = null;
@@ -15,8 +16,13 @@ function fetchIndex(): Promise<RecipeIndex> {
   return pending;
 }
 
-/** Recetat: menjëherë ato të njohura (edhe ato të app-it), pastaj të freskëtat nga baza (një herë për hapje). */
-export function useRecipes(): RecipeIndex & { loading: boolean; refreshing: boolean; refresh: () => Promise<void> } {
+/**
+ * Recetat: menjëherë ato të njohura (edhe ato të app-it), pastaj të freskëtat nga baza (një herë për hapje).
+ * Si parazgjedhje vetëm ato për bebin (lista, plani, ngrirja, blerjet); faqja e recetës kërkon "all".
+ */
+export function useRecipes(
+  audience: RecipeAudience | "all" = "baby",
+): RecipeIndex & { loading: boolean; refreshing: boolean; refresh: () => Promise<void> } {
   const [index, setIndex] = useState<RecipeIndex>(cachedRecipes);
   const [loading, setLoading] = useState(!loadedOnce);
   const [refreshing, setRefreshing] = useState(false);
@@ -42,7 +48,8 @@ export function useRecipes(): RecipeIndex & { loading: boolean; refreshing: bool
     setRefreshing(false);
   }, []);
 
-  return { ...index, loading, refreshing, refresh };
+  const recipes = useMemo(() => (audience === "all" ? index.recipes : recipesFor(index.recipes, audience)), [index.recipes, audience]);
+  return { ...index, recipes, loading, refreshing, refresh };
 }
 
 export function __resetRecipeIndexForTests() {

@@ -159,5 +159,52 @@ await db.query(`delete from public.recipes where slug = 'sutliash-pa-sheqer'`);
 await db.exec("reset role");
 check("fshirja e recetës heq të preferuarat e saj", (await n(`select count(*)::int n from public.recipe_favorites where recipe_slug = 'sutliash-pa-sheqer'`)) === 0);
 
+// --- Recetat për të rriturit (shtatzënia, para shtatzënisë) ------------------
+const AUDIENCE = new URL("../migrations/20261201090000_recipes_audience.sql", import.meta.url);
+const ADULTS_1 = new URL("../migrations/20261201090100_recipes_adults_1.sql", import.meta.url);
+const AUDIENCE_ROLLBACK = new URL("../rollbacks/20261201090000_recipes_audience_rollback.sql", import.meta.url);
+const babyCount = await n(`select count(*)::int n from public.recipes`);
+for (const [file, label] of [[AUDIENCE, "audience"], [ADULTS_1, "recetat e të rriturve"]]) {
+  for (const name of ["i pari", "i dyti"]) {
+    try { await db.exec(fs.readFileSync(file, "utf8")); console.log(`OK  migrimi ${label} (${name})`); }
+    catch (e) { console.log(`GABIM te migrimi ${label}:`, e.message); process.exit(1); }
+  }
+}
+check("recetat e vjetra mbeten për bebin", (await n(`select count(*)::int n from public.recipes where audience = 'baby'`)) === babyCount);
+check("40 receta të rriturish, pa dyfishim pas dy ekzekutimeve", (await n(`select count(*)::int n from public.recipes where audience <> 'baby'`)) === 40);
+check("20 për shtatzëninë, 20 para shtatzënisë", (await n(`select count(*)::int n from public.recipes where audience = 'pregnancy'`)) === 20 && (await n(`select count(*)::int n from public.recipes where audience = 'preconception'`)) === 20);
+check("para shtatzënisë: 10 për të dy, 5 për gruan, 5 për burrin",
+  (await n(`select count(*)::int n from public.recipes where audience = 'preconception' and cardinality(for_whom) = 2`)) === 10 &&
+  (await n(`select count(*)::int n from public.recipes where for_whom = array['woman']::text[]`)) === 5 &&
+  (await n(`select count(*)::int n from public.recipes where for_whom = array['man']::text[]`)) === 5);
+check("të gjitha të rriturat janë draft (para kontrollit nga nutricionistja)", (await n(`select count(*)::int n from public.recipes where audience <> 'baby' and status <> 'draft'`)) === 0);
+{
+  const adult = (await db.query(`select slug, ingredients, choking_note from public.recipes where audience = 'pregnancy'`)).rows;
+  const bad = adult.filter((r) => r.ingredients.some((i) => /mëlçi|sushi|alkool|\bverë|peshkaqen|peshk shpate|brie|kamember|gorgonzola/i.test(i.name) || (/qumësht|\bkos\b|djath|gjiz|kaçkavall/i.test(i.name) && !/pasterizuar/i.test(i.name))));
+  check("shtatzënia: pa ushqime të ndaluara; bulmeti i pasterizuar", bad.length === 0, bad.map((r) => r.slug).join(", "));
+}
+check("lënda 'folate' pranohet", !(await fails(`update public.recipes set nutrients = array['folate', 'zinc', 'iodine'] where slug = 'supe-thjerreza-spinaq'`)));
+check("lëndë e panjohur refuzohet", await fails(`update public.recipes set nutrients = array['magnesium'] where slug = 'supe-thjerreza-spinaq'`));
+check("audience e panjohur refuzohet", await fails(`update public.recipes set audience = 'kid' where slug = 'supe-thjerreza-spinaq'`));
+check("for_whom vetëm para shtatzënisë", await fails(`update public.recipes set for_whom = array['woman'] where slug = 'supe-thjerreza-spinaq'`));
+await as(user);
+check("prindi s'i sheh recetat draft të të rriturve", (await n(`select count(*)::int n from public.recipes where audience <> 'baby'`)) === 0);
+await as(null);
+check("mysafiri s'i sheh recetat draft të të rriturve", (await n(`select count(*)::int n from public.recipes where audience <> 'baby'`)) === 0);
+await db.exec("reset role");
+await db.query(`update public.recipes set status = 'published' where slug = 'supe-thjerreza-spinaq'`);
+await as(user);
+check("pas publikimit nga admini, prindi e sheh", (await n(`select count(*)::int n from public.recipes where audience = 'pregnancy'`)) === 1);
+await db.exec("reset role");
+await db.exec(fs.readFileSync(AUDIENCE_ROLLBACK, "utf8"));
+check("kthimi mbrapa: recetat e të rriturve në arkiv, kolonat hiqen",
+  (await n(`select count(*)::int n from public.recipes where status = 'archived'`)) === 40 &&
+  (await n(`select count(*)::int n from information_schema.columns where table_name = 'recipes' and column_name in ('audience', 'for_whom')`)) === 0);
+{
+  let ok = true;
+  try { await db.exec(fs.readFileSync(AUDIENCE, "utf8")); } catch { ok = false; }
+  check("pas kthimit, migrimi ekzekutohet sërish", ok && (await n(`select count(*)::int n from public.recipes where audience = 'baby' and status <> 'archived'`)) === babyCount);
+}
+
 console.log(`\n${pass} OK, ${fail} gabime`);
 process.exit(fail ? 1 : 0);

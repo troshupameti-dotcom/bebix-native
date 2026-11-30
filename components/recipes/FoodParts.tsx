@@ -43,6 +43,9 @@ export const NUTRIENT_LABEL: Record<Nutrient, TranslationKey> = {
   vitamin_c: "foods_nutrient_vitamin_c",
   fiber: "foods_nutrient_fiber",
   omega3: "foods_nutrient_omega3",
+  folate: "foods_nutrient_folate",
+  zinc: "foods_nutrient_zinc",
+  iodine: "foods_nutrient_iodine",
 };
 const SYMPTOM_LABEL: Record<ReactionSymptom, TranslationKey> = { rash: "foods_symptom_rash", vomit: "foods_symptom_vomit", swelling: "foods_symptom_swelling", other: "foods_symptom_other" };
 

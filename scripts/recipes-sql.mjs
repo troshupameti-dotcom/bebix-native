@@ -75,9 +75,19 @@ on conflict (food_key) do nothing;
 }
 
 const recipes = JSON.parse(fs.readFileSync(input, "utf8"));
+// Recetat e të rriturve (shtatzënia / para shtatzënisë) futen si 'draft': dalin vetëm pasi t'i publikojë admini,
+// pas kontrollit nga nutricionistja. Kërkon migrimin 20261201090000_recipes_audience.sql.
+const ADULT = recipes.some((r) => r.audience && r.audience !== "baby");
+const AUDIENCES = ["baby", "pregnancy", "preconception"];
 const problems = [];
 const seen = new Set();
 for (const r of recipes) {
+  if (ADULT) {
+    const where = r.slug ?? "(pa slug)";
+    if (!AUDIENCES.includes(r.audience) || r.audience === "baby") problems.push(`${where}: audience (në një skedar vetëm receta të rriturish)`);
+    if (!(r.forWhom ?? []).every((w) => w === "woman" || w === "man")) problems.push(`${where}: for_whom`);
+    if (r.audience !== "preconception" && (r.forWhom ?? []).length) problems.push(`${where}: for_whom vetëm para shtatzënisë`);
+  }
   const where = r.slug ?? "(pa slug)";
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.slug ?? "") || r.slug.length > 80) problems.push(`${where}: slug i pavlefshëm`);
   if (seen.has(r.slug)) problems.push(`${where}: slug i përsëritur`);
@@ -103,7 +113,8 @@ const ingredients = (list) =>
 const COLUMNS =
   "slug, language, title, summary, age_min_months, age_max_months, stage, feeding_style, meal_types, prep_minutes, cook_minutes, " +
   "yield_note, family_factor, ingredients, steps, serve_by_age, allergens, diet_tags, nutrients, freezer_friendly, storage_note, " +
-  "freezer_note, reheat_note, choking_note, family_tip, season, is_albanian, cover_key, status, featured, sort_order, source";
+  "freezer_note, reheat_note, choking_note, family_tip, season, is_albanian, cover_key, status, featured, sort_order, source" +
+  (ADULT ? ", audience, for_whom" : "");
 
 const rows = recipes.map((r) =>
   [
@@ -121,14 +132,17 @@ const rows = recipes.map((r) =>
     `  ${t(r.reheatNote)},`,
     `  ${t(r.chokingNote)},`,
     `  ${t(r.familyTip)},`,
-    `  ${arr(r.season)}, ${r.isAlbanian ? "true" : "false"}, ${r.cover ? `'${r.cover}'` : "null"}, 'published', ${r.featured ? "true" : "false"}, ${r.sortOrder}, 'editor'`,
+    `  ${arr(r.season)}, ${r.isAlbanian ? "true" : "false"}, ${r.cover ? `'${r.cover}'` : "null"}, '${ADULT ? "draft" : "published"}', ${r.featured ? "true" : "false"}, ${r.sortOrder}, 'editor'` +
+      (ADULT ? `,\n  '${r.audience}', ${arr(r.forWhom)}` : ""),
     ")",
   ].join("\n")
 );
 
 const sql = `${comment(header)}
 -- I sigurt për t'u ekzekutuar dy herë: recetat që ekzistojnë (sipas slug) nuk preken, as ndryshimet e adminit.
--- Nuk fshin asgjë. Kërkon migrimin 20261110090000_recipes.sql.
+-- Nuk fshin asgjë. Kërkon migrimin 20261110090000_recipes.sql${ADULT ? " dhe 20261201090000_recipes_audience.sql" : ""}.${
+  ADULT ? "\n-- Të gjitha si 'draft': s'duken në app derisa admini t'i publikojë, pas kontrollit nga nutricionistja." : ""
+}
 
 insert into public.recipes (${COLUMNS})
 values

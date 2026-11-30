@@ -196,7 +196,8 @@ function Meta({ recipe, conflict }: { recipe: Recipe; conflict: boolean }) {
   const text = useRecipeText();
   return (
     <View className="mt-1 flex-row flex-wrap items-center" style={{ columnGap: 8, rowGap: 2 }}>
-      <Text className="font-body text-[12px] text-ink-soft">{text.age(recipe)}</Text>
+      {/* Mosha vetëm te recetat e bebit; ato të të rriturve s'kanë moshë. */}
+      {(recipe.audience ?? "baby") === "baby" ? <Text className="font-body text-[12px] text-ink-soft">{text.age(recipe)}</Text> : null}
       <View className="flex-row items-center" style={{ gap: 3 }}>
         <Clock size={11} color={c.inkFaint} />
         <Text className="font-body text-[12px] text-ink-soft">{text.time(recipe)}</Text>

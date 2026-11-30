@@ -21,8 +21,17 @@ export type Allergen = (typeof ALLERGENS)[number];
 export const DIET_TAGS = ["vegetarian", "dairy_free", "gluten_free", "egg_free", "nut_free"] as const;
 export type DietTag = (typeof DIET_TAGS)[number];
 
-export const NUTRIENTS = ["iron", "protein", "calcium", "vitamin_c", "fiber", "omega3"] as const;
+/** Folati, zinku dhe jodi u shtuan për recetat e të rriturve (migrimi 20261201090000_recipes_audience.sql). */
+export const NUTRIENTS = ["iron", "protein", "calcium", "vitamin_c", "fiber", "omega3", "folate", "zinc", "iodine"] as const;
 export type Nutrient = (typeof NUTRIENTS)[number];
+
+/** Për kë është receta: bebja (6 muaj–5 vjeç), shtatzëna, ose çifti që provon për fëmijë. */
+export const RECIPE_AUDIENCES = ["baby", "pregnancy", "preconception"] as const;
+export type RecipeAudience = (typeof RECIPE_AUDIENCES)[number];
+
+/** Para shtatzënisë: për gruan, për burrin, ose për të dy (të dy vlerat). */
+export const FOR_WHOM = ["woman", "man"] as const;
+export type ForWhom = (typeof FOR_WHOM)[number];
 
 export const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
 export type Season = (typeof SEASONS)[number];
@@ -78,6 +87,10 @@ export type Recipe = {
   featured: boolean;
   sortOrder: number;
   updatedAt: string | null;
+  /** "baby" për të gjitha recetat e vjetra (edhe ato që vijnë me app-in). */
+  audience: RecipeAudience;
+  /** Vetëm para shtatzënisë: për gruan, burrin, ose të dy. */
+  forWhom: ForWhom[];
 };
 
 // ---- Faza B: ushqimet e para dhe provat ---------------------------------------------------------------

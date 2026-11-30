@@ -7,6 +7,10 @@ import { Chip, SectionTitle } from "@/components/stories/StoryParts";
 import { MEAL_LABEL, RecipeCard, RecipeCover, RecipeRow, STAGE_LABEL, useRecipeText } from "@/components/recipes/RecipeParts";
 import { ReadyForSolidsCard } from "@/components/recipes/ReadyForSolidsCard";
 import { SuggestionsBlock } from "@/components/recipes/SuggestionsBlock";
+import { AdultRecipes } from "@/components/recipes/AdultRecipes";
+import { useActiveChild } from "@/lib/age/useActiveChild";
+import { useChildren } from "@/lib/children/store";
+import { useAppState } from "@/lib/state/AppStateContext";
 import { useFoods } from "@/lib/recipes/foods";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
@@ -81,6 +85,20 @@ export default function RecipesLibrary() {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   // Filtrat rrinë të mbledhur: përmbajtja del e para. Butoni tregon sa janë zgjedhur.
   const [showFilters, setShowFilters] = useState(false);
+
+  // Për kë janë recetat e para: shtatzënia → për shtatzënën; asnjë fëmijë, emër apo datë (dhe serveri e ka thënë)
+  // → para shtatzënisë. Përndryshe biblioteka e bebit si më parë.
+  const ageInfo = useActiveChild();
+  const childrenMode = useChildren().mode;
+  const { state: appState } = useAppState();
+  const p = appState.profile;
+  const adultAudience: "pregnancy" | "preconception" | null =
+    ageInfo.stage === "pregnancy"
+      ? "pregnancy"
+      : !ageInfo.stage && !ageInfo.childId && !p.babyName && !p.babyDob && !ageInfo.child.dueDate && childrenMode !== "unknown"
+        ? "preconception"
+        : null;
+  const [showBaby, setShowBaby] = useState(false);
 
   const favoriteSet = useMemo(() => new Set(favs.favorites), [favs.favorites]);
   const bySlug = useMemo(() => new Map(index.recipes.map((r) => [r.slug, r])), [index.recipes]);
@@ -309,6 +327,18 @@ export default function RecipesLibrary() {
     </View>
   );
 
+  // Shtatzëna dhe kush s'ka ende fëmijë shohin së pari recetat për vete; ato të bebit mbeten një prekje larg.
+  if (adultAudience && !showBaby) {
+    return (
+      <SafeAreaView className="flex-1 bg-cream" edges={["top", "left", "right"]}>
+        <View className="pb-1 pt-2" style={{ paddingHorizontal: Math.max(16, padH - 4) }}>
+          <Text className="font-display text-xl text-ink">{t("recipes_title")}</Text>
+        </View>
+        <AdultRecipes audience={adultAudience} onShowBaby={() => setShowBaby(true)} padH={padH} />
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView className="flex-1 bg-cream" edges={["top", "left", "right"]}>
       <View className="flex-row items-center gap-3 pb-3 pt-2" style={{ paddingHorizontal: Math.max(16, padH - 4) }}>
@@ -320,6 +350,19 @@ export default function RecipesLibrary() {
             {t("recipes_sub")}
           </Text>
         </View>
+        {adultAudience ? (
+          <Pressable
+            onPress={() => {
+              haptics.tap();
+              setShowBaby(false);
+            }}
+            accessibilityRole="button"
+            className="justify-center rounded-full border border-cream-line px-3"
+            style={{ minHeight: 40 }}
+          >
+            <Text className="font-bodySemibold text-[13px] text-ink">{t("adult_back_mine")}</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <FlatList

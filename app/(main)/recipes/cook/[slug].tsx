@@ -20,7 +20,7 @@ export default function CookMode() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { t } = useTranslation();
   const c = useThemeColors();
-  const index = useRecipes();
+  const index = useRecipes("all");
   const recipe = useMemo(() => index.recipes.find((r) => r.slug === slug) ?? (slug ? findRecipe(String(slug)) : null), [index.recipes, slug]);
   // Faqja 0 = përbërësit; pastaj një faqe për çdo hap.
   const [page, setPage] = useState(0);
