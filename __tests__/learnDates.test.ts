@@ -176,8 +176,8 @@ describe("të tjera", () => {
     expect(ymdFromParts(2027, 3, 14)).toBe("2027-03-14");
   });
 
-  it("numri i urgjencës s'është hamendësuar", () => {
-    expect(EMERGENCY_NUMBER).toBeNull();
+  it("numri i urgjencës: 112, i konfirmuar nga Meti (30 nëntor 2026)", () => {
+    expect(EMERGENCY_NUMBER).toBe("112");
   });
 });
 

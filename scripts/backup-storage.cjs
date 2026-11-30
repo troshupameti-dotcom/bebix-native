@@ -6,6 +6,7 @@
 // Shkruan <dosja>/<kova>/<rruga e skedarit> dhe <dosja>/buckets.json (cilësimet e kovave, për rikthim).
 const fs = require("node:fs");
 const path = require("node:path");
+const { Buffer } = require("node:buffer");
 const { createClient } = require("@supabase/supabase-js");
 
 const outDir = path.resolve(process.argv[2] ?? "");
