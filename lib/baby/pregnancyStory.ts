@@ -58,7 +58,11 @@ export function buildPregnancyStory(input: {
     else byDay.set(key, { at: c.startAt < prev.at ? c.startAt : prev.at, count: prev.count + 1 });
   }
   for (const v of byDay.values()) events.push({ kind: "contractions", at: v.at, count: v.count });
-  if (birth && !Number.isNaN(birth.getTime())) events.push({ kind: "birth", at: birth.toISOString() });
+  // Lindja s'ka orë: vendoset në fund të ditës së saj, që kontraksionet e po asaj dite të dalin para saj
+  // (në çdo zonë kohore, edhe kur CI i provon testet me orë të tjera).
+  if (birth && !Number.isNaN(birth.getTime())) {
+    events.push({ kind: "birth", at: new Date(birth.getFullYear(), birth.getMonth(), birth.getDate(), 23, 59, 59).toISOString() });
+  }
   events.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 
   const contractionCount = [...byDay.values()].reduce((s, v) => s + v.count, 0);
