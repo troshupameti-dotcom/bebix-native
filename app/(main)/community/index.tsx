@@ -76,6 +76,14 @@ export default function CommunityScreen() {
   const [scrolled, setScrolled] = useState(false);
   /** Skeda "Mëso": vetëm këtu në ekran (jo filtër i postimeve), ndaj rrjedha s'preket. */
   const [learnOpen, setLearnOpen] = useState(false);
+  // "Lexo për javën" nga kreu i shtatzënisë: `?tab=learn&at=<koha>` hap Mëso, edhe kur Komuniteti është tashmë i hapur
+  // (`at` ndryshon çdo herë; krahasimi gjatë render-it, pa efekt, sipas modelit të React-it).
+  const { tab: tabParam, at: atParam } = useLocalSearchParams<{ tab?: string; at?: string }>();
+  const [seenAt, setSeenAt] = useState<string | undefined>(undefined);
+  if (tabParam === "learn" && atParam && atParam !== seenAt) {
+    setSeenAt(atParam);
+    setLearnOpen(true);
+  }
 
   const [filters, setFiltersState] = useState<Filters>(NO_FILTERS);
   const { tab, topic, specialty, query } = filters;
