@@ -14,6 +14,7 @@ import { pregnancyProgress } from "@/lib/age/engine";
 import { dueFromLmpInput, dueFromMonth, dueMonthOptions, getPendingProfile, parseDueInput } from "@/lib/babyProfile";
 import { __resetChildrenStoreForTests } from "@/lib/children/store";
 import * as night from "@/lib/baby/nightMode";
+import { __resetBirthConfirmForTests } from "@/lib/baby/birthConfirm";
 
 const NOW = new Date(2026, 9, 14, 12, 0);
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -81,6 +82,7 @@ describe("kreu gjatë shtatzënisë", () => {
         "requestIdleCallback", "cancelIdleCallback", "setImmediate", "clearImmediate", "setInterval", "clearInterval", "setTimeout", "clearTimeout"],
     });
     __resetChildrenStoreForTests();
+    __resetBirthConfirmForTests();
     await AsyncStorage.setItem("bebix_children_v1", JSON.stringify({
       activeChildId: "p",
       children: [{ id: "p", ownerId: "o", name: "Bebi", birthDate: null, dueDate: ymd(inDays(140)), photoPath: null, isFree: true, isLocked: false, isActive: true, createdAt: "" }],
@@ -132,6 +134,30 @@ describe("kreu gjatë shtatzënisë", () => {
     expect(r.root.findAll((n) => n.type === PregnancyHome)).toHaveLength(0);
     expect(r.root.findAll((n) => n.type === NowCard).length).toBeGreaterThan(0);
     expect(visibleText(r.root)).toContain("Ana");
+    // Konfirmimi: "Po, lindi" e mbyll kartën dhe kreu mbetet te bebi.
+    expect(visibleText(r.root)).toContain("A lindi vërtet Ana?");
+    await press(r.root, "Po, lindi");
+    await settle();
+    expect(visibleText(r.root)).not.toContain("A lindi vërtet Ana?");
+    expect(r.root.findAll((n) => n.type === NowCard).length).toBeGreaterThan(0);
+  });
+
+  it("“Bebi lindi” gabim: “Kthehu te shtatzënia” e kthen kreun te java, pa humbur datën e pritur", async () => {
+    const r = await renderScreen(<BabyHome />);
+    await settle();
+    await press(r.root, "Bebi lindi");
+    const inputs = r.root.findByType(PregnancyHome).findAllByType(TextInput);
+    await act(async () => {
+      inputs[0].props.onChangeText("Ana");
+      inputs[1].props.onChangeText("10102026");
+    });
+    await press(r.root, "Ruaj");
+    await settle();
+    expect(visibleText(r.root)).toContain("A lindi vërtet Ana?");
+    await press(r.root, "Kthehu te shtatzënia");
+    await settle();
+    expect(r.root.findAll((n) => n.type === PregnancyHome)).toHaveLength(1);
+    expect(visibleText(r.root)).toContain("Rreth 140 ditë deri në lindje");
   });
 });
 

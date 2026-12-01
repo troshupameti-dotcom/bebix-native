@@ -43,6 +43,9 @@ import { PostpartumCard } from "@/components/parent/PostpartumCard";
 import { ChildSwitcher } from "@/components/children/ChildSwitcher";
 import { ChildHome } from "@/components/home/ChildHome";
 import { PregnancyHome } from "@/components/home/PregnancyHome";
+import { BirthConfirmCard } from "@/components/home/BirthConfirmCard";
+import { PregnancyStoryCard } from "@/components/home/PregnancyStoryCard";
+import { usePregnancyStory } from "@/lib/baby/usePregnancyStory";
 import { NoChildHome } from "@/components/home/NoChildHome";
 import { useChildren } from "@/lib/children/store";
 import { useActiveChild } from "@/lib/age/useActiveChild";
@@ -164,6 +167,8 @@ export default function BabyProfileScreen() {
   // Kreu sipas fazës së fëmijës aktiv (lib/age/stageConfig.ts): çka s'vlen për moshën, fshihet. Pa datë: si më parë.
   const ageInfo = useActiveChild();
   const childrenMode = useChildren().mode;
+  // Historiku i shtatzënisë, për kartën në fund pas lindjes.
+  const pregnancyStory = usePregnancyStory();
   const can = (feature: Feature) => hasFeature(ageInfo.stage, feature);
   const trackers = can("trackers");
   const visibleTabs = trackers ? TABS : (["today"] as const);
@@ -766,6 +771,9 @@ export default function BabyProfileScreen() {
             {/* Gjendja e castit dhe tre veprimet e perditshme — kjo pjese
                 vinte nga faqja e vjeter kryesore, ku rrinte nje tab larg
                 nga bebi dhe e perzier me produkte. */}
+            {/* Menjëherë pas "Bebi lindi": "A lindi vërtet?" me kthimin te shtatzënia (kur u shtyp gabimisht). */}
+            {ageInfo.stage !== "pregnancy" ? <BirthConfirmCard babyName={profile.nickname || profile.babyName} /> : null}
+
             {trackers ? <NowCard status={status} onToggleSleep={toggleSleep} /> : null}
 
             {/* Arkivi (13+): vetëm rritja, vaksinat dhe fotot. */}
@@ -926,6 +934,9 @@ export default function BabyProfileScreen() {
                 <Icon name="chevronRight" size={16} color={tones.inkSoft} />
               </Pressable>
             ) : null}
+
+            {/* Në fund: historiku i shtatzënisë (java kur lindi, fotot e barkut, lëvizjet, kontraksionet). */}
+            {ageInfo.stage !== "pregnancy" ? <PregnancyStoryCard story={pregnancyStory} /> : null}
           </MotiView>
         )}
 

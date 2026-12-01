@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase/client";
 import { toChildError } from "@/lib/children/api";
 import { resolveChildren } from "@/lib/children/resolve";
 import { saveBabyProfileRemote } from "@/lib/babySync";
+import { noteBirthMarked } from "@/lib/baby/birthConfirm";
 import { useAppState } from "@/lib/state/AppStateContext";
 
 /**
@@ -37,6 +38,8 @@ export function useMarkBorn(): (birthDate: string) => Promise<void> {
     async (birthDate: string) => {
       const [y, m, d] = birthDate.split("-").map(Number);
       updateProfile({ babyName, babyDob: new Date(y, m - 1, d).toISOString() });
+      // Kreu i bebit pyet "A lindi vërtet?" me mundësinë për t'u kthyer te shtatzënia.
+      void noteBirthMarked(birthDate);
       await saveBabyProfileRemote(babyName, birthDate);
       await resolveChildren({ force: true }).catch(() => {});
     },

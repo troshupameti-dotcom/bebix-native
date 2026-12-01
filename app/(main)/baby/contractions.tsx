@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
-import { Timer } from "lucide-react-native";
+import { Play, Square } from "lucide-react-native";
 import { BackButton } from "@/components/ui/BackButton";
 import { TONES, useTones } from "@/lib/theme/tone";
 import { shadows } from "@/lib/shadows";
@@ -107,31 +107,25 @@ export default function ContractionsScreen() {
           >
             {stopwatch(active ? durationSec(active, now) : 0)}
           </Text>
-          <Pressable
-            onPress={toggle}
-            disabled={!list}
-            accessibilityRole="button"
-            accessibilityLabel={active ? t("contr_stop") : t("contr_start")}
-            style={({ pressed }) => [
-              shadows.soft,
-              {
-                // Ngjyra e plotë e tonit në të dyja temat, që teksti i bardhë të lexohet.
-                backgroundColor: active ? TONES.orange.tint : TONES.green.tint,
-                width: 120,
-                height: 120,
-                borderRadius: 60,
-                marginTop: 16,
-                alignItems: "center",
-                justifyContent: "center",
-                transform: [{ scale: pressed ? 0.96 : 1 }],
-              },
-            ]}
-          >
-            <Timer size={26} color="#FFFFFF" strokeWidth={2} />
-            <Text maxFontSizeMultiplier={1.3} className="mt-1 font-bodySemibold text-[18px]" style={{ color: "#FFFFFF" }}>
-              {active ? t("contr_btn_stop") : t("contr_btn_start")}
-            </Text>
-          </Pressable>
+          {/* Dy butona si te një kronometër: Fillo (jeshil) dhe Ndalo (i kuq); ai që s'vlen tani zbehet. */}
+          <View className="mt-4 flex-row" style={{ gap: 14 }}>
+            <StopwatchButton
+              label={t("contr_btn_start")}
+              a11y={t("contr_start")}
+              color={TONES.green.tint}
+              icon={<Play size={22} color="#FFFFFF" fill="#FFFFFF" />}
+              disabled={!list || !!active}
+              onPress={toggle}
+            />
+            <StopwatchButton
+              label={t("contr_btn_stop")}
+              a11y={t("contr_stop")}
+              color={TONES.orange.tint}
+              icon={<Square size={20} color="#FFFFFF" fill="#FFFFFF" />}
+              disabled={!list || !active}
+              onPress={toggle}
+            />
+          </View>
         </View>
 
         {summary && summary.count > 0 ? (
@@ -179,6 +173,52 @@ export default function ContractionsScreen() {
         })}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/** Butoni i rrumbullakët i kronometrit; kur s'vlen (p.sh. "Ndalo" pa kontraksion), zbehet dhe s'shtypet. */
+function StopwatchButton({
+  label,
+  a11y,
+  color,
+  icon,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  a11y: string;
+  color: string;
+  icon: ReactNode;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={disabled ? undefined : onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      accessibilityState={{ disabled }}
+      style={({ pressed }) => [
+        shadows.soft,
+        {
+          // Ngjyra e plotë e tonit në të dyja temat, që teksti i bardhë të lexohet.
+          backgroundColor: color,
+          width: 108,
+          height: 108,
+          borderRadius: 54,
+          alignItems: "center",
+          justifyContent: "center",
+          opacity: disabled ? 0.35 : 1,
+          transform: [{ scale: pressed ? 0.96 : 1 }],
+        },
+      ]}
+    >
+      {icon}
+      <Text maxFontSizeMultiplier={1.3} className="mt-1.5 font-bodySemibold text-[17px]" style={{ color: "#FFFFFF" }}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 

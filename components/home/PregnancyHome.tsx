@@ -12,6 +12,7 @@ import {
   type Contraction, type KickState,
 } from "@/lib/parent/pregnancyTools";
 import { bumpPhotos } from "@/lib/baby/bump";
+import { noteBirthMarked } from "@/lib/baby/birthConfirm";
 import { formatDobInput, parseDobInput } from "@/lib/babyProfile";
 import { saveBabyProfileRemote } from "@/lib/babySync";
 import { resolveChildren } from "@/lib/children/resolve";
@@ -100,6 +101,8 @@ export function PregnancyHome({ dueDate, babyName }: { dueDate: string | null; b
     const babyNameNext = name.trim() || babyName || null;
     // Profili në telefon menjëherë (kreu kalon te foshnja); serveri pas (pa rrjet: në pritje, dërgohet më vonë).
     updateProfile({ babyName: babyNameNext, babyDob: new Date(y, m - 1, d).toISOString() });
+    // Kreu i bebit pyet "A lindi vërtet?" me mundësinë për t'u kthyer te shtatzënia.
+    void noteBirthMarked(birthDate);
     await saveBabyProfileRemote(babyNameNext, birthDate);
     await resolveChildren({ force: true }).catch(() => {});
     haptics.success();
