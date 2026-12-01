@@ -7,12 +7,13 @@ import { useAppState } from "@/lib/state/AppStateContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Icon } from "@/components/ui/Icon";
 import { shadows } from "@/lib/shadows";
-import { hourLabel, useNightMode } from "@/lib/baby/nightMode";
+import { hourLabel } from "@/lib/baby/nightMode";
+import { useBabyNightMode } from "@/lib/baby/useBabyNightMode";
 
 export default function AppearanceScreen() {
   const { state, setDarkMode } = useAppState();
   const { t } = useLanguage();
-  const night = useNightMode();
+  const night = useBabyNightMode();
 
   return (
     <SafeAreaView className="flex-1 bg-cream" edges={["top"]}>
@@ -38,7 +39,8 @@ export default function AppearanceScreen() {
           </View>
         </View>
 
-        {/* Modaliteti i natës: cilësimet (ndezja, orari, pamja e orës) kanë ekranin e vet. */}
+        {/* Modaliteti i natës: cilësimet (ndezja, orari, pamja e orës) kanë ekranin e vet. Vetëm me bebe të lindur. */}
+        {night.relevant ? (
         <View className="bg-surface rounded-xl2 overflow-hidden mt-4" style={shadows.soft}>
           <Pressable onPress={() => router.push("/more/night-mode")} accessibilityRole="button" className="flex-row items-center px-4 py-3.5" style={{ minHeight: 56 }}>
             <View className="w-8 h-8 rounded-full bg-cream-soft items-center justify-center mr-3">
@@ -53,6 +55,7 @@ export default function AppearanceScreen() {
             <Icon name="chevronRight" size={16} color="#A79D8A" />
           </Pressable>
         </View>
+        ) : null}
       </View>
     </SafeAreaView>
   );

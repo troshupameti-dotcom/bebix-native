@@ -225,6 +225,9 @@ export default function NightModeSettings() {
         >
           <Text className="font-bodySemibold text-[15px] text-on-accent">{t("night_try")}</Text>
         </Pressable>
+
+        {/* Kredia për Hënën e kësaj ore (domen publik, NASA kërkon vetëm emrin). */}
+        <Text className="mt-4 px-2 text-center font-body text-xs leading-5 text-ink-faint">{t("night_moon_credit")}</Text>
       </ScrollView>
     </SafeAreaView>
   );

@@ -5,6 +5,7 @@
 import { button, fakeSupabase, renderScreen, router, visibleText } from "./helpers/screen";
 import { act, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { TextInput } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import MoreScreen from "@/app/(main)/more/index";
 import { fold, searchSettings } from "@/lib/settings/search";
 import { translations } from "@/lib/i18n/translations";
@@ -57,14 +58,23 @@ const tile = (r: ReactTestRenderer, label: string): ReactTestInstance =>
 describe("ekrani i Cilësimeve", () => {
   // Modaliteti i natës ndizet vetë 22:00–06:00: pa këtë, testi i pllakës së natës dështonte kur nisej natën
   // (build-i EAS në 00:02). Fiksohet vetëm ora (Date); kohëmatësit mbeten të vërtetë.
-  beforeEach(() => {
+  // Modaliteti i natës del vetëm kur ka bebe të lindur (1 dhjetor): profili i testeve ka një bebe 5 muajshe.
+  beforeEach(async () => {
     jest.useFakeTimers({
       now: new Date(2026, 9, 16, 12, 0),
       doNotFake: ["hrtime", "nextTick", "performance", "queueMicrotask", "requestAnimationFrame", "cancelAnimationFrame",
         "requestIdleCallback", "cancelIdleCallback", "setImmediate", "clearImmediate", "setInterval", "clearInterval", "setTimeout", "clearTimeout"],
     });
+    await AsyncStorage.setItem("bebix_app_state_v3", JSON.stringify({ profile: { babyName: "Ana", babyDob: new Date(2026, 4, 10).toISOString() } }));
   });
   afterEach(() => jest.useRealTimers());
+
+  it("pa bebe të lindur (shtatzëni ose pa fëmijë): pa modalitetin e natës", async () => {
+    await AsyncStorage.setItem("bebix_app_state_v3", JSON.stringify({ profile: { babyName: "" } }));
+    const r = await renderScreen(<MoreScreen />);
+    expect(tile(r, sq.night_title)).toBeUndefined();
+    expect(visibleText(r.root)).not.toContain(sq.night_title);
+  });
 
   it("titulli, rubrikat dhe llogaria në fund; pa llogari s'ka “Fshi llogarinë”", async () => {
     const r = await renderScreen(<MoreScreen />);

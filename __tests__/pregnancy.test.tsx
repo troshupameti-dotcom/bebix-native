@@ -13,6 +13,7 @@ import { PregnancyHome } from "@/components/home/PregnancyHome";
 import { pregnancyProgress } from "@/lib/age/engine";
 import { dueFromLmpInput, dueFromMonth, dueMonthOptions, getPendingProfile, parseDueInput } from "@/lib/babyProfile";
 import { __resetChildrenStoreForTests } from "@/lib/children/store";
+import * as night from "@/lib/baby/nightMode";
 
 const NOW = new Date(2026, 9, 14, 12, 0);
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -105,6 +106,16 @@ describe("kreu gjatë shtatzënisë", () => {
     expect(text).not.toContain("Mjekësore");
     expect(r.root.findAll((n) => n.type === NowCard)).toHaveLength(0);
     expect(text).not.toContain("Ditari");
+  });
+
+  it("modaliteti i natës s'ka kuptim gjatë shtatzënisë: pa butonin e hënës, dhe kreu s'kalon te nata", async () => {
+    const r = await renderScreen(<BabyHome />);
+    await settle();
+    await act(async () => night.setNightOverride("on"));
+    await settle();
+    expect(r.root.findAll((n) => n.props.accessibilityLabel === "Ndiz modalitetin e natës", { deep: false })).toHaveLength(0);
+    expect(r.root.findAll((n) => n.type === PregnancyHome)).toHaveLength(1);
+    await act(async () => night.setNightOverride("off"));
   });
 
   it("“Bebi lindi”: me datëlindjen kreu kalon te foshnja", async () => {

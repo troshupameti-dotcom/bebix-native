@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, {
   Easing, cancelAnimation, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming,
@@ -6,6 +6,10 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop } from "react-native-svg";
+import { useLiveMoon } from "@/lib/baby/liveMoon";
+
+/** Te fotot "Dial-a-Moon" të NASA-s (730×730) disku i Hënës zë rreth 91.5% të gjerësisë. */
+const MOON_DISK_IN_FRAME = 0.915;
 
 /**
  * Qielli i natës pas pamjes së natës: blu e mesnatës shumë e errët, Hëna e vërtetë me një aureolë të butë, dhe yje
@@ -198,6 +202,10 @@ export const NightSky = memo(function NightSky() {
   const groups = useMemo(() => [0, 1, 2].map((g) => stars.filter((_, i) => i % 3 === g)), [stars]);
   const halo = moon.size * 1.9;
   const edge = moon.size / 2 / halo;
+  // Hëna e kësaj ore nga NASA (faza e vërtetë); pa rrjet, ajo e vizatuara.
+  const live = useLiveMoon();
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+  const liveFrame = moon.size / MOON_DISK_IN_FRAME;
 
   const t1 = useLoop(2600, 0, alive);
   const t2 = useLoop(3700, 900, alive);
@@ -265,12 +273,33 @@ export const NightSky = memo(function NightSky() {
         </Svg>
       </Animated.View>
       <Animated.View style={[{ position: "absolute", left: moon.x, top: moon.y, width: moon.size, height: moon.size }, moonStyle]}>
-        <Image
-          source={require("@/assets/images/night/moon.png")}
-          style={{ width: moon.size, height: moon.size, opacity: 0.94 }}
-          resizeMode="contain"
-          accessible={false}
-        />
+        {live && failedUri !== live.uri ? (
+          // Hëna e kësaj ore nga NASA: disku zë ~91.5% të fotos, ndaj fotoja zmadhohet dhe pritet në rreth (pa
+          // sfondin e zi katror). Kur s'ngarkohet, kthehet Hëna e vizatuar.
+          <View style={{ width: moon.size, height: moon.size, borderRadius: moon.size / 2, overflow: "hidden" }}>
+            <Image
+              source={{ uri: live.uri }}
+              style={{
+                position: "absolute",
+                width: liveFrame,
+                height: liveFrame,
+                left: -(liveFrame - moon.size) / 2,
+                top: -(liveFrame - moon.size) / 2,
+                opacity: 0.94,
+              }}
+              onError={() => setFailedUri(live.uri)}
+              accessible={false}
+              testID="live-moon"
+            />
+          </View>
+        ) : (
+          <Image
+            source={require("@/assets/images/night/moon.png")}
+            style={{ width: moon.size, height: moon.size, opacity: 0.94 }}
+            resizeMode="contain"
+            accessible={false}
+          />
+        )}
       </Animated.View>
     </View>
   );

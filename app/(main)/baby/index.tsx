@@ -47,7 +47,8 @@ import { NoChildHome } from "@/components/home/NoChildHome";
 import { useChildren } from "@/lib/children/store";
 import { useActiveChild } from "@/lib/age/useActiveChild";
 import { hasFeature, type Feature } from "@/lib/age/stageConfig";
-import { setNightOverride, useNightMode } from "@/lib/baby/nightMode";
+import { setNightOverride } from "@/lib/baby/nightMode";
+import { useBabyNightMode } from "@/lib/baby/useBabyNightMode";
 import { SyncBadge } from "@/components/baby/SyncBadge";
 import { DayClock } from "@/components/baby/DayClock";
 import { liveStatus, durationLabel } from "@/lib/baby/dayStats";
@@ -337,7 +338,7 @@ export default function BabyProfileScreen() {
   // Gjyshërit (vetëm shikim) shohin pamjen e familjes, pa butona shënimi.
   const role = useHouseholdRole();
   // Ora 3 e natës: ekran i errët me butona të mëdhenj (vetë natën ose me 🌙).
-  const night = useNightMode();
+  const night = useBabyNightMode();
   // "Çfarë ka të re" del një herë pas përditësimit; festimi pret derisa të mbyllet.
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
   const ageText = profile.babyDob ? computeAgeText(profile.babyDob, lang) : "";
@@ -666,6 +667,8 @@ export default function BabyProfileScreen() {
           <Text className="font-display text-2xl text-ink">{babyName}</Text>
         </View>
         <View className="flex-row gap-2">
+          {/* Modaliteti i natës vetëm kur ka bebe të lindur (jo gjatë shtatzënisë). */}
+          {night.relevant ? (
           <Pressable
             onPress={() => {
               haptics.tap();
@@ -679,6 +682,7 @@ export default function BabyProfileScreen() {
           >
             <Icon name="moon" size={16} color={isDark ? "#F7F1E4" : "#2C271F"} />
           </Pressable>
+          ) : null}
           <Pressable
             onPress={() => router.push("/(main)/notifications")}
             hitSlop={6}

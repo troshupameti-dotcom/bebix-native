@@ -17,7 +17,9 @@ import { routeForNotification } from "@/lib/notifications/routing";
 import { useBabyRecordsSync } from "@/lib/hooks/useBabyRecordsSync";
 import { currentPath, noteTabSwitch, sectionOf } from "@/lib/navigation/history";
 import { hardwareBack } from "@/components/ui/BackButton";
-import { useNightMode } from "@/lib/baby/nightMode";
+
+
+import { useBabyNightMode } from "@/lib/baby/useBabyNightMode";
 import { nightPalette } from "@/components/baby/NightClock";
 
 // "Ushqim" (recetat, ushqimet e para, plani i javës) rri në mes, si skedat e tjera: pika më e arritshme me gisht.
@@ -62,7 +64,7 @@ export default function MainLayout() {
 
   const pathname = usePathname();
   // Modaliteti i natës zë faqen kryesore: edhe shiriti poshtë errësohet, që të mos ndriçojë dhomën.
-  const night = useNightMode();
+  const night = useBabyNightMode();
 
   // Mysafiri në faqen kryesore të Dyqanit: "prapa" e çon te hyrja (ku mund të
   // hyjë ose të regjistrohet), jo te Bebi dhe as jashtë app-it.

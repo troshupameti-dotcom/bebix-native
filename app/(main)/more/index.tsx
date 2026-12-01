@@ -16,7 +16,8 @@ import { useAuthUser } from "@/lib/hooks/useAuthUser";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { unregisterPushToken } from "@/lib/notifications";
 import { GIFTS_ENABLED } from "@/lib/gifts/enabled";
-import { openNightModeFrom, setNightOverride, useNightMode } from "@/lib/baby/nightMode";
+import { openNightModeFrom, setNightOverride } from "@/lib/baby/nightMode";
+import { useBabyNightMode } from "@/lib/baby/useBabyNightMode";
 import { computeAgeText } from "@/lib/dateUtils";
 import { WHATS_NEW_KEY, WHATS_NEW_VERSION } from "@/lib/whatsNew";
 import { searchSettings } from "@/lib/settings/search";
@@ -161,7 +162,7 @@ export default function MoreScreen() {
   useScrollToTop(scrollRef);
   const theme = useThemeColors();
   const { state, setDarkMode } = useAppState();
-  const night = useNightMode();
+  const night = useBabyNightMode();
   const screenshotMode = useScreenshotMode();
   const { profile } = state;
   const { t, language, setLanguage } = useLanguage();
@@ -234,15 +235,20 @@ export default function MoreScreen() {
             badge: state.darkMode ? t("appearance_dark") : t("appearance_light"),
             onPress: () => router.push("/more/appearance"),
           },
-          {
-            key: "night",
-            icon: CloudMoon,
-            color: C.indigo,
-            label: t("night_title"),
-            keywords: "nate hene kuqe drite gjume ndricimi ngjyra shkrimi argjend blu roze night red light text colour color",
-            badge: night.prefs.auto ? t("night_on") : t("night_off"),
-            onPress: () => router.push("/more/night-mode"),
-          },
+          // Modaliteti i natës vetëm kur ka bebe të lindur (jo gjatë shtatzënisë apo pa fëmijë).
+          ...(night.relevant
+            ? [
+                {
+                  key: "night",
+                  icon: CloudMoon,
+                  color: C.indigo,
+                  label: t("night_title"),
+                  keywords: "nate hene kuqe drite gjume ndricimi ngjyra shkrimi argjend blu roze night red light text colour color",
+                  badge: night.prefs.auto ? t("night_on") : t("night_off"),
+                  onPress: () => router.push("/more/night-mode"),
+                },
+              ]
+            : []),
           {
             key: "language",
             icon: Languages,
@@ -285,7 +291,7 @@ export default function MoreScreen() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, language, state.darkMode, night.prefs.auto, provider, whatsNewSeen, canEditDates, hasDue]
+    [t, language, state.darkMode, night.prefs.auto, night.relevant, provider, whatsNewSeen, canEditDates, hasDue]
   );
 
   const results = useMemo(
@@ -398,7 +404,8 @@ export default function MoreScreen() {
                 onPress={() => setDarkMode(!state.darkMode)}
               />
               {/* Modaliteti i natës ndizet menjëherë dhe hapet (më parë ndërronte vetëm orarin 22–06, ndaj ditën
-                  dukej sikur s'bënte asgjë). */}
+                  dukej sikur s'bënte asgjë). Vetëm kur ka bebe të lindur. */}
+              {night.relevant ? (
               <ControlTile
                 icon={CloudMoon}
                 label={t("night_title")}
@@ -416,6 +423,7 @@ export default function MoreScreen() {
                   router.navigate("/(main)/baby");
                 }}
               />
+              ) : null}
               <ControlTile
                 text={language === "sq" ? "SQ" : "EN"}
                 label={t("language")}
