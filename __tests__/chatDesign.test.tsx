@@ -9,7 +9,10 @@ import Chat from "@/app/(main)/community/chat/[id]";
 
 jest.mock("expo-screen-capture", () => ({ usePreventScreenCapture: () => {}, addScreenshotListener: () => ({ remove: () => {} }) }));
 
-const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000).toISOString();
+// Mesazhet vendosen në mesditë të sotme, jo "para N minutash": përndryshe pak pas mesnatës (CI xhiron edhe në
+// 00:00) dalin dje dhe ndarësi "Sot" s'del.
+const NOON = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate(), 12, 0, 0).getTime();
+const at = (minutesAgo: number) => new Date(NOON - minutesAgo * 60_000).toISOString();
 const msg = (id: string, sender: string, body: string, minutesAgo: number) => ({
   id, conversation_id: "c", sender_id: sender, body, kind: "text", created_at: at(minutesAgo),
 });

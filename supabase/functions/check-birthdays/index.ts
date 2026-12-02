@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { birthdayEmail } from "./email.ts";
 
 /**
  * Ditëlindja e bebit dhe kujtesa e dhuratës (7 ditë para).
@@ -97,6 +98,78 @@ async function householdOf(ownerIds: string[]): Promise<Map<string, string[]>> {
   return map;
 }
 
+// ---- Email-i i urimit ----------------------------------------------------------------------------------------------
+
+const RESEND_KEY = Deno.env.get("RESEND_API_KEY");
+const BIRTHDAY_FROM = Deno.env.get("BIRTHDAY_EMAIL_FROM") ?? "TROA <urime@bebix.store>";
+/** I njëjti si te email-et e porosive (send-order-emails). */
+const REPLY_TO = "info.troababy@gmail.com";
+
+type ChildRow = { id: string; owner_id: string; name: string | null; birth_date: string };
+
+async function allChildren(): Promise<ChildRow[]> {
+  const out: ChildRow[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from("children")
+      .select("id, owner_id, name, birth_date")
+      .not("birth_date", "is", null)
+      .order("id")
+      .range(from, from + 999);
+    if (error) throw new Error(error.message);
+    out.push(...((data ?? []) as ChildRow[]));
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
+/**
+ * Një email urimi për çdo fëmijë që ka ditëlindjen sot (jo ditën e lindjes), te pronari dhe familja, një herë në vit
+ * (`birthday_emails`). Dërgohet me Resend në 09:00 ora lokale (`scheduled_at`), jo në mesnatë kur xhiron cron-i.
+ */
+async function sendBirthdayEmails(today: { y: number; m: number; d: number }, sendAt: string): Promise<number> {
+  if (!RESEND_KEY) return 0;
+  const kids = (await allChildren())
+    .map((c) => {
+      const [y, m, d] = c.birth_date.slice(0, 10).split("-").map(Number);
+      return { child: c, y, m, d };
+    })
+    .filter((k) => k.y && k.m && k.d && isBirthday(k.m, k.d, today) && today.y > k.y);
+  if (kids.length === 0) return 0;
+
+  const household = await householdOf([...new Set(kids.map((k) => k.child.owner_id))]);
+  let sent = 0;
+  for (const { child, y } of kids) {
+    const { data: done } = await supabase.from("birthday_emails").select("child_id").eq("child_id", child.id).eq("year", today.y).maybeSingle();
+    if (done) continue;
+
+    const emails = new Set<string>();
+    for (const userId of household.get(child.owner_id) ?? [child.owner_id]) {
+      const { data } = await supabase.auth.admin.getUserById(userId);
+      const email = data?.user?.email?.trim().toLowerCase();
+      if (email) emails.add(email);
+    }
+    const mail = birthdayEmail({ name: child.name ?? "", years: today.y - y });
+    let ok = false;
+    for (const to of emails) {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: BIRTHDAY_FROM, to: [to], reply_to: REPLY_TO, subject: mail.subject, html: mail.html, scheduled_at: sendAt }),
+      });
+      if (res.ok) {
+        ok = true;
+        sent++;
+      } else {
+        console.error("Resend:", res.status, (await res.text()).slice(0, 200));
+      }
+    }
+    // Shënohet vetëm kur u dërgua të paktën një: kështu një gabim i Resend-it riprovohet nesër (s'humbet urimi).
+    if (ok) await supabase.from("birthday_emails").insert({ child_id: child.id, year: today.y });
+  }
+  return sent;
+}
+
 serve(async (req) => {
   if (!isServiceRole(req)) {
     return new Response(JSON.stringify({ error: "forbidden" }), { status: 403 });
@@ -162,7 +235,15 @@ serve(async (req) => {
     }
   }
 
-  return new Response(JSON.stringify({ date: today, birthdays: birthdays.length, gifts: gifts.length, queued }), {
+  // Email-i i urimit (1 dhjetor 2026): nga tabela e fëmijëve, me dhuratën e javës (20% mbi 20 €).
+  let emailed = 0;
+  try {
+    emailed = await sendBirthdayEmails(today, sendAt);
+  } catch (e) {
+    console.error("Email-et e ditëlindjes:", String(e));
+  }
+
+  return new Response(JSON.stringify({ date: today, birthdays: birthdays.length, gifts: gifts.length, queued, emailed }), {
     headers: { "Content-Type": "application/json" },
   });
 });

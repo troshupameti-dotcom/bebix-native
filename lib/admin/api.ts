@@ -125,6 +125,25 @@ export async function fetchOrders(opts: { status: string; q: string; period: Per
   return { orders, total: count ?? 0, summary };
 }
 
+/**
+ * Dhuratat e fshehta të ditëlindjes (tabela `order_gifts`, vetëm admini e lexon): cilat porosi kanë dhuratë dhe a u
+ * fut në pako. Para migrimit 20261202090000 tabela s'ekziston: atëherë asnjë dhuratë.
+ */
+export async function fetchOrderGifts(ids: string[]): Promise<Map<string, { packed: boolean }>> {
+  const gifts = new Map<string, { packed: boolean }>();
+  if (!ids.length) return gifts;
+  const { data, error } = await supabase.from("order_gifts").select("order_id, packed").in("order_id", ids);
+  if (error) return gifts;
+  for (const g of (data ?? []) as { order_id: string; packed: boolean }[]) gifts.set(g.order_id, { packed: !!g.packed });
+  return gifts;
+}
+
+/** Dhurata u fut (ose s'u fut) në pako. */
+export async function setGiftPacked(orderId: string, packed: boolean): Promise<void> {
+  const { error } = await supabase.from("order_gifts").update({ packed }).eq("order_id", orderId);
+  fail(error);
+}
+
 /** Foto dhe kodi i produktit nga katalogu: porositë e vjetra s'e ruajnë foton te artikulli. */
 export async function fetchOrderItemMeta(ids: string[]): Promise<Map<string, { img: string | null; code: string }>> {
   const meta = new Map<string, { img: string | null; code: string }>();

@@ -1,13 +1,13 @@
 import { useCallback, useState } from "react";
 import { Image, Linking, Pressable, Text, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
-import { MapPin, Phone } from "lucide-react-native";
+import { Gift, MapPin, Phone } from "lucide-react-native";
 import {
   AdminScreen, Btn, Card, Chips, Empty, ErrorNote, Loading, OptionSheet, Pill, SearchField, confirm, runAction, useAdminData, useDebounced,
 } from "@/components/admin/AdminUI";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { PhotoViewer } from "@/components/ui/PhotoViewer";
-import { ORDERS_PAGE, fetchOrderItemMeta, fetchOrders, setOrderStatus, setPaymentStatus, type AdminOrder } from "@/lib/admin/api";
+import { ORDERS_PAGE, fetchOrderGifts, fetchOrderItemMeta, fetchOrders, setGiftPacked, setOrderStatus, setPaymentStatus, type AdminOrder } from "@/lib/admin/api";
 import {
   ORDER_STATUS, PAYMENT_METHOD_LABEL, PAYMENT_STATUS, PERIODS, dateTime, dayLabel, eur, optionOf, sameDay, shortOrder, type PeriodKey,
 } from "@/lib/admin/labels";
@@ -34,8 +34,11 @@ export default function AdminOrders() {
 
   const { data, error, refreshing, reload, pull } = useAdminData(async () => {
     const res = await fetchOrders({ status, q, period, limit });
-    const meta = await fetchOrderItemMeta([...new Set(res.orders.flatMap((o) => o.items.map((i) => i.id)))]);
-    return { ...res, meta };
+    const [meta, gifts] = await Promise.all([
+      fetchOrderItemMeta([...new Set(res.orders.flatMap((o) => o.items.map((i) => i.id)))]),
+      fetchOrderGifts(res.orders.map((o) => o.id)),
+    ]);
+    return { ...res, meta, gifts };
   }, [status, q, period, limit]);
 
   // Rifreskim i heshtur çdo 20 sekonda, vetëm kur ekrani shihet.
@@ -94,6 +97,8 @@ export default function AdminOrders() {
           <OrderCard
             order={o}
             meta={data?.meta}
+            gift={data?.gifts.get(o.id) ?? null}
+            onGiftPacked={(packed) => void runAction(() => setGiftPacked(o.id, packed), reload)}
             muted={theme.inkFaint}
             onStatus={() => setPicker({ order: o, kind: "status" })}
             onPayment={() => setPicker({ order: o, kind: "payment" })}
@@ -133,6 +138,8 @@ function Stat({ label, value }: { label: string; value: string }) {
 function OrderCard({
   order: o,
   meta,
+  gift,
+  onGiftPacked,
   muted,
   onStatus,
   onPayment,
@@ -140,6 +147,9 @@ function OrderCard({
 }: {
   order: AdminOrder;
   meta?: Map<string, { img: string | null; code: string }>;
+  /** Dhurata e fshehtë e ditëlindjes (klienti s'e di): duhet futur në pako. */
+  gift: { packed: boolean } | null;
+  onGiftPacked: (packed: boolean) => void;
   muted: string;
   onStatus: () => void;
   onPayment: () => void;
@@ -198,6 +208,16 @@ function OrderCard({
           );
         })}
       </View>
+
+      {gift ? (
+        <View className="mt-3 flex-row items-center gap-2 rounded-xl px-3 py-2.5" style={{ backgroundColor: gift.packed ? "rgba(78,122,46,0.12)" : "rgba(184,51,106,0.12)" }}>
+          <Gift size={16} color={gift.packed ? "#4E7A2E" : "#B8336A"} strokeWidth={2.2} />
+          <Text className="flex-1 font-bodySemibold text-[13px] text-ink">
+            {gift.packed ? "Dhurata e ditëlindjes u fut në pako" : "Dhuratë ditëlindjeje nga TROA: fute në pako (klienti s'e di)"}
+          </Text>
+          <Btn label={gift.packed ? "Hiqe shenjën" : "E futa"} kind="light" onPress={() => onGiftPacked(!gift.packed)} />
+        </View>
+      ) : null}
 
       <View className="mt-3 flex-row flex-wrap items-center gap-2 border-t border-cream-line pt-3">
         <Pill label={status.label} tone={status.tone} onPress={onStatus} />

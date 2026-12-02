@@ -130,6 +130,12 @@ function OrderCard({ order, onPaymentOpened }: { order: MyOrder; onPaymentOpened
         ))}
       </View>
 
+      {order.discount > 0 ? (
+        <View className="flex-row items-center justify-between pb-2">
+          <Text className="font-body text-xs text-olive">{t("co_birthday_discount")}</Text>
+          <Text className="font-bodyMedium text-xs text-olive">{`−€${order.discount.toFixed(2)}`}</Text>
+        </View>
+      ) : null}
       {showShipping ? (
         <View className="flex-row items-center justify-between pb-2">
           <Text className="font-body text-xs text-ink-soft">{t("myorders_shipping")}</Text>

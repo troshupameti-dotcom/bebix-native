@@ -39,6 +39,8 @@ export type MyOrder = {
   shippingFee: number;
   /** Referenca sekrete e porosisë (vetëm porositë e llogarisë): me të hapet përsëri pagesa me kartë. */
   clientRef: string | null;
+  /** Zbritja e ditëlindjes së bebes (0 kur s'ka), e zbritur tashmë nga totali. */
+  discount: number;
 };
 
 /** Kontakti i porosisë së fundit, për të parambushur checkout-in. */
@@ -90,6 +92,7 @@ export function mapOrder(row: Record<string, any>): MyOrder {
     paymentStatus: PAYMENT_STATUSES.includes(row.payment_status) ? row.payment_status : "unpaid",
     shippingFee: Number(row.shipping_fee) || 0,
     clientRef: typeof row.client_ref === "string" ? row.client_ref : null,
+    discount: Number(row.discount_amount) || 0,
   };
 }
 
@@ -98,15 +101,15 @@ export async function fetchMyOrders(): Promise<MyOrder[]> {
   const userId = userData?.user?.id;
   if (!userId) return [];
 
-  const { data, error } = await supabase
-    .from("orders")
-    .select("id, created_at, status, total_price, full_name, phone, address, city, items, shipping_fee, payment_method, payment_status, client_ref")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(50);
+  const columns = "id, created_at, status, total_price, full_name, phone, address, city, items, shipping_fee, payment_method, payment_status, client_ref";
+  const query = (cols: string) =>
+    supabase.from("orders").select(cols).eq("user_id", userId).order("created_at", { ascending: false }).limit(50);
+  // Me zbritjen e ditëlindjes; para migrimit 20261202090000 kolona s'ekziston (42703): pa të, si më parë.
+  let { data, error } = await query(`${columns}, discount_amount`);
+  if (error?.code === "42703") ({ data, error } = await query(columns));
 
   if (error) throw new Error(error.message);
-  return (data ?? []).map(mapOrder);
+  return ((data ?? []) as unknown as Record<string, unknown>[]).map(mapOrder);
 }
 
 /**

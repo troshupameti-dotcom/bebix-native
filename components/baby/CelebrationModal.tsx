@@ -7,6 +7,7 @@ import { useTranslation } from "@/lib/i18n/LanguageContext";
 import type { Celebration } from "@/lib/baby/celebrations";
 import { useTones } from "@/lib/theme/tone";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
+import { useBirthdayOffer } from "@/lib/shop/birthdayDiscount";
 
 /** Festimi → parametrat e ekranit "Krijo kartë". */
 function cardParamsFor(c: Celebration): Record<string, string> {
@@ -78,6 +79,8 @@ export function CelebrationModal({
   const { isDark, surface } = useThemeColors();
   const card = isDark ? surface : "#FFF8EF";
   const { t } = useTranslation();
+  // Ditëlindja: dhurata nga TROA (20% këtë javë), vetëm kur vlen vërtet për këtë llogari.
+  const offer = useBirthdayOffer(celebration?.kind === "year");
   useEffect(() => {
     if (celebration) haptics.success();
   }, [celebration]);
@@ -102,7 +105,7 @@ export function CelebrationModal({
       : c.kind === "day100"
         ? t("celebrate_day100_body")
         : c.kind === "year"
-          ? t("celebrate_year_body")
+          ? t(c.years === 1 ? "celebrate_year_body_one" : "celebrate_year_body", { n: c.years })
           : t("celebrate_month_body");
 
   return (
@@ -134,6 +137,26 @@ export function CelebrationModal({
           <Text className="mt-2 text-center font-body text-[14.5px] leading-5" style={{ color: tones.inkSoft }}>
             {body}
           </Text>
+
+          {c.kind === "year" && offer ? (
+            <Pressable
+              onPress={() => {
+                haptics.tap();
+                onClose();
+                router.push("/(main)/shop");
+              }}
+              accessibilityRole="button"
+              className="mt-5 w-full rounded-2xl px-4 py-3.5"
+              style={{ backgroundColor: tones.pink.tintBg }}
+            >
+              <Text className="text-center font-bodySemibold text-[15px]" style={{ color: tones.pink.tint }}>
+                {t("celebrate_year_gift", { percent: offer.percent, min: offer.minSubtotal })}
+              </Text>
+              <Text className="mt-0.5 text-center font-body text-[13px]" style={{ color: tones.inkSoft }}>
+                {t("celebrate_year_gift_cta")}
+              </Text>
+            </Pressable>
+          ) : null}
 
           {canAddPhoto ? (
             <Pressable

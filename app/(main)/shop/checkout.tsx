@@ -19,6 +19,7 @@ import { isValidPhone, newOrderRef, reconcileCart, type CartChange, type Product
 import { SHIPPING_COUNTRIES, type ShipCountry } from "@/lib/shop/shipping";
 import { AVAILABLE_METHODS, BANK_DETAILS, paymentReference, type PaymentMethod } from "@/lib/shop/payment";
 import { startCardPayment } from "@/lib/shop/cardPayment";
+import { birthdayDiscountAmount, useBirthdayOffer } from "@/lib/shop/birthdayDiscount";
 
 /**
  * Gabimet e bazës vijnë si tekst teknik (p.sh. kufizime stoku). Klienti
@@ -174,6 +175,10 @@ export default function CheckoutScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quoteKey]);
 
+  // Dhurata e ditëlindjes së bebes (java e ditëlindjes, mbi 20 €): e njëjta shumë që zbret serveri te porosia.
+  const birthdayOffer = useBirthdayOffer(authState === "in");
+  const birthdayDiscount = birthdayDiscountAmount(cartTotal(), birthdayOffer);
+
   const canSubmit = !!(fullName.trim() && phone.trim() && address.trim() && city.trim() && state.cartItems.length > 0 && quoteReady);
 
   const submitOrder = useCallback(async () => {
@@ -230,7 +235,7 @@ export default function CheckoutScreen() {
 
       if (rpcError) throw new Error(rpcError.message);
       setPlacedId(typeof orderId === "string" ? orderId : null);
-      setPlacedPay({ method: sentMethod, amount: cartTotal() + (typeof shipping === "number" ? shipping : 0) });
+      setPlacedPay({ method: sentMethod, amount: cartTotal() - birthdayDiscount + (typeof shipping === "number" ? shipping : 0) });
       const payByCard = sentMethod === "card" && typeof orderId === "string";
       if (guest) {
         // Porosia ruhet në pajisje: statusi i saj del te "Porositë e mia" edhe
@@ -271,7 +276,7 @@ export default function CheckoutScreen() {
     } finally {
       setLoading(false);
     }
-  }, [canSubmit, fullName, phone, email, address, city, country, method, shipping, state.cartItems, clearCart, cartTotal, replaceCartItems, t, authState, language]);
+  }, [canSubmit, fullName, phone, email, address, city, country, method, shipping, state.cartItems, clearCart, cartTotal, replaceCartItems, t, authState, language, birthdayDiscount]);
 
   const retryCard = useCallback(async () => {
     if (!cardRetry || cardBusy) return;
@@ -381,7 +386,7 @@ export default function CheckoutScreen() {
   }
 
   const payByCard = method === "card" && AVAILABLE_METHODS.includes("card");
-  const grandTotal = cartTotal() + shippingFee;
+  const grandTotal = cartTotal() - birthdayDiscount + shippingFee;
 
   return (
     <SafeAreaView className="flex-1 bg-cream" edges={["top"]}>
@@ -434,6 +439,14 @@ export default function CheckoutScreen() {
             ))}
             <View className="px-4 py-3 gap-2">
               <Row label={t("co_products_total")} value={`€${cartTotal().toFixed(2)}`} />
+              {birthdayDiscount > 0 ? (
+                <Row
+                  label={birthdayOffer?.childName ? t("co_birthday_discount_named", { name: birthdayOffer.childName }) : t("co_birthday_discount")}
+                  value={`−€${birthdayDiscount.toFixed(2)}`}
+                />
+              ) : birthdayOffer ? (
+                <Text className="font-body text-xs leading-4 text-olive">{t("co_birthday_hint", { min: birthdayOffer.minSubtotal })}</Text>
+              ) : null}
               {shownFee !== undefined ? (
                 <Row label={t("co_shipping")} value={shownFee === 0 ? t("co_shipping_free") : `€${shownFee.toFixed(2)}`} />
               ) : null}
