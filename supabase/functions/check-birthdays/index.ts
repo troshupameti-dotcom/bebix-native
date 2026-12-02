@@ -140,7 +140,14 @@ async function sendBirthdayEmails(today: { y: number; m: number; d: number }, se
   const household = await householdOf([...new Set(kids.map((k) => k.child.owner_id))]);
   let sent = 0;
   for (const { child, y } of kids) {
-    const { data: done } = await supabase.from("birthday_emails").select("child_id").eq("child_id", child.id).eq("year", today.y).maybeSingle();
+    const { data: done, error: doneError } = await supabase
+      .from("birthday_emails")
+      .select("child_id")
+      .eq("child_id", child.id)
+      .eq("year", today.y)
+      .maybeSingle();
+    // Pa tabelën (SQL-i 20261202090000 ende jo) s'dihet nëse u dërgua: më mirë asnjë email se sa dy.
+    if (doneError) throw new Error(`birthday_emails: ${doneError.message}`);
     if (done) continue;
 
     const emails = new Set<string>();
