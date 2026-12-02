@@ -4,11 +4,12 @@
  */
 import { fakeSupabase, renderScreen, visibleText, button, router } from "./helpers/screen";
 import { act } from "react-test-renderer";
+import { Alert } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LearnHome, __resetBirthPromptForTests } from "@/components/learn/LearnHome";
 import DueDateScreen from "@/app/(main)/more/due-date";
 import MoreScreen from "@/app/(main)/more/index";
-import { __resetChildrenStoreForTests } from "@/lib/children/store";
+import { __resetChildrenStoreForTests, getChildrenState } from "@/lib/children/store";
 import { __resetLearnMemoryForTests } from "@/lib/learn/useLearnData";
 import { dueFromWeek, toYmd } from "@/lib/learn/dates";
 
@@ -190,6 +191,32 @@ describe("Më Shumë", () => {
     await settle();
     expect(visibleText(r.root)).not.toContain("Ndrysho datën e pritur");
     expect(visibleText(r.root)).not.toContain("Bebja lindi");
+  });
+
+  it("lindje e re pas shtatzënisë: 'Kthehu te shtatzënia' heq datëlindjen dhe të çon te kreu", async () => {
+    await setChild({ dueDate: day(10), birthDate: day(-3) });
+    const alert = jest.spyOn(Alert, "alert").mockImplementation((_t, _b, buttons) => {
+      buttons?.find((b) => b.style !== "cancel")?.onPress?.();
+    });
+    const r = await renderScreen(<MoreScreen />);
+    await settle();
+    await press(r.root, "Kthehu te shtatzënia");
+    expect(alert).toHaveBeenCalled();
+    expect(router().navigate).toHaveBeenCalledWith("/(main)/baby");
+    expect(getChildrenState().children[0].birthDate).toBeNull();
+    expect(getChildrenState().children[0].dueDate).toBe(day(10));
+    alert.mockRestore();
+  });
+
+  it("pa datë të pritur ose me lindje të vjetër: s'ka 'Kthehu te shtatzënia'", async () => {
+    await setChild({ birthDate: day(-3) });
+    let r = await renderScreen(<MoreScreen />);
+    await settle();
+    expect(visibleText(r.root)).not.toContain("Kthehu te shtatzënia");
+    await setChild({ dueDate: day(-90), birthDate: day(-90) });
+    r = await renderScreen(<MoreScreen />);
+    await settle();
+    expect(visibleText(r.root)).not.toContain("Kthehu te shtatzënia");
   });
 
   it("gjyshërit (vetëm shikim): asnjëri rresht", async () => {

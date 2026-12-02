@@ -5,7 +5,7 @@ import { useRouter, useScrollToTop } from "expo-router";
 import Constants from "expo-constants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  Baby, Bell, BookOpen, Bookmark, CalendarDays, ChevronRight, CloudMoon, Contrast, FileText, Gift, Heart, Info, Languages, LifeBuoy, LogOut, Package, Search, ShieldCheck, Sparkles, Stethoscope, Trash, UserRound, Users, X, type LucideIcon,
+  Baby, Bell, BookOpen, Bookmark, CalendarDays, ChevronRight, CloudMoon, Contrast, FileText, Gift, Heart, Info, Languages, LifeBuoy, LogOut, Package, RotateCcw, Search, ShieldCheck, Sparkles, Stethoscope, Trash, UserRound, Users, X, type LucideIcon,
 } from "lucide-react-native";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -27,6 +27,7 @@ import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
 import { setScreenshotMode, useScreenshotMode } from "@/lib/demo/screenshotMode";
 import { useActiveChild } from "@/lib/age/useActiveChild";
 import { useHouseholdRole } from "@/lib/hooks/useHouseholdRole";
+import { useBirthConfirm } from "@/lib/baby/birthConfirm";
 
 type Row = {
   key: string;
@@ -176,6 +177,12 @@ export default function MoreScreen() {
   const householdRole = useHouseholdRole();
   const canEditDates = !!provider && householdRole !== "viewer" && !child.birthDate;
   const hasDue = !!child.dueDate;
+  // "Kthehu te shtatzënia" edhe pasi u shtyp "Po, lindi" (karta e kreut s'del më): vetëm kur fëmija kishte datë të
+  // pritur dhe lindja është e re (60 ditë), që të mos rrijë përgjithmonë te prindërit e vërtetë.
+  const { undo: undoBirth } = useBirthConfirm();
+  const [openedAt] = useState(() => Date.now());
+  const bornAt = child.birthDate ? new Date(child.birthDate).getTime() : NaN;
+  const canUndoBirth = !!provider && householdRole !== "viewer" && hasDue && Number.isFinite(bornAt) && openedAt - bornAt < 60 * 86_400_000;
 
   useEffect(() => {
     let alive = true;
@@ -265,6 +272,27 @@ export default function MoreScreen() {
           ...(canEditDates && hasDue
             ? [{ key: "babyBorn", icon: Heart, color: C.pink, label: t("more_learn_born"), keywords: "lindi lindja datelindja bebja born birth", onPress: () => router.push("/more/baby-born") }]
             : []),
+          ...(canUndoBirth
+            ? [
+                {
+                  key: "backToPregnancy",
+                  icon: RotateCcw,
+                  color: C.purple,
+                  label: t("birth_confirm_undo"),
+                  keywords: "kthehu shtatzeni lindi gabim prove provoje back pregnancy undo birth",
+                  onPress: () =>
+                    Alert.alert(t("birth_confirm_undo"), t("more_back_to_pregnancy_body"), [
+                      { text: t("cancel"), style: "cancel" },
+                      {
+                        text: t("birth_confirm_undo"),
+                        onPress: () => {
+                          void undoBirth().then(() => router.navigate("/(main)/baby"));
+                        },
+                      },
+                    ]),
+                },
+              ]
+            : []),
           { key: "family", icon: Users, color: C.green, label: t("family_title"), keywords: "partneri gjyshrit ftese anetare family invite", onPress: () => router.push("/more/family") },
         ],
       },
@@ -291,7 +319,7 @@ export default function MoreScreen() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, language, state.darkMode, night.prefs.auto, night.relevant, provider, whatsNewSeen, canEditDates, hasDue]
+    [t, language, state.darkMode, night.prefs.auto, night.relevant, provider, whatsNewSeen, canEditDates, hasDue, canUndoBirth, undoBirth]
   );
 
   const results = useMemo(
