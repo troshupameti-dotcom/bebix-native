@@ -12,3 +12,12 @@ jest.mock("react-native-reanimated/src/ReanimatedModule/js-reanimated/JSReanimat
     createJSReanimatedModule: () => Object.assign(actual.createJSReanimatedModule(), { setCSSEventHandler: () => {} }),
   };
 });
+
+// Rreshtat që rrëshqasin (ReanimatedSwipeable: plani i javës, historiku): me reanimated-in e testeve, v3 e
+// gesture-handler kërkon `sharedValue.addListener`, që mock-u s'e ka. Në teste mjafton përmbajtja e rreshtit.
+jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
+  const { forwardRef } = require("react");
+  const Swipeable = forwardRef(({ children }: { children: unknown }, _ref: unknown) => children);
+  Swipeable.displayName = "Swipeable";
+  return { __esModule: true, default: Swipeable };
+});

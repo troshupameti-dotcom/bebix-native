@@ -1,6 +1,11 @@
-import { useMemo, useState } from "react";
-import { View, Text, Pressable, ScrollView, Linking, Share } from "react-native";
+import { useMemo, useRef, useState } from "react";
+import { View, Text, Pressable, ScrollView, Linking, Share, TextInput } from "react-native";
+import ReanimatedSwipeable, { type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
+import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle, type SharedValue } from "react-native-reanimated";
+import { Search, Trash2, X } from "lucide-react-native";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { useThemeColors } from "@/lib/theme/useThemeColors";
+import { fold } from "@/lib/settings/search";
 import { Chip } from "@/components/stories/StoryParts";
 import { MEAL_LABEL, RecipeRow } from "@/components/recipes/RecipeParts";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
@@ -66,26 +71,115 @@ export function RecipePickerSheet({
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
+  const c = useThemeColors();
   const favs = useRecipeFavorites();
+  // Kërkimi (Meti, 7 dhjetor): edhe pa "ë/ç", në emrin dhe përbërësit e recetës. Pastrohet kur mbyllet dritarja.
+  const [query, setQuery] = useState("");
+  const q = fold(query.trim());
+  const shown = q ? options.filter((r) => fold(`${r.title} ${r.ingredients.map((i) => i.name).join(" ")}`).includes(q)) : options;
+  const close = () => {
+    setQuery("");
+    onClose();
+  };
   return (
-    <BottomSheet visible={visible} onClose={onClose} maxHeightPct={85}>
+    <BottomSheet visible={visible} onClose={close} maxHeightPct={85}>
       <View className="px-5 pb-4 pt-2">
         <Text className="font-bodySemibold text-[18px] text-ink" accessibilityRole="header">
           {title}
         </Text>
         <Text className="mb-3 mt-1 font-body text-[13px] leading-[18px] text-ink-soft">{t("plan_picker_sub")}</Text>
+        <View className="mb-3 flex-row items-center rounded-2xl border border-cream-line bg-surface px-3.5" style={{ minHeight: 46, gap: 8 }}>
+          <Search size={17} color={c.inkFaint} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t("plan_search")}
+            placeholderTextColor={c.inkFaint}
+            accessibilityLabel={t("plan_search")}
+            autoCorrect={false}
+            className="flex-1 font-body text-[15px] text-ink"
+            style={{ paddingVertical: 9 }}
+          />
+          {query ? (
+            <Pressable onPress={() => setQuery("")} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("close_action")}>
+              <X size={17} color={c.inkFaint} />
+            </Pressable>
+          ) : null}
+        </View>
         {current ? (
           <Pressable onPress={onRemove} accessibilityRole="button" className="mb-3 items-center justify-center rounded-full border border-ink/15" style={{ minHeight: 44 }}>
             <Text className="font-bodyMedium text-[14px] text-ink">{t("plan_remove")}</Text>
           </Pressable>
         ) : null}
-        {options.length ? (
-          options.map((r) => <RecipeRow key={r.slug} recipe={r} favorite={favs.isFavorite(r.slug)} conflicts={allergyConflicts(r, childAllergens)} onPress={onPick} />)
+        {shown.length ? (
+          shown.map((r) => (
+            <RecipeRow
+              key={r.slug}
+              recipe={r}
+              favorite={favs.isFavorite(r.slug)}
+              conflicts={allergyConflicts(r, childAllergens)}
+              onPress={(slug) => {
+                setQuery("");
+                onPick(slug);
+              }}
+            />
+          ))
         ) : (
-          <Text className="py-6 text-center font-body text-[14px] text-ink-soft">{t("plan_picker_empty")}</Text>
+          <Text className="py-6 text-center font-body text-[14px] text-ink-soft">{q ? t("plan_search_none") : t("plan_picker_empty")}</Text>
         )}
       </View>
     </BottomSheet>
+  );
+}
+
+/**
+ * Rreshti i një vakti që hiqet nga plani me rrëshqitje nga e djathta në të majtë (Meti, 7 dhjetor). Rrëshqitja e plotë
+ * e heq vetë; ndryshe del butoni i kuq "Hiqe".
+ */
+export function SwipeToClear({ enabled, label, onClear, children }: { enabled: boolean; label: string; onClear: () => void; children: React.ReactNode }) {
+  const ref = useRef<SwipeableMethods>(null);
+  if (!enabled) return <>{children}</>;
+  const clear = () => {
+    haptics.success();
+    ref.current?.close();
+    onClear();
+  };
+  return (
+    <ReanimatedSwipeable
+      ref={ref}
+      friction={1.6}
+      rightThreshold={40}
+      overshootRight
+      renderRightActions={(_p, drag) => <ClearAction drag={drag} label={label} onPress={clear} />}
+      onSwipeableWillOpen={() => haptics.select()}
+    >
+      {children}
+    </ReanimatedSwipeable>
+  );
+}
+
+const CLEAR_WIDTH = 84;
+const FULL_SWIPE = 190;
+
+function ClearAction({ drag, label, onPress }: { drag: SharedValue<number>; label: string; onPress: () => void }) {
+  const fired = useRef(false);
+  useAnimatedReaction(
+    () => drag.value < -FULL_SWIPE,
+    (past, before) => {
+      if (past && !before && !fired.current) {
+        fired.current = true;
+        runOnJS(onPress)();
+      }
+    },
+  );
+  const style = useAnimatedStyle(() => ({ width: Math.max(CLEAR_WIDTH, -drag.value), opacity: drag.value < -2 ? 1 : 0 }));
+  return (
+    <Animated.View style={[{ height: "100%", borderRadius: 14, overflow: "hidden", marginLeft: 6 }, style]}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} className="flex-1 items-center justify-center" style={{ backgroundColor: "#E5484D" }}>
+        <Trash2 size={18} color="#FFFFFF" />
+        <Text className="mt-0.5 font-bodySemibold text-[11.5px] text-white">{label}</Text>
+      </Pressable>
+    </Animated.View>
   );
 }
 

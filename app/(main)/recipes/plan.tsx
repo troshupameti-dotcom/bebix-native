@@ -1,13 +1,13 @@
-import { useMemo, useRef, useState } from "react";
-import { View, Text, ScrollView, Pressable } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { View, Text, ScrollView, Pressable, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import { ChevronLeft, ChevronRight, Info, Plus, ShoppingBasket, Snowflake, Sparkles, WandSparkles } from "lucide-react-native";
+import { Bell, ChevronLeft, ChevronRight, Eraser, Info, Plus, ShoppingBasket, Snowflake, Sparkles, WandSparkles } from "lucide-react-native";
 import { BackButton } from "@/components/ui/BackButton";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { MEAL_LABEL, RecipeRow } from "@/components/recipes/RecipeParts";
 import { FoodAvatar } from "@/components/recipes/FoodParts";
-import { RecipePickerSheet, pickerOptions, useDayLabels } from "@/components/recipes/PlanParts";
+import { RecipePickerSheet, SwipeToClear, pickerOptions, useDayLabels } from "@/components/recipes/PlanParts";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { useTones } from "@/lib/theme/tone";
@@ -37,6 +37,8 @@ import {
   type PlanChild,
 } from "@/lib/recipes/planner";
 import { MEAL_TYPES, type MealType } from "@/lib/recipes/types";
+import { mealTime, syncMealReminders, upcomingMealReminders, useMealReminders, type MealReminder } from "@/lib/recipes/mealReminders";
+import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
 
 /** Sa javë larg lejohet të shkohet: 4 prapa (për t'u parë), 5 përpara. */
 const WEEKS_BACK = 4;
@@ -119,6 +121,43 @@ export default function MealPlanScreen() {
     router.push({ pathname: "/(main)/recipes/[slug]", params: { slug } });
   };
 
+  // "Pastro javën": të gjitha vaktet e plotësuara të kësaj jave, nga sot e tutje (ditët e kaluara mbeten si histori).
+  const clearable = days.filter((d) => d >= today).flatMap((d) => MEAL_TYPES.filter((m) => plan[slotKey(d, m)]).map((m) => ({ day: d, meal: m })));
+  const clearWeek = () => {
+    Alert.alert(t("plan_clear_week"), t("plan_clear_week_confirm", { n: clearable.length }), [
+      { text: t("cancel"), style: "cancel" },
+      {
+        text: t("plan_clear_week_yes"),
+        style: "destructive",
+        onPress: () => {
+          haptics.success();
+          setPlanSlots(clearable.map((s) => ({ ...s, recipeSlug: null })));
+          showToast(t("plan_cleared", { n: clearable.length }));
+        },
+      },
+    ]);
+  };
+
+  // Kujtesa e vaktit të radhës (njoftim lokal 30 min para): rinovohet kur ndryshon plani.
+  const reminders = useMealReminders();
+  const remindText = useCallback(
+    (r: MealReminder) => ({
+      title: t("meal_remind_title", { meal: t(MEAL_LABEL[r.meal]), time: mealTime(r.meal) }),
+      body: t("meal_remind_body", { title: lookup.get(r.slug)?.title ?? t(MEAL_LABEL[r.meal]) }),
+    }),
+    [t, lookup]
+  );
+  const hasRecipes = index.recipes.length > 0;
+  useEffect(() => {
+    if (!reminders.loaded || !reminders.enabled || !hasRecipes) return;
+    void syncMealReminders(true, upcomingMealReminders(plan, new Date()), remindText);
+  }, [plan, reminders.loaded, reminders.enabled, hasRecipes, remindText]);
+  const toggleReminders = async (on: boolean) => {
+    haptics.select();
+    const ok = await syncMealReminders(on, upcomingMealReminders(plan, new Date()), remindText);
+    showToast(!ok ? t("meal_remind_no_permission") : on ? t("meal_remind_on") : t("meal_remind_off"));
+  };
+
   const pickerCurrent = picker ? (plan[slotKey(picker.day, picker.meal)] ?? null) : null;
   const pickerList = picker ? pickerOptions(index.recipes, plannable, picker.meal, child, summary) : [];
 
@@ -129,13 +168,13 @@ export default function MealPlanScreen() {
       </View>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 36, alignItems: "center" }}>
         <View style={{ width: "100%", maxWidth: 760 }}>
-          <Text accessibilityRole="header" className="font-display text-[28px] leading-[35px] text-ink">
+          <Text accessibilityRole="header" className="font-display text-[24px] leading-[30px] text-ink">
             {t("plan_title")}
           </Text>
-          <Text className="mt-1 font-body text-[14px] leading-5 text-ink-soft">{canEdit ? t("plan_sub") : t("plan_viewer_note")}</Text>
+          <Text className="mt-0.5 font-body text-[13px] leading-[18px] text-ink-soft">{canEdit ? t("plan_sub") : t("plan_viewer_note")}</Text>
 
           {/* Java: ‹ 16–22 nëntor › */}
-          <View className="mt-4 flex-row items-center rounded-2xl border border-cream-line bg-surface px-2" style={{ minHeight: 52 }}>
+          <View className="mt-3 flex-row items-center rounded-2xl border border-cream-line bg-surface px-1" style={{ minHeight: 46 }}>
             <Pressable
               onPress={() => setWeek(addDays(week, -7))}
               disabled={weekOffset <= -WEEKS_BACK}
@@ -147,8 +186,8 @@ export default function MealPlanScreen() {
               <ChevronLeft size={20} color={c.ink} />
             </Pressable>
             <View className="flex-1 items-center">
-              <Text className="font-bodySemibold text-[15.5px] text-ink">{labels.range(week)}</Text>
-              <Text className="font-body text-[12px] text-ink-faint">{weekOffset === 0 ? t("plan_this_week") : weekOffset === 1 ? t("plan_next_week") : " "}</Text>
+              <Text className="font-bodySemibold text-[14.5px] text-ink">{labels.range(week)}</Text>
+              {weekOffset === 0 || weekOffset === 1 ? <Text className="font-body text-[11.5px] text-ink-faint">{weekOffset === 0 ? t("plan_this_week") : t("plan_next_week")}</Text> : null}
             </View>
             <Pressable
               onPress={() => setWeek(addDays(week, 7))}
@@ -166,9 +205,10 @@ export default function MealPlanScreen() {
 
           {canEdit && editableWeek && !tooYoung ? (
             <View className="mt-3" style={{ gap: 8 }}>
-              <Pressable onPress={fill} accessibilityRole="button" className="flex-row items-center justify-center rounded-full bg-ink active:opacity-80" style={{ minHeight: 50, gap: 8 }}>
-                <WandSparkles size={17} color={c.cream} />
-                <Text className="font-bodySemibold text-[15px] text-cream">{t("plan_fill")}</Text>
+              <View className="flex-row" style={{ gap: 8 }}>
+              <Pressable onPress={fill} accessibilityRole="button" className="flex-1 flex-row items-center justify-center rounded-full bg-ink px-3 active:opacity-80" style={{ minHeight: 44, gap: 6 }}>
+                <WandSparkles size={15} color={c.cream} />
+                <Text numberOfLines={1} adjustsFontSizeToFit className="font-bodySemibold text-[13.5px] text-cream">{t("plan_fill")}</Text>
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -176,18 +216,19 @@ export default function MealPlanScreen() {
                   setTryNew({ seed: seedOf(`${today}:${(presses.current += 1)}`), skip: [] });
                 }}
                 accessibilityRole="button"
-                className="flex-row items-center justify-center rounded-full border border-ink/15 bg-surface active:opacity-80"
-                style={{ minHeight: 48, gap: 8 }}
+                className="flex-1 flex-row items-center justify-center rounded-full border border-ink/15 bg-surface px-3 active:opacity-80"
+                style={{ minHeight: 44, gap: 6 }}
               >
-                <Sparkles size={16} color={tones.purple.tint} />
-                <Text className="font-bodySemibold text-[14.5px] text-ink">{t("plan_try_new")}</Text>
+                <Sparkles size={15} color={tones.purple.tint} />
+                <Text numberOfLines={1} adjustsFontSizeToFit className="font-bodySemibold text-[13.5px] text-ink">{t("plan_try_new")}</Text>
               </Pressable>
-              <Text className="font-body text-[12.5px] leading-[18px] text-ink-faint">{t("plan_fill_hint")}</Text>
+              </View>
+              <Text className="font-body text-[12px] leading-[17px] text-ink-faint">{t("plan_fill_hint")}</Text>
             </View>
           ) : null}
           {ironNote > 0 ? <Text className="mt-3 rounded-2xl bg-cream-soft p-3.5 font-body text-[13px] leading-[19px] text-ink-soft">{t("plan_iron_note", { n: ironNote })}</Text> : null}
 
-          <View className="mt-4 flex-row" style={{ gap: 10 }}>
+          <View className="mt-3 flex-row" style={{ gap: 8 }}>
             <PlanTile
               icon={<ShoppingBasket size={19} color={tones.green.tint} />}
               title={t("shop_list_title")}
@@ -212,9 +253,9 @@ export default function MealPlanScreen() {
             const isToday = day === today;
             const past = day < today;
             return (
-              <View key={day} className="mt-4 rounded-3xl border border-cream-line bg-surface px-4 pb-1.5 pt-3.5" style={{ opacity: past ? 0.65 : 1 }}>
+              <View key={day} className="mt-3 rounded-[22px] border border-cream-line bg-surface px-3.5 pb-1 pt-3" style={{ opacity: past ? 0.65 : 1 }}>
                 <View className="mb-1 flex-row items-center" style={{ gap: 8 }}>
-                  <Text className="font-bodySemibold text-[15.5px] text-ink" accessibilityRole="header">
+                  <Text className="font-bodySemibold text-[14.5px] text-ink" accessibilityRole="header">
                     {labels.title(day)}
                   </Text>
                   {isToday ? (
@@ -235,8 +276,13 @@ export default function MealPlanScreen() {
                     setPicker({ day, meal });
                   };
                   return (
-                    <Pressable
+                    <SwipeToClear
                       key={meal}
+                      enabled={canEdit && !!slug && !past}
+                      label={t("plan_clear_slot")}
+                      onClear={() => setPlanSlots([{ day, meal, recipeSlug: null }])}
+                    >
+                    <Pressable
                       onPress={() => (recipe ? openRecipe(recipe.slug) : swap())}
                       onLongPress={swap}
                       delayLongPress={350}
@@ -246,15 +292,15 @@ export default function MealPlanScreen() {
                       accessibilityHint={canEdit && recipe ? t("plan_swap_hint") : undefined}
                       accessibilityActions={canEdit && recipe ? [{ name: "longpress", label: t("plan_swap") }] : undefined}
                       onAccessibilityAction={(e) => e.nativeEvent.actionName === "longpress" && swap()}
-                      className="flex-row items-center border-t border-cream-line py-2.5 active:opacity-70"
-                      style={{ gap: 10, minHeight: 50 }}
+                      className="flex-row items-center border-t border-cream-line bg-surface py-2 active:opacity-70"
+                      style={{ gap: 8, minHeight: 46 }}
                     >
-                      <Text className="font-bodyMedium text-[12.5px] text-ink-faint" style={{ width: 86 }} numberOfLines={1}>
+                      <Text className="font-bodyMedium text-[12px] text-ink-faint" style={{ width: 74 }} numberOfLines={1}>
                         {t(MEAL_LABEL[meal])}
                       </Text>
                       {recipe ? (
                         <>
-                          <Text numberOfLines={2} className="flex-1 font-bodyMedium text-[14.5px] leading-5 text-ink">
+                          <Text numberOfLines={2} className="flex-1 font-bodyMedium text-[14px] leading-[19px] text-ink">
                             {recipe.title}
                           </Text>
                           {recipe.nutrients.includes("iron") ? (
@@ -277,11 +323,38 @@ export default function MealPlanScreen() {
                         <Text className="flex-1 font-body text-[13.5px] text-ink-faint">—</Text>
                       )}
                     </Pressable>
+                    </SwipeToClear>
                   );
                 })}
               </View>
             );
           })}
+
+          <View className="mt-4 flex-row items-center rounded-2xl border border-cream-line bg-surface px-3.5 py-2.5" style={{ gap: 10 }}>
+            <Bell size={17} color={c.inkSoft} />
+            <View className="flex-1">
+              <Text className="font-bodyMedium text-[14px] text-ink">{t("meal_remind_toggle")}</Text>
+              <Text className="mt-0.5 font-body text-[11.5px] leading-4 text-ink-faint">
+                {t("meal_remind_hint", { breakfast: mealTime("breakfast"), lunch: mealTime("lunch"), snack: mealTime("snack"), dinner: mealTime("dinner") })}
+              </Text>
+            </View>
+            <ThemedSwitch value={reminders.enabled} onValueChange={(on) => void toggleReminders(on)} accessibilityLabel={t("meal_remind_toggle")} />
+          </View>
+
+          {canEdit && clearable.length ? (
+            <View className="mt-4 items-center">
+              <Pressable
+                onPress={clearWeek}
+                accessibilityRole="button"
+                className="flex-row items-center rounded-full border border-ink/15 bg-surface px-4 active:opacity-80"
+                style={{ minHeight: 38, gap: 6 }}
+              >
+                <Eraser size={14} color={c.inkSoft} />
+                <Text className="font-bodyMedium text-[13px] text-ink-soft">{t("plan_clear_week")}</Text>
+              </Pressable>
+              <Text className="mt-1.5 font-body text-[11.5px] text-ink-faint">{t("plan_swipe_hint")}</Text>
+            </View>
+          ) : null}
 
           <View className="mt-6 flex-row" style={{ gap: 8 }}>
             <Info size={14} color={c.inkFaint} style={{ marginTop: 2 }} />
@@ -361,14 +434,16 @@ export default function MealPlanScreen() {
 
 function PlanTile({ icon, title, sub, onPress }: { icon: React.ReactNode; title: string; sub: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${sub}`} className="flex-1 rounded-2xl border border-cream-line bg-surface p-3.5 active:opacity-80">
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${sub}`} className="flex-1 flex-row items-center rounded-2xl border border-cream-line bg-surface px-3 py-2.5 active:opacity-80" style={{ gap: 8 }}>
       {icon}
-      <Text className="mt-2 font-bodySemibold text-[14.5px] leading-5 text-ink" numberOfLines={2}>
-        {title}
-      </Text>
-      <Text className="mt-0.5 font-body text-[12.5px] leading-[17px] text-ink-soft" numberOfLines={2}>
-        {sub}
-      </Text>
+      <View className="flex-1">
+        <Text className="font-bodySemibold text-[13.5px] leading-[18px] text-ink" numberOfLines={2}>
+          {title}
+        </Text>
+        <Text className="font-body text-[11.5px] leading-[15px] text-ink-soft" numberOfLines={1}>
+          {sub}
+        </Text>
+      </View>
     </Pressable>
   );
 }

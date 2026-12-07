@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, ScrollView, Pressable, TextInput, Alert, Share, type ScrollViewInstance } from "react-native";
 import { KeyboardScrollView } from "@/lib/ui/keyboard";
 import { router, useScrollToTop } from "expo-router";
@@ -46,8 +46,7 @@ import { PregnancyHome } from "@/components/home/PregnancyHome";
 import { BirthConfirmCard } from "@/components/home/BirthConfirmCard";
 import { PregnancyStoryCard } from "@/components/home/PregnancyStoryCard";
 import { usePregnancyStory } from "@/lib/baby/usePregnancyStory";
-import { NoChildHome } from "@/components/home/NoChildHome";
-import { useChildren } from "@/lib/children/store";
+import { useNoChild } from "@/lib/hooks/useNoChild";
 import { useActiveChild } from "@/lib/age/useActiveChild";
 import { hasFeature, type Feature } from "@/lib/age/stageConfig";
 import { setNightOverride } from "@/lib/baby/nightMode";
@@ -166,7 +165,10 @@ export default function BabyProfileScreen() {
   useScrollToTop(scrollRef);
   // Kreu sipas fazës së fëmijës aktiv (lib/age/stageConfig.ts): çka s'vlen për moshën, fshihet. Pa datë: si më parë.
   const ageInfo = useActiveChild();
-  const childrenMode = useChildren().mode;
+  const noChild = useNoChild();
+  useEffect(() => {
+    if (noChild) router.navigate("/(main)/shop");
+  }, [noChild]);
   // Historiku i shtatzënisë, për kartën në fund pas lindjes.
   const pregnancyStory = usePregnancyStory();
   const can = (feature: Feature) => hasFeature(ageInfo.stage, feature);
@@ -638,17 +640,9 @@ export default function BabyProfileScreen() {
   }
 
 
-  // "S'kam ende fëmijë": serveri u pyet dhe s'ka asnjë fëmijë, emër, datë apo shënim. Kreu pa pjesët e bebit (as
-  // mënyra e natës). Pa përgjigje nga serveri, ose me shënime të vjetra, mbetet kreu i zakonshëm.
-  const noChild =
-    role !== "viewer" &&
-    childrenMode !== "unknown" &&
-    !ageInfo.childId &&
-    !profile.babyName &&
-    !profile.babyDob &&
-    !ageInfo.child.dueDate &&
-    feedings.length + sleeps.length + diapers.length === 0;
-  if (noChild) return <NoChildHome greeting={`${greeting()}${profile.parentName ? `, ${profile.parentName.split(" ")[0]}` : ""}`} />;
+  // "S'kam ende fëmijë": s'ka faqe "Bebi" (Meti, 7 dhjetor). Shiriti e fsheh; kush vjen këtu (p.sh. pas hyrjes)
+  // kalon te Dyqani. Fëmija shtohet te Cilësimet → "Gjendja ime".
+  if (noChild) return <View className="flex-1 bg-cream" />;
 
   if (night.active && role !== "viewer") return <NightMode />;
 

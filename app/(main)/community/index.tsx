@@ -343,9 +343,9 @@ export default function CommunityScreen() {
 
   // Në telefonat e ngushtë (≤ 340 pt) emrat e skedave dalin më të vegjël, që të mos priten ("Për mos…").
   const tabFont = winWidth <= 340 ? "text-[12.5px]" : "text-[14px]";
+  // Meti (7 dhjetor): katër skeda gjithmonë, "Të gjitha · Të ndjekurit · Ekspertët · Mëso" (pa "Për moshën").
   const tabs: { key: FeedTab | "learn"; label: string }[] = [
-    { key: "all", label: ageGroup ? t("community_tab_all") : t("community_tab_foryou") },
-    ...(ageGroup ? [{ key: "age" as FeedTab, label: t("community_tab_age") }] : []),
+    { key: "all", label: t("community_tab_all") },
     { key: "following", label: t("community_tab_following") },
     { key: "experts", label: t("community_tab_experts") },
     { key: "learn", label: t("learn_tab") },

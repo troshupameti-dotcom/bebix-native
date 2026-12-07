@@ -19,6 +19,7 @@ import { findRecipe } from "@/lib/recipes/api";
 import { toggleRecipeFavorite, useRecipeFavorites } from "@/lib/recipes/favorites";
 import { useRecipeChild } from "@/lib/recipes/useRecipeChild";
 import { allergyConflicts, ingredientLine, shareText } from "@/lib/recipes/catalog";
+import { logMeal } from "@/lib/recipes/mealLog";
 import { LIKING_OPTIONS, NUTRIENT_LABEL, ReactionCard, SymptomChips } from "@/components/recipes/FoodParts";
 import { useFoods } from "@/lib/recipes/foods";
 import { addFoodTry, updateFoodTry } from "@/lib/recipes/foodTries";
@@ -103,10 +104,20 @@ export default function RecipeDetail() {
     trackRecordLogged({ kind: "feeding", source: "app" });
     // Ushqimet e recetës dalin si të provuara te "Ushqimet e para"; pëlqimi shtohet me përgjigjen.
     setLoggedTries(recipeFoodKeys(recipe, foods).map((foodKey) => ({ id: addFoodTry({ foodKey, recipeSlug: recipe.slug }), foodKey })));
+    // Statistikat e ushqimit të bebit (kalori, proteina, karbohidrate, yndyrna): një porcion.
+    void logMeal(recipe, "baby");
     setRefusedNote(false);
     setReactionStep(null);
     setSymptoms([]);
     setLogged(id);
+  }
+
+  /** Receta për të rriturit: "E hëngra" shkon te statistikat e mamit. */
+  function logForMom() {
+    if (!recipe) return;
+    haptics.success();
+    void logMeal(recipe, "mom");
+    showToast(t("stats_logged_mom"));
   }
 
   function answer(liking: FoodLiking) {
@@ -162,7 +173,8 @@ export default function RecipeDetail() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-cream" edges={["top", "bottom", "left", "right"]}>
+    // Pa "bottom": shiriti i skedave poshtë e mban vetë hapësirën e telefonit (me të dyja dilte hapësirë e dyfishtë).
+    <SafeAreaView className="flex-1 bg-cream" edges={["top", "left", "right"]}>
       <View className="flex-row items-center justify-between px-4 pb-2 pt-2">
         <BackButton fallback="/(main)/recipes" />
         <Pressable
@@ -426,17 +438,18 @@ export default function RecipeDetail() {
         </View>
       </ScrollView>
 
-      <View className="flex-row border-t border-ink/10 px-4 pb-2 pt-3" style={{ gap: 8 }}>
+      <View className="flex-row border-t border-ink/10 px-3 py-2" style={{ gap: 6 }}>
         <ActionButton
           label={favorite ? t("recipes_saved") : t("recipes_save")}
-          icon={<Heart size={17} color={favorite ? c.orange : c.ink} fill={favorite ? c.orange : "transparent"} />}
+          icon={<Heart size={15} color={favorite ? c.orange : c.ink} fill={favorite ? c.orange : "transparent"} />}
           onPress={() => {
             haptics.tap();
             toggleRecipeFavorite(recipe.slug, favs.userId);
           }}
         />
-        {canLog ? <ActionButton primary label={t("recipes_log")} icon={<Utensils size={17} color={c.cream} />} onPress={logAsFood} /> : null}
-        <ActionButton label={t("recipes_share")} icon={<Share2 size={17} color={c.ink} />} onPress={share} />
+        {canLog ? <ActionButton primary label={t("recipes_log")} icon={<Utensils size={15} color={c.cream} />} onPress={logAsFood} /> : null}
+        {!forBaby && role !== "viewer" ? <ActionButton primary label={t("stats_ate_it")} icon={<Utensils size={15} color={c.cream} />} onPress={logForMom} /> : null}
+        <ActionButton label={t("recipes_share")} icon={<Share2 size={15} color={c.ink} />} onPress={share} />
       </View>
 
       {canLog ? <AddToPlanSheet recipe={recipe} visible={planOpen} onClose={() => setPlanOpen(false)} plan={plan} lookup={(s) => index.recipes.find((r) => r.slug === s)} /> : null}
@@ -526,10 +539,10 @@ function ActionButton({ label, icon, onPress, primary = false }: { label: string
       accessibilityRole="button"
       accessibilityLabel={label}
       className={`flex-row items-center justify-center rounded-full ${primary ? "bg-ink" : "border border-ink/10 bg-surface"} active:opacity-80`}
-      style={{ gap: 6, minHeight: 50, flex: primary ? 1.4 : 1 }}
+      style={{ gap: 5, minHeight: 40, paddingHorizontal: 8, flex: primary ? 1.4 : 1 }}
     >
       {icon}
-      <Text numberOfLines={1} className={`font-bodySemibold text-[14px] ${primary ? "text-cream" : "text-ink"}`}>
+      <Text numberOfLines={1} adjustsFontSizeToFit className={`font-bodySemibold text-[13px] ${primary ? "text-cream" : "text-ink"}`}>
         {label}
       </Text>
     </Pressable>

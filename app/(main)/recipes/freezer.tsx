@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { View, Text, ScrollView, Pressable } from "react-native";
+import { View, Text, ScrollView, Pressable, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
-import { CalendarPlus, Info, RefreshCw, Share2, Snowflake } from "lucide-react-native";
+import { CalendarPlus, Info, RefreshCw, Search, Share2, Snowflake, X } from "lucide-react-native";
 import { BackButton } from "@/components/ui/BackButton";
 import { MEAL_LABEL, RecipeRow } from "@/components/recipes/RecipeParts";
 import { CATEGORY_LABEL } from "@/components/recipes/FoodParts";
@@ -20,6 +20,7 @@ import { useFoods } from "@/lib/recipes/foods";
 import { useCareAccess, useFoodTries } from "@/lib/recipes/foodTries";
 import { summarizeTries } from "@/lib/recipes/firstFoods";
 import { allergyConflicts } from "@/lib/recipes/catalog";
+import { fold } from "@/lib/settings/search";
 import { applyPlan, useMealPlan } from "@/lib/recipes/mealPlan";
 import {
   FREEZER_DAYS,
@@ -69,7 +70,15 @@ export default function FreezerDayScreen() {
     () => plannableRecipes(index.recipes, { months: kid.months, allergens: kid.allergens, tries: visibleTries, foods }),
     [index.recipes, kid.months, kid.allergens, visibleTries, foods]
   );
-  const picks = freezerPicks(plannable, summary, foods, seedOf(`${week}:${round}`));
+  // Kërkimi (Meti, 7 dhjetor): receta që zgjedh vetë hyn e para te gatimi; të tjerat i plotëson app-i.
+  const [query, setQuery] = useState("");
+  const [chosen, setChosen] = useState<string[]>([]);
+  const q = fold(query.trim());
+  const freezable = plannable.filter((r) => r.freezerFriendly && (r.mealTypes.includes("lunch") || r.mealTypes.includes("dinner")));
+  const found = q ? freezable.filter((r) => fold(`${r.title} ${r.ingredients.map((i) => i.name).join(" ")}`).includes(q)).slice(0, 8) : [];
+  const chosenRecipes = chosen.map((slug) => freezable.find((r) => r.slug === slug)).filter((r): r is (typeof freezable)[number] => !!r);
+  const auto = freezerPicks(plannable, summary, foods, seedOf(`${week}:${round}`));
+  const picks = [...chosenRecipes, ...auto.filter((r) => !chosen.includes(r.slug))].slice(0, 3);
   const schedule = freezerSchedule(picks);
   const counts = picks.map((r) => ({ recipe: r, count: schedule.filter((s) => s.slug === r.slug).length }));
   const groups = shoppingList(counts, foods);
@@ -105,6 +114,53 @@ export default function FreezerDayScreen() {
           </View>
           <Text className="mt-1 font-body text-[15px] leading-[22px] text-ink-soft">{t("freezer_sub")}</Text>
           <Text className="mt-1 font-body text-[13px] text-ink-faint">{t("freezer_when", { day: labels.title(sunday), range: labels.range(week) })}</Text>
+
+          <View className="mt-4 flex-row items-center rounded-2xl border border-cream-line bg-surface px-3.5" style={{ minHeight: 46, gap: 8 }}>
+            <Search size={17} color={c.inkFaint} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={t("freezer_search")}
+              placeholderTextColor={c.inkFaint}
+              accessibilityLabel={t("freezer_search")}
+              autoCorrect={false}
+              className="flex-1 font-body text-[15px] text-ink"
+              style={{ paddingVertical: 9 }}
+            />
+            {query ? (
+              <Pressable onPress={() => setQuery("")} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("close_action")}>
+                <X size={17} color={c.inkFaint} />
+              </Pressable>
+            ) : null}
+          </View>
+          {q ? (
+            <View className="mt-2">
+              {found.length === 0 ? <Text className="font-body text-[13px] text-ink-soft">{t("plan_search_none")}</Text> : null}
+              {found.map((r) => {
+                const isIn = picks.some((p) => p.slug === r.slug);
+                return (
+                  <Pressable
+                    key={r.slug}
+                    onPress={() => {
+                      haptics.success();
+                      if (!isIn) setChosen((prev) => [r.slug, ...prev.filter((s) => s !== r.slug)].slice(0, 3));
+                      setQuery("");
+                    }}
+                    accessibilityRole="button"
+                    className="mt-1.5 flex-row items-center rounded-2xl border border-cream-line bg-surface px-3.5 py-2.5 active:opacity-80"
+                    style={{ gap: 8 }}
+                  >
+                    <Text numberOfLines={2} className="flex-1 font-bodyMedium text-[14px] text-ink">
+                      {r.title}
+                    </Text>
+                    <Text className="font-bodySemibold text-[12.5px]" style={{ color: tones.blue.ink }}>
+                      {isIn ? t("freezer_in") : t("freezer_choose")}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
 
           {picks.length ? (
             <>

@@ -83,6 +83,6 @@ describe("Komuniteti", () => {
     const search = text.findIndex((s) => s.startsWith("⌨"));
     expect(title).toBeGreaterThanOrEqual(0);
     expect(search).toBeGreaterThan(title);
-    expect(search).toBeLessThan(text.indexOf("Për ty"));
+    expect(search).toBeLessThan(text.indexOf("Të gjitha"));
   });
 });

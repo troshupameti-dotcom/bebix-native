@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { View, Text, TextInput, Pressable, FlatList, ScrollView, RefreshControl, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import { CalendarDays, Carrot, Clock, Heart, Search, ShieldCheck, SlidersHorizontal, Snowflake, X } from "lucide-react-native";
+import { Ban, BarChart3, CalendarDays, Carrot, Clock, Heart, Search, ShieldCheck, SlidersHorizontal, Snowflake, X } from "lucide-react-native";
 import { Chip, SectionTitle } from "@/components/stories/StoryParts";
 import { MEAL_LABEL, RecipeCard, RecipeCover, RecipeRow, STAGE_LABEL, useRecipeText } from "@/components/recipes/RecipeParts";
 import { ReadyForSolidsCard } from "@/components/recipes/ReadyForSolidsCard";
@@ -21,6 +21,7 @@ import { useRecipeChild } from "@/lib/recipes/useRecipeChild";
 import { useCareAccess, useFoodTries } from "@/lib/recipes/foodTries";
 import { triedFoodsCount } from "@/lib/recipes/firstFoods";
 import { useMealPlan } from "@/lib/recipes/mealPlan";
+import { useFoodBans } from "@/lib/recipes/bans";
 import { isoDay, slotKey, weekDays, weekStartOf } from "@/lib/recipes/planner";
 import { useTones } from "@/lib/theme/tone";
 import {
@@ -62,6 +63,8 @@ export default function RecipesLibrary() {
   const { tries } = useFoodTries();
   const access = useCareAccess();
   const tried = access.canSee ? triedFoodsCount(tries) : 0;
+  const { bans } = useFoodBans();
+  const bansCount = bans.allergens.length + bans.foods.length;
   const foods = useFoods();
   // Provat shihen vetëm nga kush ka leje (si te "Ushqimet e para"); pa to, sugjerimet bazohen vetëm te mosha.
   const visibleTries = useMemo(() => (access.canSee ? tries : []), [access.canSee, tries]);
@@ -265,7 +268,7 @@ export default function RecipesLibrary() {
             </>
           ) : null}
           {/* Plani i javës (Faza C). */}
-          <View className="mt-4 flex-row">
+          <View className="mt-4 flex-row" style={{ gap: 10 }}>
             <GuideTile
               icon={<CalendarDays size={20} color={tones.green.tint} />}
               title={t("plan_title")}
@@ -273,6 +276,15 @@ export default function RecipesLibrary() {
               onPress={() => {
                 haptics.tap();
                 router.push("/(main)/recipes/plan");
+              }}
+            />
+            <GuideTile
+              icon={<BarChart3 size={20} color={tones.blue.tint} />}
+              title={t("stats_title")}
+              sub={t("stats_tile_sub")}
+              onPress={() => {
+                haptics.tap();
+                router.push("/(main)/recipes/stats");
               }}
             />
           </View>
@@ -294,6 +306,18 @@ export default function RecipesLibrary() {
               onPress={() => {
                 haptics.tap();
                 router.push("/(main)/recipes/allergens");
+              }}
+            />
+          </View>
+          {/* Ushqimet e ndaluara: recetat me to s'dalin askund (Meti, 7 dhjetor). */}
+          <View className="mt-2.5 flex-row">
+            <GuideTile
+              icon={<Ban size={20} color={tones.orange.tint} />}
+              title={t("bans_title")}
+              sub={bansCount ? t("bans_tile_count", { n: bansCount }) : t("bans_tile_sub")}
+              onPress={() => {
+                haptics.tap();
+                router.push("/(main)/recipes/bans");
               }}
             />
           </View>

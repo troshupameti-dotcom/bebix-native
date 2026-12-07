@@ -8,15 +8,30 @@ import { haptics } from "@/lib/haptics";
 import { addChildAndSwitch, childErrorMessage } from "@/components/children/childActions";
 import { DueMonthPicker } from "@/components/children/DueMonthPicker";
 
-/** Fëmija i ri: emri dhe datëlindja. I dyti pa Premium hap dritaren e Premium-it (`onPremium`). */
-export function AddChildSheet({ visible, onClose, onPremium }: { visible: boolean; onClose: () => void; onPremium: () => void }) {
+/**
+ * Fëmija i ri: emri dhe datëlindja. I dyti pa Premium hap dritaren e Premium-it (`onPremium`). `initialKind` (nga
+ * "Gjendja ime") e hap te "Pritet"; `onAdded` thirret pasi fëmija u shtua dhe u bë aktiv.
+ */
+export function AddChildSheet({
+  visible,
+  onClose,
+  onPremium,
+  initialKind = "born",
+  onAdded,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  onPremium: () => void;
+  initialKind?: "born" | "expecting";
+  onAdded?: () => void;
+}) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
   const [dob, setDob] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // "Ka lindur" (datëlindja) ose "Pritet" (data e pritur e lindjes, shtatzënia).
-  const [kind, setKind] = useState<"born" | "expecting">("born");
+  const [kind, setKind] = useState<"born" | "expecting">(initialKind);
   // "Pritet": vetëm muaji i pritur, se ditën e saktë s'e di askush.
   const [dueMonth, setDueMonth] = useState<DueMonth | null>(null);
 
@@ -24,7 +39,7 @@ export function AddChildSheet({ visible, onClose, onPremium }: { visible: boolea
     setName("");
     setDob("");
     setError(null);
-    setKind("born");
+    setKind(initialKind);
     setDueMonth(null);
     onClose();
   }
@@ -43,6 +58,7 @@ export function AddChildSheet({ visible, onClose, onPremium }: { visible: boolea
       );
       haptics.success();
       close();
+      onAdded?.();
     } catch (e) {
       const msg = childErrorMessage(e);
       if (msg === "premium") {

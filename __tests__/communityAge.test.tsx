@@ -33,32 +33,25 @@ beforeEach(() => {
 });
 
 describe("feed-i sipas moshës", () => {
-  it("fëmija 4 vjeç: 'Të gjitha' e para dhe e hapur, pastaj 'Për moshën'", async () => {
+  it("katër skeda gjithmonë: Të gjitha, Të ndjekurit, Ekspertët, Mëso (pa 'Për moshën', 7 dhjetor)", async () => {
     await AsyncStorage.setItem("bebix_app_state_v3", JSON.stringify({ profile: { babyDob: monthsAgo(50) } }));
     const r = await renderScreen(<Community />);
     await settle();
     const texts = visibleText(r.root);
-    expect(texts.indexOf("Të gjitha")).toBeLessThan(texts.indexOf("Për moshën"));
-    expect(tab(r.root, "Të gjitha").props.accessibilityState).toEqual({ selected: true });
-    // Te "Për moshën", pa postime ende: mesazh dhe rruga te të gjitha.
-    await act(async () => { tab(r.root, "Për moshën").props.onPress(); });
-    await settle();
-    expect(visibleText(r.root)).toContain("Ende s'ka postime për këtë moshë");
-    await act(async () => {
-      r.root.findAll((n) => typeof n.props.onPress === "function" && visibleText(n).includes("Shiko të gjitha"))[0].props.onPress();
-    });
-    await settle();
+    const order = ["Të gjitha", "Të ndjekurit", "Ekspertët", "Mëso"].map((s) => texts.indexOf(s));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(texts).not.toContain("Për moshën");
     expect(tab(r.root, "Të gjitha").props.accessibilityState).toEqual({ selected: true });
   });
 
-  it("pa datëlindje: si më parë ('Për ty'), pa skedën e moshës", async () => {
+  it("pa datëlindje: 'Të gjitha', jo 'Për ty'", async () => {
     const r = await renderScreen(<Community />);
     await settle();
     const texts = visibleText(r.root);
-    expect(texts).toContain("Për ty");
-    expect(texts).not.toContain("Për moshën");
+    expect(texts).toContain("Të gjitha");
+    expect(texts).not.toContain("Për ty");
   });
-
   it("13 vjeç (arkivi): pa feed moshe", async () => {
     await AsyncStorage.setItem("bebix_app_state_v3", JSON.stringify({ profile: { babyDob: monthsAgo(160) } }));
     const r = await renderScreen(<Community />);

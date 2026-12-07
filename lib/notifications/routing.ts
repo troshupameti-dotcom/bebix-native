@@ -32,6 +32,8 @@ export function routeForNotification(data: unknown): string | null {
   if (typeof d.postId === "string" && UUID.test(d.postId)) return `/(main)/community/post/${d.postId}`;
   if (d.type === "message" && typeof d.conversationId === "string" && UUID.test(d.conversationId)) return `/(main)/community/chat/${d.conversationId}`;
   if (typeof d.orderId === "string" && UUID.test(d.orderId)) return "/(main)/shop/orders";
+  // Kujtesa lokale e vaktit (plani i javës): hap recetën e vaktit.
+  if (d.type === "meal" && typeof d.slug === "string" && /^[\p{L}0-9-]{1,80}$/u.test(d.slug)) return `/(main)/recipes/${d.slug}`;
   if (typeof d.type === "string" && BY_TYPE[d.type]) return BY_TYPE[d.type];
   if (typeof d.key === "string" && d.key.startsWith("shop_")) return "/(main)/shop";
   return null;

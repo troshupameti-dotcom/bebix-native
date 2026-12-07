@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View, Text, ScrollView, Pressable, type NativeSyntheticEvent, type NativeScrollEvent, type ScrollViewInstance } from "react-native";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
@@ -65,14 +65,23 @@ function WheelColumn({
 }) {
   const ref = useRef<ScrollViewInstance>(null);
   const dragTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Ku është rrota tani (nga onScroll) dhe a po e lëviz gishti/vrulli: atëherë kodi s'e prek. */
+  const y = useRef(0);
+  const moving = useRef(false);
   const last = items.length - 1;
   const safeIndex = clamp(index, 0, last);
+  // Rreshti i theksuar ndjek rrotën gjatë lëvizjes, jo vetëm pasi ndalet (ndjesia e një rrote të vërtetë).
+  // null kur rrota s'po lëviz: atëherë theksohet vlera e zgjedhur.
+  const [drag, setDrag] = useState<number | null>(null);
+  const shown = drag ?? safeIndex;
 
   const scrollTo = (i: number, animated: boolean) => ref.current?.scrollTo?.({ y: i * ITEM_H, animated });
 
-  // Kur vlera ndryshon nga jashtë (p.sh. dita 31 → 28), rrota shkon aty.
+  // Kur vlera ndryshon nga jashtë (p.sh. dita 31 → 28): rrota shkon aty, por vetëm kur s'po lëviz dhe s'është
+  // tashmë aty. Më parë kjo lëvizje përplasej me ndalesën e vetë rrotës dhe rrota "ngecte".
   useEffect(() => {
-    ref.current?.scrollTo?.({ y: safeIndex * ITEM_H, animated: true });
+    if (moving.current) return;
+    if (Math.abs(y.current - safeIndex * ITEM_H) > 1) scrollTo(safeIndex, true);
   }, [safeIndex]);
   useEffect(
     () => () => {
@@ -81,16 +90,22 @@ function WheelColumn({
     [],
   );
 
-  const settle = (y: number) => {
-    const i = clamp(Math.round(y / ITEM_H), 0, last);
+  const settle = (at: number) => {
+    moving.current = false;
+    const i = clamp(Math.round(at / ITEM_H), 0, last);
+    setDrag(null);
+    if (Math.abs(at - i * ITEM_H) > 1) scrollTo(i, true);
     if (i !== safeIndex) onIndex(i);
-    else scrollTo(i, true);
   };
-  const onDragEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const y = e.nativeEvent.contentOffset.y;
-    // Pa vrull s'vjen "momentum end": rrota ndalet aty ku u la.
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    y.current = e.nativeEvent.contentOffset.y;
+    const i = clamp(Math.round(y.current / ITEM_H), 0, last);
+    if (moving.current && i !== drag) setDrag(i);
+  };
+  const onDragEnd = () => {
+    // Pa vrull s'vjen "momentum end": rrota ndalet aty ku u la (pritet pak, se ndalesa mund të nisë vrullin).
     if (dragTimer.current) clearTimeout(dragTimer.current);
-    dragTimer.current = setTimeout(() => settle(y), 120);
+    dragTimer.current = setTimeout(() => settle(y.current), 160);
   };
 
   return (
@@ -113,15 +128,25 @@ function WheelColumn({
         snapToInterval={ITEM_H}
         decelerationRate="fast"
         contentContainerStyle={{ paddingVertical: PAD }}
-        onLayout={() => scrollTo(safeIndex, false)}
+        onLayout={() => {
+          if (!moving.current) scrollTo(safeIndex, false);
+        }}
+        scrollEventThrottle={32}
+        onScroll={onScroll}
+        onScrollBeginDrag={() => {
+          if (dragTimer.current) clearTimeout(dragTimer.current);
+          moving.current = true;
+          setDrag(clamp(Math.round(y.current / ITEM_H), 0, last));
+        }}
         onScrollEndDrag={onDragEnd}
         onMomentumScrollBegin={() => {
           if (dragTimer.current) clearTimeout(dragTimer.current);
+          moving.current = true;
         }}
         onMomentumScrollEnd={(e) => settle(e.nativeEvent.contentOffset.y)}
       >
         {items.map((it, i) => {
-          const on = i === safeIndex;
+          const on = i === shown;
           return (
             <Pressable
               key={`${i}-${it}`}
@@ -134,8 +159,9 @@ function WheelColumn({
               <Text
                 numberOfLines={1}
                 maxFontSizeMultiplier={1.2}
+                // E njëjta madhësi për të gjitha (vetëm ngjyra ndryshon): pa kërcime kur ndryshon rreshti i theksuar.
                 className={on ? "font-bodySemibold text-ink" : "font-body text-ink-faint"}
-                style={{ fontSize: on ? 20 : 17 }}
+                style={{ fontSize: 19 }}
               >
                 {it}
               </Text>

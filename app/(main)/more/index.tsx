@@ -5,7 +5,7 @@ import { useRouter, useScrollToTop } from "expo-router";
 import Constants from "expo-constants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  Baby, Bell, BookOpen, Bookmark, CalendarDays, ChevronRight, CloudMoon, Contrast, FileText, Gift, Heart, Info, Languages, LifeBuoy, LogOut, Package, RotateCcw, Search, ShieldCheck, Sparkles, Stethoscope, Trash, UserRound, Users, X, type LucideIcon,
+  Baby, Bell, BookOpen, Bookmark, CalendarDays, Sprout, ChevronRight, CloudMoon, Contrast, FileText, Gift, Heart, Info, Languages, LifeBuoy, LogOut, Package, RotateCcw, Search, ShieldCheck, Sparkles, Stethoscope, Trash, UserRound, Users, X, type LucideIcon,
 } from "lucide-react-native";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -28,6 +28,7 @@ import { setScreenshotMode, useScreenshotMode } from "@/lib/demo/screenshotMode"
 import { useActiveChild } from "@/lib/age/useActiveChild";
 import { useHouseholdRole } from "@/lib/hooks/useHouseholdRole";
 import { useBirthConfirm } from "@/lib/baby/birthConfirm";
+import { useNoChild } from "@/lib/hooks/useNoChild";
 
 type Row = {
   key: string;
@@ -183,6 +184,11 @@ export default function MoreScreen() {
   const [openedAt] = useState(() => Date.now());
   const bornAt = child.birthDate ? new Date(child.birthDate).getTime() : NaN;
   const canUndoBirth = !!provider && householdRole !== "viewer" && hasDue && Number.isFinite(bornAt) && openedAt - bornAt < 60 * 86_400_000;
+  // "Gjendja ime" (Meti, 7 dhjetor): pres bebe / kam bebe / s'kam fëmijë, kurdo. Pa fëmijë fshihen rreshtat e bebit
+  // (përrallat, fëmijët, datat, lista e dhuratave), por Cilësimet mbeten.
+  const noChild = useNoChild();
+  const canSetStatus = !!provider && householdRole !== "viewer";
+  const statusBadge = noChild ? t("status_none") : !child.birthDate && hasDue ? t("status_expecting") : t("status_baby");
 
   useEffect(() => {
     let alive = true;
@@ -221,17 +227,22 @@ export default function MoreScreen() {
         rows: [
           { key: "orders", icon: Package, color: C.orange, label: t("my_orders"), keywords: "porosi blerje dyqan orders shop", onPress: () => router.push("/shop/orders", { withAnchor: true }) },
           { key: "wishlist", icon: Heart, color: C.pink, label: t("saved_products"), keywords: "produkte pelqyera wishlist", onPress: () => router.push("/shop/wishlist", { withAnchor: true }) },
-          ...(GIFTS_ENABLED
+          ...(GIFTS_ENABLED && !noChild
             ? [{ key: "gifts", icon: Gift, color: C.purple, label: t("gift_title"), keywords: "dhurata lista gifts registry", onPress: () => router.push("/more/gifts") }]
             : []),
           { key: "posts", icon: Bookmark, color: C.teal, label: t("saved_posts"), keywords: "postime komuniteti posts", onPress: () => router.push("/community/saved", { withAnchor: true }) },
-          { key: "stories", icon: BookOpen, color: C.green, label: t("stories_title"), keywords: "perralla histori lexim gjume te preferuarat stories tales bedtime reading", onPress: () => router.push("/baby/stories", { withAnchor: true }) },
+          ...(noChild
+            ? []
+            : [{ key: "stories", icon: BookOpen, color: C.green, label: t("stories_title"), keywords: "perralla histori lexim gjume te preferuarat stories tales bedtime reading", onPress: () => router.push("/baby/stories", { withAnchor: true }) }]),
         ],
       },
       {
         key: "prefs",
         title: t("section_prefs"),
         rows: [
+          ...(canSetStatus
+            ? [{ key: "status", icon: Sprout, color: C.purple, label: t("status_title"), keywords: "gjendja shtatzene pres bebe kam bebe femije s'kam status pregnant expecting baby no children", badge: statusBadge, onPress: () => router.push("/more/status") }]
+            : []),
           { key: "notifications", icon: Bell, color: C.red, label: t("notifications"), keywords: "njoftime kujtesa ore te qeta push reminders quiet", onPress: () => router.push("/more/notifications") },
           {
             key: "appearance",
@@ -265,8 +276,10 @@ export default function MoreScreen() {
             badge: language === "sq" ? t("language_sq") : t("language_en"),
             onPress: () => router.push("/more/language"),
           },
-          { key: "children", icon: Baby, color: C.pink, label: t("children_title"), keywords: "femijet femije shto premium children kids add", onPress: () => router.push("/more/children") },
-          ...(canEditDates
+          ...(noChild
+            ? []
+            : [{ key: "children", icon: Baby, color: C.pink, label: t("children_title"), keywords: "femijet femije shto premium children kids add", onPress: () => router.push("/more/children") }]),
+          ...(canEditDates && !noChild
             ? [{ key: "dueDate", icon: CalendarDays, color: C.purple, label: t("more_learn_due"), keywords: "data e pritur shtatzeni java meso due date pregnancy week", onPress: () => router.push("/more/due-date") }]
             : []),
           ...(canEditDates && hasDue
@@ -293,6 +306,7 @@ export default function MoreScreen() {
                 },
               ]
             : []),
+          // Familja mbetet edhe pa fëmijë: gjyshja hyn me kodin e prindit dhe sheh bebin e tyre.
           { key: "family", icon: Users, color: C.green, label: t("family_title"), keywords: "partneri gjyshrit ftese anetare family invite", onPress: () => router.push("/more/family") },
         ],
       },
@@ -319,7 +333,7 @@ export default function MoreScreen() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, language, state.darkMode, night.prefs.auto, night.relevant, provider, whatsNewSeen, canEditDates, hasDue, canUndoBirth, undoBirth]
+    [t, language, state.darkMode, night.prefs.auto, night.relevant, provider, whatsNewSeen, canEditDates, hasDue, canUndoBirth, undoBirth, noChild, canSetStatus, statusBadge]
   );
 
   const results = useMemo(

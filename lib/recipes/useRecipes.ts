@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { cachedRecipes, loadRecipes, recipesFor, type RecipeIndex } from "@/lib/recipes/api";
 import type { RecipeAudience } from "@/lib/recipes/types";
+import { useFoodBans, withoutBanned } from "@/lib/recipes/bans";
+import { childAllergens } from "@/lib/recipes/catalog";
+import { useOptionalAppState } from "@/lib/state/AppStateContext";
 
 let loadedOnce = false;
 let pending: Promise<RecipeIndex> | null = null;
@@ -48,7 +51,17 @@ export function useRecipes(
     setRefreshing(false);
   }, []);
 
-  const recipes = useMemo(() => (audience === "all" ? index.recipes : recipesFor(index.recipes, audience)), [index.recipes, audience]);
+  // Ndalimet: alergjenët dhe ushqimet e ndaluara + alergjitë e profilit të bebit. Recetat që i përmendin s'dalin
+  // askund (lista, plani, propozimet, ngrirja, blerjet), jo vetëm me paralajmërim.
+  const { bans } = useFoodBans();
+  const app = useOptionalAppState();
+  const allergyText = [app?.state.profile.allergies, app?.state.baby.medicalInfo?.find((m) => m.key === "allergies")?.value].filter(Boolean).join(", ");
+  const bannedAllergens = useMemo(() => [...new Set([...bans.allergens, ...childAllergens(allergyText)])], [bans.allergens, allergyText]);
+
+  const recipes = useMemo(
+    () => withoutBanned(audience === "all" ? index.recipes : recipesFor(index.recipes, audience), bannedAllergens, bans.foods),
+    [index.recipes, audience, bannedAllergens, bans.foods],
+  );
   return { ...index, recipes, loading, refreshing, refresh };
 }
 

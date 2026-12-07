@@ -985,6 +985,11 @@ function buildValue(state: AppState, dispatch: React.Dispatch<Action>) {
   };
 }
 
+/** Si `useAppState`, por pa gabim jashtë provider-it (p.sh. hook-ët e recetave në teste të vogla). */
+export function useOptionalAppState(): AppStateValue | null {
+  return useContext(AppStateContext);
+}
+
 export function useAppState() {
   const ctx = useContext(AppStateContext);
   if (!ctx) throw new Error("useAppState must be used within an AppStateProvider");

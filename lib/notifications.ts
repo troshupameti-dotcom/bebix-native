@@ -172,7 +172,7 @@ export async function syncWeeklyRecapReminder(opts: { enabled: boolean; title: s
  */
 export async function setLocalReminder(
   id: string,
-  reminder: { title: string; body: string; daily?: { hour: number; minute: number }; date?: Date; route?: string } | null
+  reminder: { title: string; body: string; daily?: { hour: number; minute: number }; date?: Date; route?: string; data?: Record<string, string> } | null
 ): Promise<boolean> {
   const Notifications = loadNotifications();
   if (!Notifications) return false;
@@ -188,7 +188,7 @@ export async function setLocalReminder(
       : { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: reminder.daily?.hour ?? 9, minute: reminder.daily?.minute ?? 0, channelId: "default" };
     await Notifications.scheduleNotificationAsync({
       identifier: id,
-      content: { title: reminder.title, body: reminder.body, data: { type: "care", route: reminder.route ?? null } },
+      content: { title: reminder.title, body: reminder.body, data: { type: "care", route: reminder.route ?? null, ...reminder.data } },
       trigger,
     });
     return true;

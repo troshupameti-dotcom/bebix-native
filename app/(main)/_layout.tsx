@@ -17,6 +17,7 @@ import { routeForNotification } from "@/lib/notifications/routing";
 import { useBabyRecordsSync } from "@/lib/hooks/useBabyRecordsSync";
 import { currentPath, noteTabSwitch, sectionOf } from "@/lib/navigation/history";
 import { hardwareBack } from "@/components/ui/BackButton";
+import { useNoChild } from "@/lib/hooks/useNoChild";
 
 
 import { useBabyNightMode } from "@/lib/baby/useBabyNightMode";
@@ -31,6 +32,11 @@ const TABS: { name: string; icon: TabGlyph; labelKey: TranslationKey }[] = [
   { name: "community", icon: "community", labelKey: "nav_community" },
   { name: "more", icon: "settings", labelKey: "nav_more" },
 ];
+
+// Pa fëmijë s'ka faqe "Bebi" (Meti, 7 dhjetor): shiriti nis te Dyqani. Fëmija shtohet te Cilësimet → "Gjendja ime".
+const TABS_NO_CHILD = TABS.filter((tab) => tab.name !== "baby");
+/** Rrënjët e skedave ku "mbrapa", pa fëmijë, të çon te Dyqani (skeda e parë), jo te "Bebi" që s'shfaqet. */
+const NO_CHILD_BACK_TO_SHOP = new Set(["/", "/baby", "/recipes", "/community", "/more"]);
 
 // Tabet që s'kërkojnë profil — një guest mund t'i shohë pa login.
 // Të gjitha tabet e tjera kërkojnë profil (varen nga të dhëna personale).
@@ -63,6 +69,7 @@ export default function MainLayout() {
   }, [loading, canBrowse]);
 
   const pathname = usePathname();
+  const noChild = useNoChild() && isAuthenticated;
   // Modaliteti i natës zë faqen kryesore: edhe shiriti poshtë errësohet, që të mos ndriçojë dhomën.
   const night = useBabyNightMode();
 
@@ -84,14 +91,27 @@ export default function MainLayout() {
   // s'thirrej kurrë. Prandaj regjistrohet një çast më vonë dhe rishtas pas çdo lëvizjeje, që të jetë e fundit.
   useEffect(() => {
     let sub: { remove: () => void } | undefined;
+    // Pa fëmijë, "firstRoute" do të çonte te "Bebi" (që s'shfaqet): nga rrënja e skedave shkon te Dyqani, dhe nga
+    // Dyqani del nga app-i.
+    const onBack = () => {
+      if (noChild && NO_CHILD_BACK_TO_SHOP.has(pathname)) {
+        router.navigate("/(main)/shop");
+        return true;
+      }
+      if (noChild && pathname === "/shop") {
+        BackHandler.exitApp();
+        return true;
+      }
+      return hardwareBack();
+    };
     const id = setTimeout(() => {
-      sub = BackHandler.addEventListener("hardwareBackPress", hardwareBack);
+      sub = BackHandler.addEventListener("hardwareBackPress", onBack);
     }, 0);
     return () => {
       clearTimeout(id);
       sub?.remove();
     };
-  }, [pathname]);
+  }, [pathname, noChild]);
 
   // Historiku i baby-t sinkronizohet me Supabase (offline-first: AsyncStorage
   // mbetet burimi per UI-n, sync-u punon ne sfond).
@@ -177,7 +197,7 @@ export default function MainLayout() {
         backBehavior={isAuthenticated ? "firstRoute" : "none"}
         screenOptions={{ headerShown: false }}
         // Shiriti ynë: ikona e prekur mbushet nga qendra dhe kërcen pak (components/ui/TabBar.tsx).
-        tabBar={(props) => <TabBar {...props} items={TABS} colors={colors} />}
+        tabBar={(props) => <TabBar {...props} items={noChild ? TABS_NO_CHILD : TABS} colors={colors} />}
       >
         {TABS.map((tab) => (
           <Tabs.Screen
