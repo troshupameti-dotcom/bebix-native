@@ -140,6 +140,9 @@ export async function unfollowUser(userId: string): Promise<void> {
 
 /** Inbox-i, ose `available: false` kur migrimi s'është në server (hyrjet fshihen). */
 export async function fetchInbox(): Promise<{ available: boolean; rows: InboxRow[] }> {
+  // Mysafiri s'ka biseda: pa këtë, serveri e refuzonte thirrjen (401) sa herë hapej Komuniteti.
+  const { data: session } = await supabase.auth.getSession();
+  if (!session.session) return { available: false, rows: [] };
   const { data, error } = await supabase.rpc("dm_inbox");
   if (isMissing(error)) return { available: false, rows: [] };
   if (error) throw error;

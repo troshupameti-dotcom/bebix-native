@@ -1,8 +1,15 @@
-import { canMessage, cleanMessage, dayKey, isMissing, MESSAGE_MAX, messageErrorKey } from "@/lib/community/messages";
+import { canMessage, cleanMessage, dayKey, fetchInbox, isMissing, MESSAGE_MAX, messageErrorKey } from "@/lib/community/messages";
 import { routeForNotification } from "@/lib/notifications/routing";
 import { NOTIFICATION_CATALOG } from "@/lib/notifications/catalog";
 
-jest.mock("@/lib/supabase/client", () => ({ supabase: {} }));
+const mockSession = { current: null as null | { user: { id: string } } };
+const mockRpc = jest.fn(async () => ({ data: [], error: null }));
+jest.mock("@/lib/supabase/client", () => ({
+  supabase: {
+    auth: { getSession: async () => ({ data: { session: mockSession.current } }) },
+    rpc: (...args: unknown[]) => mockRpc(...(args as [])),
+  },
+}));
 
 describe("mesazhet private", () => {
   it("mjafton që njëri të ndjekë tjetrin; bllokimi e ndalon gjithmonë", () => {
@@ -39,5 +46,21 @@ describe("mesazhet private", () => {
     expect(routeForNotification({ type: "message", conversationId: id })).toBe(`/(main)/community/chat/${id}`);
     expect(routeForNotification({ type: "message", conversationId: "jo-uuid" })).toBeNull();
     expect(NOTIFICATION_CATALOG.some((e) => e.key === "community_message")).toBe(true);
+  });
+});
+
+describe("inbox-i", () => {
+  it("mysafiri: s'thërret serverin (ishte 401 në çdo hapje të Komunitetit)", async () => {
+    mockSession.current = null;
+    mockRpc.mockClear();
+    expect(await fetchInbox()).toEqual({ available: false, rows: [] });
+    expect(mockRpc).not.toHaveBeenCalled();
+  });
+
+  it("i kyçur: lexon bisedat", async () => {
+    mockSession.current = { user: { id: "u1" } };
+    mockRpc.mockClear();
+    expect((await fetchInbox()).available).toBe(true);
+    expect(mockRpc).toHaveBeenCalledWith("dm_inbox");
   });
 });
