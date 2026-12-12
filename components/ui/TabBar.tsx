@@ -10,14 +10,25 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Circle, Ellipse, Line, Path } from "react-native-svg";
-import type { BottomTabBarProps } from "expo-router/tabs";
 import { Icon } from "@/components/ui/Icon";
 import { haptics } from "@/lib/haptics";
 
 export type TabGlyph = "baby" | "shop" | "bowl" | "community" | "settings";
 export type TabBarColors = { background: string; border: string; active: string; inactive: string };
 
-type Props = BottomTabBarProps & {
+/**
+ * Pjesa e navigimit që përdor shiriti. E njëjta te skedat poshtë dhe te skedat që rrëshqasin (TopTabs me
+ * shiritin poshtë): gjendja, emrat, ngjarja `tabPress` dhe kalimi te skeda.
+ */
+export type TabBarNavProps = {
+  state: { index: number; routes: { key: string; name: string }[] };
+  descriptors: Record<string, { options: { title?: string } }>;
+  emitter: { emit: (e: { type: "tabPress" | "tabLongPress"; target: string; canPreventDefault?: boolean }) => { defaultPrevented?: boolean } };
+  navigateToTab: (routeKey: string) => void;
+  insets: { top: number; right: number; bottom: number; left: number };
+};
+
+type Props = TabBarNavProps & {
   /** Vetëm këto skeda dalin në shirit, me këtë radhë; të tjerat (p.sh. njoftimet, AI-ja) hapen nga diku tjetër. */
   items: { name: string; icon: TabGlyph }[];
   colors: TabBarColors;

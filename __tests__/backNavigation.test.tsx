@@ -49,8 +49,6 @@ function Main() {
   return (
     <Tabs backBehavior="firstRoute" screenOptions={{ headerShown: false }}>
       {TABS.map((n) => <Tabs.Screen key={n} name={n} />)}
-      <Tabs.Screen name="notifications" options={{ tabBarButton: () => null }} />
-      <Tabs.Screen name="ai-chat" options={{ tabBarButton: () => null }} />
     </Tabs>
   );
 }
@@ -61,6 +59,9 @@ const context: Record<string, unknown> = { _layout: Root, "(main)/_layout": Main
 for (const s of ["baby", "shop", "recipes", "community", "more"]) context[`(main)/${s}/_layout`] = require(`@/app/(main)/${s}/_layout`);
 for (const f of screenFiles) context[`(main)/${f}`] = stub(f);
 // Lidhjet e widget-it (bebix://log/feeding, …): ekranet e vërteta, që ridrejtojnë te ekrani përkatës.
+// Njoftimet dhe biseda me AI janë te stiva kryesore (jo skeda), që rrëshqitja mes skedave t'i kalojë.
+context["notifications"] = stub("notifications");
+context["ai-chat"] = stub("ai-chat");
 context["log/feeding"] = require("@/app/log/feeding");
 context["log/diaper"] = require("@/app/log/diaper");
 context["sleep/index"] = require("@/app/sleep/index");
@@ -149,8 +150,8 @@ describe("hyrja nga një pjesë tjetër", () => {
 
   it("njoftimet → vaksinat → mbrapa = njoftimet → mbrapa = Home (pa rreth)", () => {
     open();
-    // Zilja te Bebi: njoftimet hapen (te expo-router 58, `href: null` e bënte skedën të pahapshme).
-    step(() => router.push("/(main)/notifications" as never));
+    // Zilja te Bebi: njoftimet hapen mbi skedat, te stiva kryesore.
+    step(() => router.push("/notifications" as never));
     expect(where()).toBe("/notifications");
     push("/baby/vaccinations");
     back();

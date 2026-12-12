@@ -20,7 +20,7 @@ export function AskAiButton() {
     <Pressable
       onPress={() => {
         haptics.tap();
-        router.push("/(main)/ai-chat");
+        router.push("/ai-chat");
       }}
       accessibilityRole="button"
       accessibilityLabel={t("ai_home_button")}

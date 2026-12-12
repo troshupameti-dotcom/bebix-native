@@ -683,7 +683,7 @@ export default function BabyProfileScreen() {
           </Pressable>
           ) : null}
           <Pressable
-            onPress={() => router.push("/(main)/notifications")}
+            onPress={() => router.push("/notifications")}
             hitSlop={6}
             accessibilityRole="button"
             accessibilityLabel={t("inbox_title")}

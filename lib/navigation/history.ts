@@ -116,9 +116,9 @@ export function decideBack(previous: string | null, current: string | null): Bac
 }
 
 /** Rrënjët e tab-eve: aty "mbrapa" i Android-it ndjek sjelljen e tab-eve (firstRoute / dalje). */
-const TAB_ROOTS = new Set(["/", "/baby", "/shop", "/recipes", "/ai-chat", "/community", "/more"]);
-/** Ekranet jashtë (main): stiva e rrënjës i kthen vetë saktë. */
-const OUTSIDE_MAIN = new Set(["log", "sleep", "auth"]);
+const TAB_ROOTS = new Set(["/", "/baby", "/shop", "/recipes", "/community", "/more"]);
+/** Ekranet jashtë (main), edhe njoftimet dhe biseda me AI: stiva e rrënjës i kthen vetë saktë. */
+const OUTSIDE_MAIN = new Set(["log", "sleep", "auth", "notifications", "ai-chat"]);
 
 /**
  * Ku duhet ta çojë butoni fizik "mbrapa" i Android-it, ose null kur sjellja

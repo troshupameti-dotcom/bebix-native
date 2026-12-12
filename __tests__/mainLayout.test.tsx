@@ -63,18 +63,14 @@ describe("layout-i kryesor", () => {
     expect(router().replace).not.toHaveBeenCalled();
   });
 
-  it("shiriti poshtë: pesë skeda me Ushqim në mes; njoftimet dhe AI-ja pa buton dhe pa zënë vend, por të hapshme (jo `href: null`)", async () => {
+  it("skedat rrëshqasin: pesë skeda me Ushqim në mes; njoftimet dhe AI-ja s'janë skeda (hapen mbi to)", async () => {
     fakeSupabase().session = { user: { id: "u1" } };
     setPathname("/baby");
     const r = await renderScreen(<MainLayout />);
     const screens = r.root.findAll((n) => typeof n.props.name === "string" && n.props.options !== undefined, { deep: false });
-    expect(screens.map((s) => s.props.name)).toEqual(["baby", "shop", "recipes", "community", "more", "notifications", "ai-chat"]);
-    for (const hidden of screens.slice(-2)) {
-      const options = hidden.props.options;
-      expect(options.href).toBeUndefined();
-      expect(options.tabBarItemStyle).toEqual({ display: "none" });
-      expect(options.tabBarButton()).toBeNull();
-    }
+    expect(screens.map((s) => s.props.name)).toEqual(["baby", "shop", "recipes", "community", "more"]);
+    const nav = r.root.findAll((n) => n.props.tabBarPosition === "bottom", { deep: false })[0];
+    expect(nav.props.screenOptions.swipeEnabled).toBe(true);
   });
 });
 

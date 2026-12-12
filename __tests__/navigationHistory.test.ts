@@ -25,8 +25,8 @@ describe("kthimi nga njoftimet", () => {
 
 describe("butoni fizik mbrapa (Android)", () => {
   it("nga një pjesë tjetër kthehet aty ku ishte përdoruesi", () => {
-    expect(hardwareBackTarget("/more", "/shop/orders")).toBe("/more");
-    expect(hardwareBackTarget("/baby", "/notifications")).toBe("/baby");
+    // Njoftimet janë mbi skedat, te stiva kryesore: pop-i native kthen vetë aty ku ishte.
+    expect(hardwareBackTarget("/baby", "/notifications")).toBeNull();
   });
 
   it("brenda së njëjtës pjesë lë sjelljen native (pop me animacion)", () => {

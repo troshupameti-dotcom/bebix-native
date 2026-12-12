@@ -1,8 +1,9 @@
 import { log } from "@/lib/log";
 import { useEffect, useRef, useState } from "react";
-import { Tabs, router, usePathname } from "expo-router";
+import { router, usePathname } from "expo-router";
+import { TopTabs } from "expo-router/js-top-tabs";
 import { BackHandler, View } from "react-native";
-import { TabBar, type TabGlyph } from "@/components/ui/TabBar";
+import { TabBar, type TabBarNavProps, type TabGlyph } from "@/components/ui/TabBar";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { TranslationKey } from "@/lib/i18n/translations";
 import { useOnboardingStatus } from "@/lib/hooks/useOnboardingStatus";
@@ -191,34 +192,39 @@ export default function MainLayout() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Tabs
+      {/* Skedat rrëshqasin me gisht si te Instagrami (Meti, 7 dhjetor): TopTabs me shiritin tonë poshtë. Njoftimet
+          dhe AI-ja janë te app/ (mbi skeda), që rrëshqitja të mos kalojë te to. Mysafiri s'rrëshqet: ai sheh vetëm
+          Dyqanin, dhe skedat e tjera kalojnë nga mbrojtja e `tabPress`. */}
+      <TopTabs
         // Tab-i i parë hapet nga app/index.tsx (Bebi ose Dyqani sipas llogarisë); "firstRoute" është Bebi, i pari në listë.
         // Mysafiri s'ka tab-e të tjera: "prapa" nga Dyqani s'duhet ta çojë te Bebi.
         backBehavior={isAuthenticated ? "firstRoute" : "none"}
-        screenOptions={{ headerShown: false }}
+        tabBarPosition="bottom"
+        screenOptions={{
+          swipeEnabled: isAuthenticated,
+          // Skeda hapet kur vjen radha (si më parë), jo të gjitha që në nisje.
+          lazy: true,
+          lazyPreloadDistance: 1,
+          lazyPlaceholder: () => <View style={{ flex: 1, backgroundColor: theme.cream }} />,
+          sceneStyle: { backgroundColor: theme.cream },
+        }}
         // Shiriti ynë: ikona e prekur mbushet nga qendra dhe kërcen pak (components/ui/TabBar.tsx).
-        tabBar={(props) => <TabBar {...props} items={noChild ? TABS_NO_CHILD : TABS} colors={colors} />}
+        tabBar={(props) => <TabBar {...(props as unknown as TabBarNavProps)} items={noChild ? TABS_NO_CHILD : TABS} colors={colors} />}
       >
         {TABS.map((tab) => (
-          <Tabs.Screen
+          <TopTabs.Screen
             key={tab.name}
             name={tab.name}
-            options={{ title: t(tab.labelKey) }}
+            // Pa fëmijë, faqja "Bebi" s'është as te shiriti, as te rrëshqitja.
+            options={{ title: t(tab.labelKey), hidden: tab.name === "baby" && noChild }}
             listeners={{
               tabPress: (e) => guardTabPress(tab.name, e),
+              // Rrëshqitja është ndërrim skede si prekja: ekrani që hapet s'ka "prej nga erdhi" të ri.
+              swipeStart: () => noteTabSwitch(),
             }}
           />
         ))}
-
-        {/* Pa buton në shirit, por hapet nga zilja. Jo `href: null`: te expo-router 58 ajo e fsheh krejt skedën
-            dhe çdo hapje kthehet te skeda e parë. `display: "none"`: pa të, vendi bosh i butonit mbetej djathtas
-            dhe pesë skedat e tjera ngjeshen majtas. */}
-        <Tabs.Screen name="notifications" options={{ tabBarButton: () => null, tabBarItemStyle: { display: "none" } }} />
-        {/* Biseda me AI-në: pa buton në shirit, hapet nga butoni i bisedës te faqja kryesore. Si njoftimet, pa `href: null`.
-            Mysafiri s'e arrin dot: faqja kryesore është vetëm për llogaritë. */}
-        <Tabs.Screen name="ai-chat" options={{ title: t("nav_ai"), tabBarButton: () => null, tabBarItemStyle: { display: "none" } }} />
-      </Tabs>
-
+      </TopTabs>
     </View>
   );
 }

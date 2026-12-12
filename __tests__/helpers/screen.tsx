@@ -117,6 +117,12 @@ jest.mock("expo-router", () => {
   };
 });
 
+/** Skedat që rrëshqasin (layout-i kryesor): si `Tabs`, vetëm një mbështjellës. */
+jest.mock("expo-router/js-top-tabs", () => {
+  const TopTabs = Object.assign(({ children }: { children?: unknown }) => children ?? null, { Screen: () => null });
+  return { TopTabs, default: TopTabs };
+});
+
 export const router = (): Record<string, jest.Mock> => require("expo-router").router;
 export const setParams = (p: Record<string, string>) => { require("expo-router").__params.current = p; };
 export const setPathname = (p: string) => { require("expo-router").__path.current = p; };

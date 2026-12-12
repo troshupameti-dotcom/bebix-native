@@ -23,7 +23,7 @@ export type WhatsNewItem = {
 export const WHATS_NEW_ITEMS: WhatsNewItem[] = [
   { key: "formula", icon: "bottle", titleKey: "wn_formula_title", bodyKey: "wn_formula_body", route: "/(main)/baby/feeding" },
   { key: "nutrition", icon: "bowl", titleKey: "wn_nutrition_title", bodyKey: "wn_nutrition_body", route: "/(main)/recipes/foods" },
-  { key: "ai-home", icon: "sparkle", titleKey: "wn_ai_home_title", bodyKey: "wn_ai_home_body", route: "/(main)/ai-chat" },
+  { key: "ai-home", icon: "sparkle", titleKey: "wn_ai_home_title", bodyKey: "wn_ai_home_body", route: "/ai-chat" },
   { key: "units", icon: "bottle", titleKey: "wn_units_title", bodyKey: "wn_units_body", route: "/(main)/baby/feeding" },
   { key: "recipes", icon: "bowl", titleKey: "wn_recipes_title", bodyKey: "wn_recipes_body", route: "/(main)/recipes" },
   { key: "foods", icon: "spoon", titleKey: "wn_foods_title", bodyKey: "wn_foods_body", route: "/(main)/recipes/foods" },

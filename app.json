@@ -132,7 +132,8 @@
       ],
       "./plugins/withBebixShortcuts",
       "./plugins/withBebixAppIntents",
-      "./plugins/withWorkManagerFix"
+      "./plugins/withWorkManagerFix",
+      "./plugins/withFontScaleCap"
     ],
     "extra": {
       "router": {

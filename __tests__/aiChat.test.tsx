@@ -6,7 +6,7 @@
 import { fakeSupabase, renderScreen, visibleText } from "./helpers/screen";
 import { TextInput } from "react-native";
 import { act, type ReactTestRenderer } from "react-test-renderer";
-import AiChat from "@/app/(main)/ai-chat";
+import AiChat from "@/app/ai-chat";
 import { translations } from "@/lib/i18n/translations";
 import { giveAiConsent, hasAiConsent } from "@/lib/ai/consent";
 

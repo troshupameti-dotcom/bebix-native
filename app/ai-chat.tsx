@@ -113,7 +113,7 @@ export default function AiChatScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-cream" edges={["top"]}>
+    <SafeAreaView className="flex-1 bg-cream" edges={["top", "bottom"]}>
       {/* Header */}
       <View className="flex-row items-center px-5 pt-2 pb-4">
         <BackButton fallback="/(main)/baby" className="mr-3" />
