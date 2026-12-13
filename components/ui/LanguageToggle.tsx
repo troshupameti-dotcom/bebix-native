@@ -16,11 +16,12 @@ export function LanguageToggle() {
       <View
         className="flex-row rounded-full border border-ink/10 bg-cream-soft p-0.5"
         style={{
-          shadowColor: theme.ink,
-          shadowOpacity: 0.1,
+          // Në të errët pa hije: hija me ngjyrën e tekstit (të çelët) dilte si mjegull gri.
+          shadowColor: "#000",
+          shadowOpacity: theme.isDark ? 0 : 0.1,
           shadowRadius: 6,
           shadowOffset: { width: 0, height: 2 },
-          elevation: 4,
+          elevation: theme.isDark ? 0 : 4,
         }}
       >
         <Pressable

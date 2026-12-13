@@ -77,11 +77,12 @@ export default function WelcomeScreen() {
               transition={{ type: "timing", duration: 500, delay: 100 }}
               className="aspect-[3/4] w-full max-h-[62%] overflow-hidden rounded-xl3 bg-cream-soft"
               style={{
-                shadowColor: theme.ink,
-                shadowOpacity: 0.08,
+                // Në të errët pa hije: hija me ngjyrën e tekstit (të çelët) dilte si mjegull gri rreth kartelës.
+                shadowColor: "#000",
+                shadowOpacity: theme.isDark ? 0 : 0.08,
                 shadowRadius: 12,
                 shadowOffset: { width: 0, height: 6 },
-                elevation: 3,
+                elevation: theme.isDark ? 0 : 3,
               }}
             >
               <Image source={slide.image} style={{ width: "100%", height: "100%" }} contentFit="cover" transition={300} />

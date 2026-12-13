@@ -267,13 +267,28 @@ export default function CommunityScreen() {
     }
   }, []);
 
+  // Skedat ngarkohen të gjitha në sfond që në nisje (rrëshqitja): rrjedha merret qysh atëherë, jo kur hapet skeda,
+  // që faqja të jetë gati sapo të arrish këtu (Meti, 13 dhjetor: "screeni tjetër vonohet").
+  // `feedLoading` nis `true`, ndaj rrota shfaqet pa `spinner` (që do ta vendoste sërish brenda efektit).
+  // Nis një çast pas montimit, që të mos e vonojë hapjen e skedës që po shihet tani.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      void reload({ reset: true, spinner: false });
+      void loadStatic();
+    }, 0);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const firstFocus = useRef(true);
   useFocusEffect(
     useCallback(() => {
-      // Hapja e parë ngarkon faqen e parë me rrotë; kthimi nga "Shkruaj postim", nga një postim, etj. e rifreskon qetësisht.
-      void reload(firstFocus.current ? { reset: true, spinner: true } : { reset: false, spinner: false });
-      // Grupet, ekspertët, temat dhe këshillat (numrat, "ndjekur") rifreskohen sa herë kthehesh këtu.
-      void loadStatic();
+      // Hapja e parë është ngarkuar tashmë në nisje; kthimi nga "Shkruaj postim", nga një postim, etj. e rifreskon qetësisht.
+      if (!firstFocus.current) {
+        void reload({ reset: false, spinner: false });
+        // Grupet, ekspertët, temat dhe këshillat (numrat, "ndjekur") rifreskohen sa herë kthehesh këtu.
+        void loadStatic();
+      }
       setQuestionKey((k) => k + 1);
       firstFocus.current = false;
       const id = setInterval(() => void checkNewPosts(), NEW_POSTS_POLL_MS);

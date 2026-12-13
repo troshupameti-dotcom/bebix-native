@@ -18,6 +18,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { AnalogNightClock, nightPalette, type NightPalette } from "@/components/baby/NightClock";
 import { NightLight, lightBrightness } from "@/components/baby/NightLight";
 import { NightSky } from "@/components/baby/NightSky";
+import { SleepMiniPlayer } from "@/components/baby/SleepSounds";
 
 /** Një nga tre butonat e natës: i madh, katror, me ikonë dhe një fjalë. */
 function NightButton({ icon, label, onPress, on = false, size, colors: C }: { icon: IconName; label: string; onPress: () => void; on?: boolean; size: number; colors: NightPalette }) {
@@ -239,11 +240,14 @@ export function NightMode() {
       </View>
 
       {/* Tre butona, poshtë, ku arrin gishti i madh me një dorë. */}
-      <View style={{ flexDirection: "row", justifyContent: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 14 }}>
+      <View style={{ flexDirection: "row", justifyContent: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 }}>
         <NightButton icon="spoon" label={feedLabel} onPress={feed} on={!!timer} size={btn} colors={C} />
         <NightButton icon="diaper" label={t("night_btn_diaper")} onPress={diaper} size={btn} colors={C} />
         <NightButton icon="moon" label={ongoing ? t("night_btn_wake") : t("night_btn_sleep")} onPress={toggleSleep} on={!!ongoing} size={btn} colors={C} />
       </View>
+
+      {/* Tingujt e gjumit (Meti, 13 dhjetor): poshtë butonave, si shiriti "po luan" te Spotify. */}
+      <SleepMiniPlayer colors={C} />
     </SafeAreaView>
   );
 }

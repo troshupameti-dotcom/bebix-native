@@ -69,8 +69,9 @@ export function themedTone(tone: Tone, dark: boolean): ThemedTone {
   return {
     // Theksi zbardhet sa të lexohet mbi sfondin e errët të kartës.
     tint: mix(tone.tint, "#FFFFFF", 0.38),
-    // Një frymë e ngjyrës mbi kartelën e errët.
-    tintBg: mix(d.surface, tone.tint, 0.2),
+    // Një frymë e lehtë e ngjyrës mbi kartelën e errët (12%): me 20% jeshilja dhe qelibari dilnin "të turbullta"
+    // mbi të zezën e re (13 dhjetor); tani kartela mbetet gri e pastër me një nuancë, si te Apple-i.
+    tintBg: mix(d.surface, tone.tint, 0.12),
     ink: d.ink,
     inkSoft: d.inkSoft,
     chip: d.surfaceAlt,

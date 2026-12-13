@@ -21,3 +21,21 @@ jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
   Swipeable.displayName = "Swipeable";
   return { __esModule: true, default: Swipeable };
 });
+
+// Tingujt e gjumit (expo-audio): moduli native s'ekziston në jest. Luajtësi i rremë mban vetëm gjendjen.
+jest.mock("expo-audio", () => ({
+  createAudioPlayer: () => ({
+    loop: false,
+    volume: 1,
+    isLoaded: true,
+    playing: false,
+    replace: jest.fn(),
+    play: jest.fn(),
+    pause: jest.fn(),
+    seekTo: jest.fn(() => Promise.resolve()),
+    remove: jest.fn(),
+    addListener: jest.fn(() => ({ remove: jest.fn() })),
+    setActiveForLockScreen: jest.fn(),
+  }),
+  setAudioModeAsync: jest.fn(() => Promise.resolve()),
+}));

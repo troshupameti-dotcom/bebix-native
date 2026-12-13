@@ -88,20 +88,31 @@ describe("shiriti i markave", () => {
 });
 
 describe("logot në temën e errët", () => {
-  it("rrinë mbi pllaka të çelëta me logon origjinale; në temën e çelët pa pllakë", () => {
-    const logo = [{ id: "h", name: "Huggies", logoUrl: "https://www.bebix.store/brands/wide/huggies.png", icon: "shop" } as unknown as Brand];
-    const tileOf = (r: ReactTestRenderer) => r.root.findAll((n) => n.props.accessibilityLabel === "Huggies" && typeof n.props.style === "function")[0];
-    const imageOf = (r: ReactTestRenderer) => r.root.findAll((n) => n.props.source?.uri)[0];
+  // Meti, 13 dhjetor: pllakat e bardha dukeshin "katastrof". Tani pa pllaka: logot-shkrim dalin të bardha, logot-distinktiv
+  // (Chicco, MAM, Momcozy, NUK) mbeten me ngjyrat e tyre.
+  const flat = (style: unknown) => Object.assign({}, ...([] as unknown[]).concat(style).filter(Boolean));
+  const tileOf = (r: ReactTestRenderer, name: string) => r.root.findAll((n) => n.props.accessibilityLabel === name && typeof n.props.style === "function")[0];
+  const imageOf = (r: ReactTestRenderer) => r.root.findAll((n) => n.props.source?.uri)[0];
 
+  it("logo-shkrimi del i bardhë, pa pllakë", () => {
     mockDark = true;
-    const dark = mount(logo);
-    expect(tileOf(dark).props.style({ pressed: false }).backgroundColor).toBeDefined();
-    expect(imageOf(dark).props.source.uri).toBe("https://www.bebix.store/brands/wide/huggies.png");
-    act(() => dark.unmount());
+    const r = mount([{ id: "h", name: "Huggies", logoUrl: "https://www.bebix.store/brands/wide/huggies.png", icon: "shop" } as unknown as Brand]);
+    expect(tileOf(r, "Huggies").props.style({ pressed: false }).backgroundColor).toBeUndefined();
+    expect(flat(imageOf(r).props.style).tintColor).toBe("#F1ECE4");
+    act(() => r.unmount());
+  });
 
+  it("logo-distinktivi mbetet me ngjyrat e veta", () => {
+    mockDark = true;
+    const r = mount([{ id: "n", name: "NUK", logoUrl: "https://www.bebix.store/brands/wide/nuk.png", icon: "shop" } as unknown as Brand]);
+    expect(flat(imageOf(r).props.style).tintColor).toBeUndefined();
+    act(() => r.unmount());
+  });
+
+  it("në temën e çelët logot s'ngjyrosen", () => {
     mockDark = false;
-    const light = mount(logo);
-    expect(tileOf(light).props.style({ pressed: false }).backgroundColor).toBeUndefined();
-    act(() => light.unmount());
+    const r = mount([{ id: "h", name: "Huggies", logoUrl: "https://www.bebix.store/brands/wide/huggies.png", icon: "shop" } as unknown as Brand]);
+    expect(flat(imageOf(r).props.style).tintColor).toBeUndefined();
+    act(() => r.unmount());
   });
 });

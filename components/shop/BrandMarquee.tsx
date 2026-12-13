@@ -19,17 +19,21 @@ import type { Brand } from "@/lib/homeContent";
 /**
  * Logot vijnë të njësuara nga bebix-web/scripts/brand-logos.py: pa të bardhën përreth, me të njëjtën peshë pamore
  * dhe hapësirë brenda kanavacës 2:1, ndaj në temën e çelët s'kanë nevojë për kornizë.
- * Në temën e errët rrinë mbi pllaka të çelëta (si te dyqanet e mëdha): logot janë dizajnuar për sfond të bardhë, dhe
- * mbi të errët humbisnin e kuqja e Huggies, bordoja e Momcozy dhe shkrimi blu i Philips.
+ * Në temën e errët (Meti, 13 dhjetor: pllakat e bardha dukeshin "katastrof"): pa pllaka, si te Apple-i/Spotify-i.
+ * Logot-shkrim (Philips Avent, Dr. Brown's, Huggies, Tommee Tippee) dalin të bardha të ngrohta, se blutë e errët
+ * dhe e zeza humbisnin mbi sfondin e zi. Logot-distinktiv (rreth/kuti me ngjyrë dhe shkrim brenda) mbeten siç janë:
+ * të bardha do bëheshin njolla pa shkrim.
  */
 const LOGO_W = 104;
 const LOGO_H = 52;
-// Tema e çelët: negativ, se logot kanë hapësirë të zbrazët brenda kanavacës 2:1 dhe markat dalin më afër pa u
-// zvogëluar. Tema e errët: pllakat s'mbivendosen.
-const GAP_LIGHT = -16;
-const GAP_DARK = 10;
-/** Pllaka e logos në temën e errët: e bardhë e ngrohtë, jo e bardhë e fortë që vret sytë natën. */
-const DARK_TILE = "#F4F1EC";
+// Negativ, se logot kanë hapësirë të zbrazët brenda kanavacës 2:1 dhe markat dalin më afër pa u zvogëluar.
+const GAP = -16;
+/** Logot-distinktiv (emri i skedarit te bebix-web/public/brands/wide): mbeten me ngjyra edhe në temën e errët. */
+const BADGE_LOGOS = ["chicco", "mam", "momcozy", "nuk"];
+export function isBadgeLogo(url: string): boolean {
+  const file = url.split("?")[0].split("/").pop()?.replace(/\.[a-z]+$/i, "").toLowerCase() ?? "";
+  return BADGE_LOGOS.includes(file);
+}
 /** Pikselë në sekondë: i ngadaltë, që logot të lexohen. */
 const SPEED = 28;
 /** Pas sa kohësh nga ndalimi rifillon lëvizja vetë. */
@@ -44,18 +48,21 @@ function Tile({ brand, dark, ink, onPress }: { brand: Brand; dark: boolean; ink:
       style={({ pressed }) => ({
         width: LOGO_W,
         height: LOGO_H,
-        marginRight: dark ? GAP_DARK : GAP_LIGHT,
+        marginRight: GAP,
         alignItems: "center",
         justifyContent: "center",
         opacity: pressed ? 0.6 : 1,
-        ...(dark ? { backgroundColor: DARK_TILE, borderRadius: 14, overflow: "hidden" as const } : null),
       })}
     >
       {brand.logoUrl ? (
-        <Image source={{ uri: brand.logoUrl }} style={{ width: LOGO_W, height: LOGO_H }} resizeMode="contain" />
+        <Image
+          source={{ uri: brand.logoUrl }}
+          style={[{ width: LOGO_W, height: LOGO_H }, dark && !isBadgeLogo(brand.logoUrl) ? { tintColor: ink, opacity: 0.92 } : null]}
+          resizeMode="contain"
+        />
       ) : (
-        // Pa logo: emri si shenjë e thjeshtë, me të njëjtën peshë si logot (mbi pllakë në temën e errët).
-        <Text style={{ color: dark ? "#2A2620" : ink, fontSize: 13, fontFamily: "Inter_600SemiBold", textAlign: "center", paddingHorizontal: 6 }} numberOfLines={2}>
+        // Pa logo: emri si shenjë e thjeshtë, me të njëjtën peshë si logot.
+        <Text style={{ color: ink, fontSize: 13, fontFamily: "Inter_600SemiBold", textAlign: "center", paddingHorizontal: 6 }} numberOfLines={2}>
           {brand.name}
         </Text>
       )}
@@ -77,7 +84,7 @@ export function BrandMarquee({ brands, onOpen }: { brands: Brand[]; onOpen: (b: 
   }, []);
   const running = moving && focused && appActive;
   // Gjerësia e një kopjeje të listës.
-  const rowWidth = brands.length * (LOGO_W + (theme.isDark ? GAP_DARK : GAP_LIGHT));
+  const rowWidth = brands.length * (LOGO_W + GAP);
 
   // Të gjitha këto lexohen dhe shkruhen te thread-i i ndërfaqes.
   const offset = useSharedValue(0);

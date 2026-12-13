@@ -27,7 +27,7 @@
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#58572D"
+        "backgroundColor": "#344E41"
       },
       "permissions": [
         "android.permission.CAMERA",
@@ -51,13 +51,21 @@
           "image": "./assets/splash.png",
           "imageWidth": 300,
           "resizeMode": "contain",
-          "backgroundColor": "#58572D",
+          "backgroundColor": "#344E41",
           "android": {
             "image": "./assets/splash-android-blank.png",
             "imageWidth": 288,
             "resizeMode": "contain",
-            "backgroundColor": "#58572D"
+            "backgroundColor": "#344E41"
           }
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": true
         }
       ],
       "@react-native-community/datetimepicker",

@@ -68,21 +68,23 @@ const light = {
 };
 
 const dark = {
-  // Kafe shumë e errët dhe e ngrohtë, e njëjta familje me taupe-n e ditës.
-  cream: "#14120F",
-  creamSoft: "#1B1815",
-  creamLine: "#3D372F",
-  surface: "#1E1B17",
-  surfaceAlt: "#25211C",
-  ink: "#F2EDE5",
-  inkSoft: "#C1B7A9",
-  inkFaint: "#8F8578",
+  // E zeza e vërtetë, si te iPhone-i, Spotify-i dhe Instagrami (Meti, 13 dhjetor): faqja #000, kartelat një shkallë
+  // gri e ftohtë sipër (#1C1C1E, si te Apple-i). Kafja e ngrohtë e mëparshme dukej "e pistë" pranë fotove.
+  // Në OLED, e zeza e plotë fik pikselët: më pak dritë në dhomën e bebit dhe më pak bateri.
+  cream: "#000000",
+  creamSoft: "#121212",
+  creamLine: "#2C2C2E",
+  surface: "#1C1C1E",
+  surfaceAlt: "#242426",
+  ink: "#F5F5F7",
+  inkSoft: "#B8B8BE",
+  inkFaint: "#8E8E93",
   // Këtu theksi është moonstone: në të errët e zeza s'do të dukej fare.
   olive: "#9EC4C5",
-  oliveBg: "#1E2E2D",
+  oliveBg: "#15292A",
   orange: "#E0A5AE",
-  orangeBg: "#2E2023",
-  onAccent: "#14120F",
+  orangeBg: "#2A1C1F",
+  onAccent: "#000000",
 };
 
 /** "#RRGGBB" -> "R G B", forma që pranon `rgb(var(--x) / <alpha-value>)`. */

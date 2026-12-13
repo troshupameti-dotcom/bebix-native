@@ -2,7 +2,7 @@ import { log } from "@/lib/log";
 import { useEffect, useRef, useState } from "react";
 import { router, usePathname } from "expo-router";
 import { TopTabs } from "expo-router/js-top-tabs";
-import { BackHandler, View } from "react-native";
+import { BackHandler, Platform, View } from "react-native";
 import { TabBar, type TabBarNavProps, type TabGlyph } from "@/components/ui/TabBar";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { TranslationKey } from "@/lib/i18n/translations";
@@ -23,7 +23,6 @@ import { useNoChild } from "@/lib/hooks/useNoChild";
 
 import { useBabyNightMode } from "@/lib/baby/useBabyNightMode";
 import { nightPalette } from "@/components/baby/NightClock";
-import PagerView from "react-native-pager-view";
 
 // "Ushqim" (recetat, ushqimet e para, plani i javës) rri në mes, si skedat e tjera: pika më e arritshme me gisht.
 // AI-ja doli nga shiriti dhe hapet nga butoni i bisedës te faqja kryesore.
@@ -38,10 +37,12 @@ const TABS: { name: string; icon: TabGlyph; labelKey: TranslationKey }[] = [
 // Rrëshqitja: pager-view 9 mban gati vetëm skedën ngjitur dhe rindërton tjetrën në mes të lëvizjes, gjë që
 // në telefonat e dobët (Samsung A06, 12 dhjetor) ngec. Me të 5 skedat gati, rrëshqitja vetëm i lëviz.
 // TabView s'e kalon këtë prop te PagerView, ndaj vendoset si vlerë e paracaktuar (PagerView është klasë).
-(PagerView as unknown as { defaultProps?: { offscreenPageLimit?: number } }).defaultProps = {
-  ...(PagerView as unknown as { defaultProps?: object }).defaultProps,
-  offscreenPageLimit: TABS.length,
-};
+// Vetëm në telefon: në web TabView s'përdor PagerView, dhe moduli i tij native atje rrëzon faqen.
+if (Platform.OS !== "web") {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const PagerView = require("react-native-pager-view").default as { defaultProps?: { offscreenPageLimit?: number } };
+  PagerView.defaultProps = { ...PagerView.defaultProps, offscreenPageLimit: TABS.length };
+}
 
 // Pa fëmijë s'ka faqe "Bebi" (Meti, 7 dhjetor): shiriti nis te Dyqani. Fëmija shtohet te Cilësimet → "Gjendja ime".
 const TABS_NO_CHILD = TABS.filter((tab) => tab.name !== "baby");
