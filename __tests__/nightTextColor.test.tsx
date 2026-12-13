@@ -29,13 +29,16 @@ const contrast = (a: string, b: string) => {
 const textColors = (root: ReactTestInstance) =>
   root.findAll((n) => (n.type as unknown) === "Text").map((n) => StyleSheet.flatten(n.props.style)?.color).filter(Boolean);
 
-afterEach(() => setNightTextColor("red"));
+afterEach(() => setNightTextColor("silver"));
 
 describe("ngjyra e shkrimeve natën", () => {
-  it("e kuqja është parazgjedhja; vlerat e panjohura ose të vjetra bien te e kuqja", () => {
-    expect(DEFAULT_NIGHT_PREFS.textColor).toBe("red");
-    expect(cleanPrefs({}).textColor).toBe("red");
-    expect(cleanPrefs({ textColor: "purple" as never }).textColor).toBe("red");
+  it("argjendi është parazgjedhja; vlerat e panjohura ose e kuqja e pazgjedhur bien te argjendi", () => {
+    // Meti, 13 dhjetor: argjendi është parazgjedhja; e kuqja e vjetër pa zgjedhje me dorë kalon te argjendi.
+    expect(DEFAULT_NIGHT_PREFS.textColor).toBe("silver");
+    expect(cleanPrefs({}).textColor).toBe("silver");
+    expect(cleanPrefs({ textColor: "purple" as never }).textColor).toBe("silver");
+    expect(cleanPrefs({ textColor: "red" }).textColor).toBe("silver");
+    expect(cleanPrefs({ textColor: "red", colorChosen: true }).textColor).toBe("red");
     expect(cleanPrefs({ textColor: "silver" }).textColor).toBe("silver");
     expect(nightPalette("red")).toBe(NIGHT_COLORS);
     expect(nightPalette(undefined)).toBe(NIGHT_COLORS);
@@ -69,7 +72,7 @@ describe("ngjyra e shkrimeve natën", () => {
     const r = await renderScreen(<NightModeSettings />);
     const options = () => r.root.findAll((n) => n.props.accessibilityRole === "radio" && typeof n.props.onPress === "function" && [sq.night_color_red, sq.night_color_silver, sq.night_color_blue, sq.night_color_rose].includes(n.props.accessibilityLabel));
     expect(options().map((o) => o.props.accessibilityLabel)).toEqual([sq.night_color_red, sq.night_color_silver, sq.night_color_blue, sq.night_color_rose]);
-    expect(options().find((o) => o.props.accessibilityLabel === sq.night_color_red)!.props.accessibilityState).toEqual({ selected: true });
+    expect(options().find((o) => o.props.accessibilityLabel === sq.night_color_silver)!.props.accessibilityState).toEqual({ selected: true });
     await act(async () => {
       options().find((o) => o.props.accessibilityLabel === sq.night_color_blue)!.props.onPress();
     });

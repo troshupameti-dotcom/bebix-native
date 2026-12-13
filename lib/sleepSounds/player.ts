@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatus } from "expo-audio";
-import { neighbourSound, soundById } from "@/lib/sleepSounds/catalog";
+import { SLEEP_SOUNDS, neighbourSound, soundById, type SleepSound } from "@/lib/sleepSounds/catalog";
 import { logWarn } from "@/lib/log";
 
 /**
@@ -20,6 +20,10 @@ export type SleepPlayerState = {
   /** Minutat e zgjedhura për kohëmatësin, ose null. */
   timerMin: number | null;
   volume: number;
+  /** Tingulli tjetër zgjidhet rastësisht (përpara/mbrapa dhe kur mbaron një pa përsëritje). */
+  shuffle: boolean;
+  /** Tingulli përsëritet pa fund (parazgjedhja); i fikur, kur mbaron kalon te tjetri. */
+  repeat: boolean;
 };
 
 export type SleepProgress = { currentTime: number; duration: number };
@@ -29,11 +33,17 @@ const FADE_MS = 10_000;
 
 let player: AudioPlayer | null = null;
 let modeReady = false;
-let state: SleepPlayerState = { id: null, playing: false, timerEnd: null, timerMin: 30, volume: 0.7 };
+let state: SleepPlayerState = { id: null, playing: false, timerEnd: null, timerMin: 30, volume: 0.7, shuffle: false, repeat: true };
 let progress: SleepProgress = { currentTime: 0, duration: 0 };
 let timer: ReturnType<typeof setTimeout> | null = null;
 let fade: ReturnType<typeof setInterval> | null = null;
 let lockTitle = "";
+/** Emri i tingullit në gjuhën e app-it (për ekranin e kyçur kur kalon vetë te tjetri). */
+let titleOf: (id: string) => string = () => "";
+
+export function setSleepTitleResolver(fn: (id: string) => string) {
+  titleOf = fn;
+}
 let loaded = false;
 
 const listeners = new Set<() => void>();
@@ -45,7 +55,10 @@ function emit(patch: Partial<SleepPlayerState>) {
 }
 
 function persist() {
-  void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ id: state.id, timerMin: state.timerMin, volume: state.volume })).catch(() => {});
+  void AsyncStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({ id: state.id, timerMin: state.timerMin, volume: state.volume, shuffle: state.shuffle, repeat: state.repeat })
+  ).catch(() => {});
 }
 
 /** Sa hapet app-i: kujton tingullin, kohëmatësin dhe zërin e fundit (pa nisur luajtjen). */
@@ -60,6 +73,8 @@ export async function loadSleepPrefs(): Promise<void> {
       id: soundById(v.id ?? null)?.id ?? null,
       timerMin: v.timerMin === null || typeof v.timerMin === "number" ? v.timerMin : state.timerMin,
       volume: typeof v.volume === "number" ? Math.min(1, Math.max(0, v.volume)) : state.volume,
+      shuffle: v.shuffle === true,
+      repeat: v.repeat !== false,
     });
   } catch {
     // ruajtja s'u lexua: mbeten parazgjedhjet
@@ -69,13 +84,37 @@ export async function loadSleepPrefs(): Promise<void> {
 function onStatus(s: AudioStatus) {
   progress = { currentTime: s.currentTime ?? 0, duration: s.duration ?? 0 };
   progressListeners.forEach((l) => l());
+  if (s.didJustFinish && !state.repeat) {
+    // Pa përsëritje: kalon te tingulli tjetër (ose një i rastësishëm).
+    const next = nextSound(1);
+    void playSleepSound(next.id, titleOf(next.id));
+    return;
+  }
   if (s.playing !== state.playing && !fade) emit({ playing: s.playing });
+}
+
+/** Tingulli tjetër/i mëparshëm; me "rastësisht", një tjetër i çfarëdoshëm (jo ai që luan). */
+function nextSound(step: 1 | -1): SleepSound {
+  if (!state.shuffle) return neighbourSound(state.id, step);
+  const others = SLEEP_SOUNDS.filter((x) => x.id !== state.id);
+  return others[Math.floor(Math.random() * others.length)] ?? SLEEP_SOUNDS[0];
+}
+
+export function toggleSleepShuffle() {
+  emit({ shuffle: !state.shuffle });
+  persist();
+}
+
+export function toggleSleepRepeat() {
+  emit({ repeat: !state.repeat });
+  if (player) player.loop = state.repeat;
+  persist();
 }
 
 function ensurePlayer(): AudioPlayer {
   if (player) return player;
   player = createAudioPlayer(null, { updateInterval: 500 });
-  player.loop = true;
+  player.loop = state.repeat;
   player.addListener("playbackStatusUpdate", onStatus);
   return player;
 }
@@ -147,7 +186,7 @@ export async function playSleepSound(id: string, title: string): Promise<void> {
   lockTitle = title;
   if (state.id !== id || !p.isLoaded) {
     p.replace(sound.source);
-    p.loop = true;
+    p.loop = state.repeat;
     progress = { currentTime: 0, duration: 0 };
     progressListeners.forEach((l) => l());
   }
@@ -176,7 +215,7 @@ export async function toggleSleepSound(title: (id: string) => string): Promise<v
 }
 
 export async function skipSleepSound(step: 1 | -1, title: (id: string) => string): Promise<void> {
-  const next = neighbourSound(state.id, step);
+  const next = nextSound(step);
   if (state.playing) await playSleepSound(next.id, title(next.id));
   else {
     // Pa luajtur: vetëm zgjidhet, si te Spotify kur je në pauzë.
@@ -184,7 +223,7 @@ export async function skipSleepSound(step: 1 | -1, title: (id: string) => string
     persist();
     if (player) {
       player.replace(next.source);
-      player.loop = true;
+      player.loop = state.repeat;
     }
   }
 }
@@ -219,6 +258,11 @@ export function previewSleepVolume(v: number) {
 /** Ruhet vetëm kur prindi e lëshon rrëshqitësin (jo 60 herë në sekondë). */
 export function commitSleepVolume() {
   persist();
+}
+
+/** Gjendja e tanishme (për testet dhe kodin jashtë React-it). */
+export function getSleepState(): SleepPlayerState {
+  return state;
 }
 
 export function useSleepPlayer(): SleepPlayerState {

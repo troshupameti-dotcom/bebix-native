@@ -196,9 +196,9 @@ export function NightMode() {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={t("night_light")}
-          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? C.buttonOn : C.button })}
+          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? C.buttonOn : "transparent" })}
         >
-          <Icon name="flash" size={20} color={C.text} />
+          <Icon name="flash" size={22} color={C.soft} />
         </Pressable>
         <Pressable
           onPress={() => {

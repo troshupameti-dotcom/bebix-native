@@ -12,7 +12,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 /** "digital" = ora me shifra; "analog" = ora e murit, e rrumbullakët, vetëm me vija. */
 export type NightClockStyle = "digital" | "analog";
-/** Ngjyra e shkrimeve natën (ora, teksti, butonat). E kuqja e prish më pak gjumin, prandaj është parazgjedhja. */
+/**
+ * Ngjyra e shkrimeve natën (ora, teksti, butonat). Parazgjedhja është argjendi (Meti, 13 dhjetor: pamja e re e
+ * modalitetit, e bardhë/gri mbi qiellin e natës); e kuqja mbetet zgjedhje te cilësimet.
+ */
 export const NIGHT_TEXT_COLORS = ["red", "silver", "blue", "rose"] as const;
 export type NightTextColor = (typeof NIGHT_TEXT_COLORS)[number];
 export type NightPrefs = {
@@ -25,10 +28,12 @@ export type NightPrefs = {
   /** Fuqia e dritës (0–1), e mbajtur mend nga hera e fundit. */
   lightLevel: number;
   textColor: NightTextColor;
+  /** Prindi e ka zgjedhur vetë ngjyrën te cilësimet (atëherë s'ndryshohet kur ndryshon parazgjedhja). */
+  colorChosen?: boolean;
 };
 export type NightOverride = { mode: "on" | "off"; until: string } | null;
 
-export const DEFAULT_NIGHT_PREFS: NightPrefs = { auto: true, fromHour: 22, toHour: 6, clock: "digital", dimLevel: 0.1, lightLevel: 0.4, textColor: "red" };
+export const DEFAULT_NIGHT_PREFS: NightPrefs = { auto: true, fromHour: 22, toHour: 6, clock: "digital", dimLevel: 0.1, lightLevel: 0.4, textColor: "silver" };
 /** Zgjedhjet e ndriçimit te cilësimet: shumë i ulët, i ulët, ose siç e ka telefoni. */
 export const DIM_LEVELS = [0.04, 0.1, null] as const;
 /** Zgjedhja me dorë skadon në këtë orë të mëngjesit. */
@@ -89,7 +94,8 @@ export function cleanPrefs(raw: Partial<NightPrefs> | null | undefined): NightPr
     ...r,
     dimLevel: r.dimLevel === null || unit(r.dimLevel) ? r.dimLevel : DEFAULT_NIGHT_PREFS.dimLevel,
     lightLevel: unit(r.lightLevel) ? r.lightLevel : DEFAULT_NIGHT_PREFS.lightLevel,
-    textColor: NIGHT_TEXT_COLORS.includes(r.textColor) ? r.textColor : DEFAULT_NIGHT_PREFS.textColor,
+    // E kuqja e ruajtur pa u zgjedhur me dorë ishte parazgjedhja e vjetër: kalon te pamja e re.
+    textColor: NIGHT_TEXT_COLORS.includes(r.textColor) && (r.textColor !== "red" || r.colorChosen) ? r.textColor : DEFAULT_NIGHT_PREFS.textColor,
   };
 }
 
@@ -121,7 +127,7 @@ export function setNightDim(dimLevel: number | null) {
 }
 
 export function setNightTextColor(textColor: NightTextColor) {
-  savePrefs({ textColor });
+  savePrefs({ textColor, colorChosen: true });
 }
 
 export function setNightLightLevel(lightLevel: number) {

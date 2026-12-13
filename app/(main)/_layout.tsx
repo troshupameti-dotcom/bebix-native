@@ -199,7 +199,7 @@ export default function MainLayout() {
   const nightBar = night.active && role !== "viewer" && (pathname === "/baby" || pathname === "/");
   const nc = nightPalette(night.prefs.textColor);
   const colors = nightBar
-    ? { background: nc.bg, border: nc.line, active: nc.text, inactive: nc.faint }
+    ? { background: nc.panel, border: nc.line, active: nc.text, inactive: nc.soft }
     : { background: theme.surface, border: theme.creamLine, active: theme.ink, inactive: theme.inkFaint };
 
   function guardTabPress(tabName: string, e: { preventDefault: () => void }) {

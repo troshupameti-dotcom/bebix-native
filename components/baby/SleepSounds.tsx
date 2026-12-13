@@ -12,7 +12,8 @@ import { NIGHT_COLORS, type NightPalette } from "@/components/baby/NightClock";
 import { SLEEP_SOUNDS, SLEEP_TIMERS, formatClock, soundById, type SleepGlyph, type SleepSound } from "@/lib/sleepSounds/catalog";
 import {
   commitSleepVolume, loadSleepPrefs, pauseSleepSound, playSleepSound, previewSleepVolume, seekSleepSound, setSleepTimer,
-  setSleepVolume, skipSleepSound, toggleSleepSound, useSleepPlayer, useSleepProgress,
+  setSleepTitleResolver, setSleepVolume, skipSleepSound, toggleSleepRepeat, toggleSleepShuffle, toggleSleepSound,
+  useSleepPlayer, useSleepProgress,
 } from "@/lib/sleepSounds/player";
 
 /**
@@ -163,6 +164,19 @@ function VolumeGlyph({ size, color, loud }: { size: number; color: string; loud:
   );
 }
 
+/** Ngjyra e vijës së kohës te luajtësi i natës (rozë e ngrohtë, si te shembulli i Metit). */
+const ACCENT = "#E5677A";
+const SHUFFLE_D = "M16 4h4v4 M4 19L20 4 M20 16v4h-4 M14.5 14.5L20 20 M4 5l5 5";
+const REPEAT_D = "M17 2l3 3-3 3 M4 11V9a4 4 0 0 1 4-4h12 M7 22l-3-3 3-3 M20 13v2a4 4 0 0 1-4 4H4";
+
+function LineGlyph({ d, size, color }: { d: string; size: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d={d} stroke={color} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
 /**
  * Vija që tërhiqet me gisht (koha e tingullit ose zëri). Si te YouTube-i: prekja kudo në vijë të çon aty, dhe
  * gjatë tërheqjes rrethi zmadhohet. E gjithë lëvizja ndodh te thread-i i ndërfaqes (Reanimated), ndaj ndjek gishtin
@@ -304,12 +318,16 @@ export function SleepMiniPlayer({ colors: C }: { colors: NightPalette }) {
   const [open, setOpen] = useState(false);
   const left = useTimerLeft(s.timerEnd);
   const sound = soundById(s.id);
-  const { height } = useWindowDimensions();
-  const cover = height < 720 ? 92 : 112;
+  const { width } = useWindowDimensions();
+  // Fotoja sa më e madhe, por që pesë butonat djathtas të nxënë edhe në ekran 320 px.
+  const cover = Math.round(Math.max(76, Math.min(124, width - 32 - 24 - 14 - 176)));
 
   useEffect(() => {
     void loadSleepPrefs();
   }, []);
+  useEffect(() => {
+    setSleepTitleResolver(nameOf);
+  }, [nameOf]);
 
   const subtitle = !sound
     ? t("sounds_pick")
@@ -324,7 +342,7 @@ export function SleepMiniPlayer({ colors: C }: { colors: NightPalette }) {
     haptics.tap();
     setOpen(true);
   };
-  const small = (pressed: boolean) => ({ width: 44, height: 44, alignItems: "center" as const, justifyContent: "center" as const, opacity: pressed ? 0.55 : 1 });
+  const small = (pressed: boolean) => ({ width: 30, height: 44, alignItems: "center" as const, justifyContent: "center" as const, opacity: pressed ? 0.55 : 1 });
 
   return (
     <>
@@ -344,28 +362,48 @@ export function SleepMiniPlayer({ colors: C }: { colors: NightPalette }) {
       >
         <Pressable onPress={openSheet} accessibilityRole="button" accessibilityLabel={t("sounds_title")} style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
           {sound ? (
-            <SoundCover sound={sound} size={cover} colors={C} radius={18} live={s.playing} />
+            <SoundCover sound={sound} size={cover} colors={C} radius={16} live={s.playing} />
           ) : (
-            <View style={{ width: cover, height: cover, borderRadius: 18, borderWidth: 1, borderColor: C.line, backgroundColor: C.panel, alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: cover, height: cover, borderRadius: 16, borderWidth: 1, borderColor: C.line, backgroundColor: C.panel, alignItems: "center", justifyContent: "center" }}>
               <Glyph glyph="note" size={Math.round(cover * 0.36)} color={C.text} />
             </View>
           )}
         </Pressable>
         <View style={{ flex: 1, minWidth: 0, alignSelf: "stretch", justifyContent: "space-between" }}>
           <Pressable onPress={openSheet} accessibilityRole="button" accessibilityLabel={sound ? `${t("sounds_title")}: ${nameOf(sound.id)}` : t("sounds_pick")}>
-            <Text style={{ color: C.text, fontSize: 18, fontFamily: "Inter_700Bold" }} numberOfLines={1}>
+            <Text style={{ color: C.text, fontSize: 19, fontFamily: "Inter_700Bold" }} numberOfLines={1}>
               {sound ? nameOf(sound.id) : t("sounds_title")}
             </Text>
-            <Text style={{ color: C.soft, fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 3 }} numberOfLines={1}>
+            <Text style={{ color: C.soft, fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 2 }} numberOfLines={1}>
               {subtitle}
             </Text>
           </Pressable>
-          <View style={{ height: 3, borderRadius: 2, backgroundColor: C.line, overflow: "hidden", marginTop: 8 }}>
-            <View style={{ width: `${frac * 100}%`, height: "100%", backgroundColor: C.soft }} />
+          {/* Vija e kohës me ngjyrë (si te shembulli) dhe kohët poshtë saj */}
+          <View style={{ marginTop: 8 }}>
+            <View style={{ height: 3, borderRadius: 2, backgroundColor: C.line, overflow: "hidden" }}>
+              <View style={{ width: `${frac * 100}%`, height: "100%", backgroundColor: ACCENT }} />
+            </View>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 3 }}>
+              <Text style={{ color: C.soft, fontSize: 11, fontFamily: "Inter_500Medium", fontVariant: ["tabular-nums"] }}>{formatClock(sound ? progress.currentTime : 0)}</Text>
+              <Text style={{ color: C.soft, fontSize: 11, fontFamily: "Inter_500Medium", fontVariant: ["tabular-nums"] }}>
+                -{formatClock(sound ? Math.max(0, progress.duration - progress.currentTime) : 0)}
+              </Text>
+            </View>
           </View>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 6 }}>
-            <Pressable onPress={() => { haptics.tap(); void skipSleepSound(-1, nameOf); }} hitSlop={6} accessibilityRole="button" accessibilityLabel={t("sounds_prev")} style={({ pressed }) => small(pressed)}>
-              <SkipGlyph dir={-1} size={24} color={C.text} />
+          {/* Rastësisht · Mbrapa · Luaj/Ndalo · Përpara · Përsërit */}
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 }}>
+            <Pressable
+              onPress={() => { haptics.tap(); toggleSleepShuffle(); }}
+              hitSlop={6}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: s.shuffle }}
+              accessibilityLabel={t("sounds_shuffle")}
+              style={({ pressed }) => small(pressed)}
+            >
+              <LineGlyph d={SHUFFLE_D} size={20} color={s.shuffle ? C.text : C.faint} />
+            </Pressable>
+            <Pressable onPress={() => { haptics.tap(); void skipSleepSound(-1, nameOf); }} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("sounds_prev")} style={({ pressed }) => small(pressed)}>
+              <SkipGlyph dir={-1} size={22} color={C.text} />
             </Pressable>
             <Pressable
               onPress={() => {
@@ -375,12 +413,22 @@ export function SleepMiniPlayer({ colors: C }: { colors: NightPalette }) {
               }}
               accessibilityRole="button"
               accessibilityLabel={s.playing ? t("sounds_pause") : t("sounds_play")}
-              style={({ pressed }) => ({ width: 54, height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF", opacity: pressed ? 0.75 : 1 })}
+              style={({ pressed }) => ({ width: 50, height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", backgroundColor: "#E6E9EF", opacity: pressed ? 0.75 : 1 })}
             >
-              <PlayGlyph playing={s.playing} size={26} color="#000000" />
+              <PlayGlyph playing={s.playing} size={24} color="#151A26" />
             </Pressable>
-            <Pressable onPress={() => { haptics.tap(); void skipSleepSound(1, nameOf); }} hitSlop={6} accessibilityRole="button" accessibilityLabel={t("sounds_next")} style={({ pressed }) => small(pressed)}>
-              <SkipGlyph dir={1} size={24} color={C.text} />
+            <Pressable onPress={() => { haptics.tap(); void skipSleepSound(1, nameOf); }} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("sounds_next")} style={({ pressed }) => small(pressed)}>
+              <SkipGlyph dir={1} size={22} color={C.text} />
+            </Pressable>
+            <Pressable
+              onPress={() => { haptics.tap(); toggleSleepRepeat(); }}
+              hitSlop={6}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: s.repeat }}
+              accessibilityLabel={t("sounds_repeat")}
+              style={({ pressed }) => small(pressed)}
+            >
+              <LineGlyph d={REPEAT_D} size={20} color={s.repeat ? C.text : C.faint} />
             </Pressable>
           </View>
         </View>

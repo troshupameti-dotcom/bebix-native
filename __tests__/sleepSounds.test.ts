@@ -69,6 +69,31 @@ describe("luajtësi", () => {
     await p.toggleSleepSound(() => "x");
   });
 
+  it("rastësisht dhe përsëritja: ndërrohen dhe ndikojnë te tingulli tjetër", async () => {
+    // pamja e re e modalitetit (Meti, 13 dhjetor): butonat "rastësisht" dhe "përsërit" te luajtësi i natës
+    const audio = require("expo-audio") as { createAudioPlayer: jest.Mock };
+    const p = require("@/lib/sleepSounds/player") as typeof import("@/lib/sleepSounds/player");
+    let player: { loop: boolean } | null = null;
+    const real = audio.createAudioPlayer;
+    audio.createAudioPlayer = jest.fn((...args: unknown[]) => {
+      player = (real as unknown as (...a: unknown[]) => typeof player)(...args);
+      return player;
+    }) as unknown as jest.Mock;
+    p.setSleepTimer(null);
+    await p.playSleepSound("rain", "Shi");
+    expect(player!.loop).toBe(true); // përsëritja e ndezur si parazgjedhje
+    p.toggleSleepRepeat();
+    expect(player!.loop).toBe(false);
+    p.toggleSleepShuffle();
+    const spy = jest.spyOn(Math, "random").mockReturnValue(0.5);
+    await p.skipSleepSound(1, () => "x");
+    const others = SLEEP_SOUNDS.filter((x) => x.id !== "rain");
+    // rastësisht: jo tingulli fqinj ("storm"), por ai që zgjedh Math.random nga të tjerët
+    expect(p.getSleepState().id).toBe(others[Math.floor(0.5 * others.length)].id);
+    spy.mockRestore();
+    audio.createAudioPlayer = real;
+  });
+
   it("kohëmatësi e ul zërin dhe ndalet vetë", async () => {
     const audio = require("expo-audio") as { createAudioPlayer: jest.Mock };
     const p = require("@/lib/sleepSounds/player") as typeof import("@/lib/sleepSounds/player");

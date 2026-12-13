@@ -31,7 +31,19 @@ export type NightPalette = typeof NIGHT_COLORS;
 export const NIGHT_PALETTES: Record<NightTextColor, NightPalette> = {
   red: NIGHT_COLORS,
   // e bardha e ftohtë e Hënës
-  silver: { ...NIGHT_COLORS, text: "#D9E0EA", soft: "#939CAC", faint: "#4A5160", panel: "#030406", button: "#0D1119", buttonOn: "#1F2632", line: "#1A1F29", faceCenter: "#141A24", faceMid: "#080B10" },
+  // Pamja e re e parazgjedhur (Meti, 13 dhjetor): e bardhë dhe gri mbi qiellin, butona si xham i errët.
+  silver: {
+    ...NIGHT_COLORS,
+    text: "#F2F4F8",
+    soft: "#A9B0BE",
+    faint: "#5E6676",
+    panel: "#141925",
+    button: "#222938",
+    buttonOn: "#323B50",
+    line: "#353E52",
+    faceCenter: "#1A2030",
+    faceMid: "#0C1019",
+  },
   // bluja e butë e "x"-it të logos
   blue: { ...NIGHT_COLORS, text: "#8DB5DE", soft: "#5F82A8", faint: "#2F4560", panel: "#020509", button: "#0A1322", buttonOn: "#172A44", line: "#132138", faceCenter: "#0E1A2C", faceMid: "#060B14" },
   // rozë e ngrohtë (jo vjollcë)
