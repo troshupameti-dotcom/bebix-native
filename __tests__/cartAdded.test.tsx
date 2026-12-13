@@ -1,10 +1,10 @@
 /**
  * Animacioni i shtimit në shportë: çdo `addToCart` (produkti, "Porosit përsëri", kartat te Bebi) e lajmëron
- * dhe `CartAddedHost` tregon karrocën me "U shtua në shportë". Disa produkte njëherësh = një animacion.
+ * dhe `CartAddedHost` tregon karrocën që tërheq dritaren "Vazhdo me Porosinë". Disa produkte njëherësh = një animacion.
  */
 import { useEffect } from "react";
 import { act } from "react-test-renderer";
-import { renderScreen, visibleText } from "./helpers/screen";
+import { renderScreen, router, visibleText } from "./helpers/screen";
 import { CartAddedHost } from "@/components/shop/CartAddedHost";
 import { announceCartAdded, onCartAdded } from "@/lib/shop/cartAdded";
 import { useAppState } from "@/lib/state/AppStateContext";
@@ -41,12 +41,20 @@ describe("shtimi në shportë", () => {
     expect(count(visibleText(r.root))).toBe(1);
   });
 
+  it("dritarja \"Vazhdo me Porosinë\" hap shportën", async () => {
+    const r = await renderScreen(<CartAddedHost />);
+    await act(async () => announceCartAdded());
+    await act(async () => r.root.findByProps({ accessibilityLabel: "Vazhdo me Porosinë" }).props.onPress());
+    expect(router().push).toHaveBeenCalledWith("/shop/cart");
+    expect(count(visibleText(r.root))).toBe(0);
+  });
+
   it("pas animacionit zhduket", async () => {
     const r = await renderScreen(<CartAddedHost />);
     await act(async () => announceCartAdded());
     expect(count(visibleText(r.root))).toBe(1);
     await act(async () => {
-      await new Promise((ok) => setTimeout(ok, 2800));
+      await new Promise((ok) => setTimeout(ok, 4700));
     });
     expect(count(visibleText(r.root))).toBe(0);
   });

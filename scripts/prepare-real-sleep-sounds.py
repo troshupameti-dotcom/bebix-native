@@ -1,7 +1,7 @@
 """
 Tingujt e natyrës nga regjistrime të vërteta (Meti, 13 dhjetor: ato të sintetizuarat tingëllonin "cheap").
 
-Burimi: radio aporee (archive.org), regjistrime në terren me shenjën Public Domain Mark 1.0: falas edhe për
+Burimi: radio aporee (archive.org), regjistrime në terren me shenjën Public Domain Mark 1.0 (oxhaku: CC0 nga Freesound): falas edhe për
 përdorim tregtar, pa detyrim për emrin e autorit (emrat mbeten më poshtë si mirënjohje).
 
 Për secilin: zgjidhet një copë ~100 s (e qetë dhe pa ndryshime të forta për zhurmat e njëtrajtshme; me sa më
@@ -29,7 +29,9 @@ UA = {"User-Agent": "sound-prep-script/1.0"}
 SOURCES = {
     "rain": ("aporee_61123_70270", "smitirainbalcony.mp3", "alas23/sala", "steady"),
     "storm": ("aporee_38612_44125", "237242felixblumethunderstormandraininafieldinillin.mp3", "Felix Blume", "storm"),
-    "fireplace": ("aporee_60408_69385", None, "Piotrek Zyla", "crackle"),
+    # 14 dhjetor: regjistrimi i parë (aporee_60408_69385) ishte kryesisht zhurmë e ulët ere ("ka shumë frymë");
+    # ky është zjarr i pastër me kërcitje, CC0 nga Freesound (heckfricker), i ruajtur te archive.org
+    "fireplace": ("soundica-fs-729396-campfire-02", "729396__heckfricker__campfire-02.wav", "heckfricker", "crackle"),
     "ocean": ("aporee_37577_43022", "MarenCaletaPortales.mp3", "Felix Blume", "waves"),
     "stream": ("aporee_21935_25485", "ZOOM0004BachamSchpfungspfad.mp3", "Matthes", "steady"),
     "crickets": ("aporee_32988_37901", "FunnyFarmlatenightinsects.mp3", "Matt Rogalsky", "steady"),
@@ -47,7 +49,7 @@ def fetch(ident: str, name: str | None, cache: str) -> str:
     if name is None:
         md = json.loads(urllib.request.urlopen(urllib.request.Request("https://archive.org/metadata/" + ident, headers=UA), timeout=60).read())
         name = next(f["name"] for f in md["files"] if f["name"].lower().endswith(".mp3"))
-    path = os.path.join(cache, ident + ".mp3")
+    path = os.path.join(cache, ident + os.path.splitext(name)[1].lower())
     if not os.path.exists(path):
         url = "https://archive.org/download/" + ident + "/" + urllib.request.quote(name)
         data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300).read()
@@ -74,33 +76,6 @@ def env_db(x: np.ndarray, win: int) -> np.ndarray:
     m = x.mean(1)
     n = len(m) // win
     return 20 * np.log10(np.sqrt((m[: n * win].reshape(n, win) ** 2).mean(1)) + 1e-9)
-
-
-def denoise(x: np.ndarray, keep: float = 0.22, over: float = 1.6) -> np.ndarray:
-    """Heq zhurmën e njëtrajtshme (Meti, 14 dhjetor: oxhaku "ka shumë frymë"): për çdo frekuencë merret niveli i
-    përhershëm (përqindja e 30-të në kohë) dhe zbritet; kërcitjet, që janë të shkurtra e të forta, mbeten. Nga sfondi
-    mbetet vetëm `keep`, që zjarri të mos tingëllojë i prerë."""
-    n, hop = 2048, 512
-    w = np.hanning(n).astype(np.float32)
-    pad = np.pad(x, ((n, n), (0, 0)))
-    out = np.zeros_like(pad)
-    norm = np.zeros(len(pad), np.float32)
-    starts = range(0, len(pad) - n, hop)
-    for ch in range(x.shape[1]):
-        fr = np.stack([pad[i : i + n, ch] * w for i in starts])
-        X = np.fft.rfft(fr, axis=1)
-        mag = np.abs(X) + 1e-9
-        noise = np.percentile(mag, 30, axis=0)
-        g = np.clip(1 - over * noise / mag, keep, 1.0)
-        # zbutet në kohë që të mos dalin "flluska" metalike
-        for k in range(1, len(g)):
-            g[k] = np.maximum(g[k], 0.6 * g[k - 1])
-        y = np.fft.irfft(X * g, n=n, axis=1).astype(np.float32) * w
-        for j, i in enumerate(starts):
-            out[i : i + n, ch] += y[j]
-            if ch == 0:
-                norm[i : i + n] += w**2
-    return (out / np.maximum(norm, 1e-6)[:, None])[n:-n]
 
 
 def loop_len(x: np.ndarray) -> float:
@@ -143,6 +118,22 @@ def seamless(seg: np.ndarray, loop_s: float) -> np.ndarray:
     return out
 
 
+def peak_limit(x: np.ndarray, ceiling: float = 0.85) -> np.ndarray:
+    """Kufizues me shikim përpara (5 ms) dhe lëshim 120 ms: ul vetëm majat e kërcitjeve, pa i shtrembëruar,
+    që zjarri të dëgjohet më fort (përndryshe kërcitjet e shkurtra e mbajnë nivelin e përgjithshëm shumë ulët)."""
+    win = int(0.005 * SR)
+    peak = np.abs(x).max(1)
+    n = len(peak) // win + 1
+    blocks = np.pad(peak, (0, n * win - len(peak))).reshape(n, win).max(1)
+    blocks = np.maximum(blocks, np.roll(blocks, -1))  # shikim përpara
+    g = np.minimum(1.0, ceiling / np.maximum(blocks, 1e-9))
+    rel = np.exp(-1 / (0.12 / 0.005))
+    for i in range(1, n):
+        g[i] = min(g[i], 1 - (1 - g[i - 1]) * rel)
+    gain = np.interp(np.arange(len(x)), np.arange(n) * win + win / 2, g)
+    return (x * gain[:, None]).astype(np.float32)
+
+
 def loudness(x: np.ndarray, kind: str) -> np.ndarray:
     target = TARGET_DB[kind]
     if kind == "storm":
@@ -151,6 +142,11 @@ def loudness(x: np.ndarray, kind: str) -> np.ndarray:
     else:
         level = 20 * np.log10(np.sqrt((x**2).mean()) + 1e-9)
     y = x * (10 ** ((target - level) / 20))
+    if kind == "crackle":
+        for _ in range(3):  # ngrihet dhe kufizohet disa herë derisa niveli të arrijë synimin
+            y = peak_limit(y)
+            y = y * (10 ** ((target - 20 * np.log10(np.sqrt((y**2).mean()) + 1e-9)) / 20))
+        y = peak_limit(y)
     # kufizues i butë mbi 0.75
     a = np.abs(y)
     k = 0.75
@@ -184,8 +180,8 @@ def main() -> None:
         L = loop_len(x)
         seg = highpass(x[s : s + int((L + XFADE_S) * SR)])
         if kind == "crackle":
-            # era në mikrofon (fryma e ulët me valë) hiqet; kërcitjet janë mbi 200 Hz
-            seg = denoise(highpass(highpass(seg, 180.0), 180.0))
+            # pa gumëzhimë të ulët: kërcitjet e zjarrit janë mbi 200 Hz
+            seg = highpass(seg, 100.0)
         out = loudness(seamless(seg, L), kind)
         encode(out, os.path.join(OUT, sid + ".mp3"))
         rms = 20 * np.log10(np.sqrt((out**2).mean()))

@@ -32,7 +32,7 @@ export default function CartScreen() {
           </View>
         ) : (
           <>
-            <ScrollView className="px-5" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
+            <ScrollView className="px-5" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
               {state.cartItems.map((item) => (
                 // Prekja kudo te rreshti i produktit (jo te butonat – / + / Hiq) të çon te përfundimi i porosisë.
                 <Pressable
@@ -95,20 +95,22 @@ export default function CartScreen() {
               >
                 <Text className="font-bodyMedium text-sm text-orange">{t("cart_clear")}</Text>
               </Pressable>
-            </ScrollView>
 
-            <View className="px-5 pt-3 pb-6 bg-cream" style={shadows.softLg}>
-              <View className="flex-row items-center justify-between mb-3">
-                <Text className="font-bodyMedium text-sm text-ink-soft">{t("cart_total")}</Text>
-                <Text className="font-display text-xl text-ink">€{cartTotal().toFixed(2)}</Text>
+              {/* Totali dhe butoni menjëherë pas produkteve, pa hapësirë bosh në mes (Meti, 14 dhjetor) */}
+              <View className="flex-row items-center justify-between mt-5 mb-3 px-1">
+                <Text className="font-bodyMedium text-base text-ink-soft">{t("cart_total")}</Text>
+                <Text className="font-display text-2xl text-ink">€{cartTotal().toFixed(2)}</Text>
               </View>
               <Pressable
                 onPress={() => router.push("/shop/checkout")}
-                className="bg-olive rounded-xl2 py-3.5 items-center"
+                accessibilityRole="button"
+                className="bg-olive rounded-xl2 items-center justify-center active:opacity-85"
+                style={{ minHeight: 60 }}
               >
-                <Text className="font-bodyMedium text-sm text-on-accent">{t("cart_continue")}</Text>
+                <Text className="font-bodySemibold text-lg text-on-accent">{t("cart_continue")}</Text>
               </Pressable>
-            </View>
+            </ScrollView>
+
           </>
         )}
       </ZoomScreen>
