@@ -413,9 +413,9 @@ export function SleepMiniPlayer({ colors: C }: { colors: NightPalette }) {
               }}
               accessibilityRole="button"
               accessibilityLabel={s.playing ? t("sounds_pause") : t("sounds_play")}
-              style={({ pressed }) => ({ width: 50, height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", backgroundColor: "#E6E9EF", opacity: pressed ? 0.75 : 1 })}
+              style={({ pressed }) => ({ width: 50, height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF", opacity: pressed ? 0.75 : 1 })}
             >
-              <PlayGlyph playing={s.playing} size={24} color="#151A26" />
+              <PlayGlyph playing={s.playing} size={24} color="#000000" />
             </Pressable>
             <Pressable onPress={() => { haptics.tap(); void skipSleepSound(1, nameOf); }} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("sounds_next")} style={({ pressed }) => small(pressed)}>
               <SkipGlyph dir={1} size={22} color={C.text} />
