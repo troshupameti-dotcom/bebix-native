@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, StatusBar, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { Image } from "expo-image";
 import { requireOptionalNativeModule } from "expo";
@@ -441,8 +441,9 @@ export function SleepMiniPlayer({ colors: C }: { colors: NightPalette }) {
 // ── Luajtësi i plotë ─────────────────────────────────────────────────────────
 
 /**
- * Kartela e një tingulli (dy në rresht): videoja/fotoja me butonin e bardhë luaj në mes dhe emri poshtë, si
- * shembulli i Metit. Ajo që luan ka kornizë të bardhë, videon që lëviz dhe butonin "ndalo".
+ * Kartela e një tingulli, në rresht horizontal (si te Apple Music): fotoja/videoja zë gjithë kartelën, butoni i
+ * bardhë luaj në mes dhe emri poshtë brenda kartelës, mbi një hije që e bën të lexueshëm. Ajo që luan ka kornizë të
+ * bardhë, videon që lëviz dhe butonin "ndalo".
  */
 const SoundCard = memo(function SoundCard({
   sound, width, active, playing, onPress, name, playLabel, pauseLabel,
@@ -457,45 +458,37 @@ const SoundCard = memo(function SoundCard({
   pauseLabel: string;
 }) {
   const on = active && playing;
-  const media = width - 20;
+  const height = Math.round(width * 1.12);
+  const gid = `card-shade-${sound.id}`;
   return (
     <Pressable
       onPress={() => onPress(sound.id)}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       accessibilityLabel={`${name}, ${on ? pauseLabel : playLabel}`}
-      style={({ pressed }) => ({
-        width,
-        padding: 10,
-        paddingBottom: 14,
-        borderRadius: 24,
-        borderWidth: 1.5,
-        borderColor: active ? "#FFFFFF" : SHEET.panel,
-        backgroundColor: pressed ? SHEET.buttonOn : SHEET.panel,
-      })}
+      style={({ pressed }) => ({ width, height, borderRadius: 20, opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] })}
     >
-      <View>
-        <SoundCover sound={sound} size={media} height={Math.round(media * 0.8)} colors={SHEET} radius={18} live={on} />
-        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" }}>
-          <View
-            style={{
-              width: 52,
-              height: 52,
-              borderRadius: 26,
-              borderWidth: 2,
-              borderColor: "rgba(255,255,255,0.9)",
-              backgroundColor: "rgba(255,255,255,0.28)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <PlayGlyph playing={on} size={22} color="#FFFFFF" />
+      <SoundCover sound={sound} size={width} height={height} colors={{ ...SHEET, line: active ? "#FFFFFF" : "transparent" }} radius={20} live={on} />
+      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, borderRadius: 20, overflow: "hidden" }}>
+        {/* Hija poshtë: emri lexohet mbi çdo foto */}
+        <Svg width={width} height={height} style={{ position: "absolute" }}>
+          <Defs>
+            <LinearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0.45" stopColor="#000000" stopOpacity={0} />
+              <Stop offset="1" stopColor="#000000" stopOpacity={0.75} />
+            </LinearGradient>
+          </Defs>
+          <Rect width={width} height={height} fill={`url(#${gid})`} />
+        </Svg>
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+          <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" }}>
+            <PlayGlyph playing={on} size={20} color="#000000" />
           </View>
         </View>
+        <Text style={{ position: "absolute", left: 12, right: 12, bottom: 12, color: "#FFFFFF", fontSize: 15, fontFamily: "Inter_600SemiBold" }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+          {name}
+        </Text>
       </View>
-      <Text style={{ color: "#FFFFFF", fontSize: 16, fontFamily: "Inter_600SemiBold", textAlign: "center", marginTop: 12 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-        {name}
-      </Text>
     </Pressable>
   );
 });
@@ -509,8 +502,9 @@ export function SleepPlayerSheet({ visible, onClose }: { visible: boolean; onClo
   const left = useTimerLeft(s.timerEnd);
   const { width, height } = useWindowDimensions();
   const sound = soundById(s.id) ?? SLEEP_SOUNDS[0];
-  const cover = Math.round(Math.min(width - 48, height * 0.34, 320));
-  const card = Math.floor((width - 40 - 14) / 2);
+  const cover = Math.round(Math.min(width - 40, height * 0.36, 340));
+  // Dy kartela dhe pak nga e treta: duket që rreshti rrëshqet anash.
+  const card = Math.floor((width - 20 - 24) / 2.25);
 
   const groups = useMemo(
     () => [
@@ -538,6 +532,20 @@ export function SleepPlayerSheet({ visible, onClose }: { visible: boolean; onClo
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
         <StatusBar barStyle="light-content" />
+        {/* Sfondi: fotoja e tingullit e turbulluar, që ekrani merr ngjyrën e saj (si te Apple Music), dhe errësohet poshtë */}
+        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}>
+          <Image source={sound.cover} style={{ position: "absolute", left: -40, right: -40, top: -40, height: height * 0.75 }} contentFit="cover" blurRadius={70} transition={300} />
+          <Svg width={width} height={height} style={{ position: "absolute" }}>
+            <Defs>
+              <LinearGradient id="sheet-bg" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor="#000000" stopOpacity={0.35} />
+                <Stop offset="0.45" stopColor="#000000" stopOpacity={0.7} />
+                <Stop offset="0.75" stopColor="#000000" stopOpacity={1} />
+              </LinearGradient>
+            </Defs>
+            <Rect width={width} height={height} fill="url(#sheet-bg)" />
+          </Svg>
+        </View>
         <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
           {/* Koka: shigjeta mbrapa, titulli i madh në mes dhe numri i tingujve */}
           <View style={{ paddingHorizontal: 12, paddingTop: 6 }}>
@@ -558,15 +566,28 @@ export function SleepPlayerSheet({ visible, onClose }: { visible: boolean; onClo
           </View>
 
           <ScrollView contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
-            <View style={{ paddingHorizontal: 24 }}>
-              <View style={{ alignItems: "center", marginTop: 18 }}>
-                <SoundCover sound={sound} size={cover} colors={C} radius={24} live={s.playing && s.id === sound.id} />
+            <View style={{ paddingHorizontal: 20 }}>
+              {/* Kopertina me hije të thellë */}
+              <View
+                style={{
+                  alignSelf: "center",
+                  marginTop: 20,
+                  borderRadius: 20,
+                  backgroundColor: "#000000",
+                  shadowColor: "#000000",
+                  shadowOpacity: 0.6,
+                  shadowRadius: 28,
+                  shadowOffset: { width: 0, height: 18 },
+                  elevation: 18,
+                }}
+              >
+                <SoundCover sound={sound} size={cover} colors={{ ...C, line: "transparent" }} radius={20} live={s.playing && s.id === sound.id} />
               </View>
 
-              <Text style={{ color: C.text, fontSize: 24, fontFamily: "Inter_700Bold", marginTop: 22 }} numberOfLines={1}>
+              <Text style={{ color: C.text, fontSize: 26, fontFamily: "Inter_700Bold", marginTop: 26 }} numberOfLines={1}>
                 {nameOf(sound.id)}
               </Text>
-              <Text style={{ color: C.soft, fontSize: 15, fontFamily: "Inter_500Medium", marginTop: 4 }} numberOfLines={1}>
+              <Text style={{ color: "#8E8E93", fontSize: 15, fontFamily: "Inter_500Medium", marginTop: 4 }} numberOfLines={1}>
                 {sound.kind === "music" ? t("sounds_group_music") : t("sounds_group_noise")} · {t("sounds_loops")}
               </Text>
 
@@ -631,13 +652,19 @@ export function SleepPlayerSheet({ visible, onClose }: { visible: boolean; onClo
               </View>
 
               {/* Kohëmatësi i gjumit */}
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 20 }}>
-                <TimerGlyph size={18} color={C.soft} />
-                <Text style={{ color: C.soft, fontSize: 14, fontFamily: "Inter_600SemiBold" }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 22 }}>
+                <TimerGlyph size={18} color={C.text} />
+                <Text style={{ color: C.text, fontSize: 15, fontFamily: "Inter_600SemiBold" }}>
                   {left != null ? t("sounds_stops_in", { t: formatClock(left) }) : t("sounds_timer")}
                 </Text>
               </View>
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+              {/* Pilulat e kohëmatësit: një rresht që rrëshqet anash */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={{ marginHorizontal: -20, marginTop: 12 }}
+                contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+              >
                 {SLEEP_TIMERS.map((m) => {
                   const on = s.timerMin === m;
                   return (
@@ -650,27 +677,33 @@ export function SleepPlayerSheet({ visible, onClose }: { visible: boolean; onClo
                       accessibilityRole="button"
                       accessibilityState={{ selected: on }}
                       style={({ pressed }) => ({
-                        minHeight: 40,
-                        paddingHorizontal: 14,
-                        borderRadius: 20,
+                        minHeight: 44,
+                        paddingHorizontal: 18,
+                        borderRadius: 22,
                         justifyContent: "center",
-                        backgroundColor: on ? "#FFFFFF" : pressed ? C.buttonOn : C.button,
+                        backgroundColor: on ? "#FFFFFF" : pressed ? "#3A3A3C" : "#2C2C2E",
                       })}
                     >
-                      <Text style={{ color: on ? "#000000" : C.text, fontSize: 14, fontFamily: "Inter_600SemiBold" }}>
+                      <Text style={{ color: on ? "#000000" : "#FFFFFF", fontSize: 15, fontFamily: "Inter_600SemiBold" }}>
                         {m == null ? t("sounds_timer_off") : t("sounds_minutes", { n: m })}
                       </Text>
                     </Pressable>
                   );
                 })}
-              </View>
+              </ScrollView>
             </View>
 
-            {/* Kartelat: dy në rresht */}
+            {/* Kartelat: një rresht horizontal për çdo grup, si te Apple Music */}
             {groups.map((g) => (
-              <View key={g.key} style={{ marginTop: 30, paddingHorizontal: 20 }}>
-                <Text style={{ color: C.text, fontSize: 20, fontFamily: "Inter_700Bold", marginBottom: 12, marginLeft: 4 }}>{g.title}</Text>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14 }}>
+              <View key={g.key} style={{ marginTop: 32 }}>
+                <Text style={{ color: C.text, fontSize: 22, fontFamily: "Inter_700Bold", marginBottom: 12, marginLeft: 20 }}>{g.title}</Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  decelerationRate="fast"
+                  snapToInterval={card + 12}
+                  contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
+                >
                   {g.list.map((x) => (
                     <SoundCard
                       key={x.id}
@@ -684,11 +717,9 @@ export function SleepPlayerSheet({ visible, onClose }: { visible: boolean; onClo
                       pauseLabel={t("sounds_pause")}
                     />
                   ))}
-                </View>
+                </ScrollView>
               </View>
             ))}
-
-            <Text style={{ color: C.faint, fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 24, marginHorizontal: 24, lineHeight: 19 }}>{t("sounds_tip")}</Text>
           </ScrollView>
         </SafeAreaView>
       </GestureHandlerRootView>

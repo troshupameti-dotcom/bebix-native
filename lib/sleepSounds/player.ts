@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatus } from "expo-audio";
-import { SLEEP_SOUNDS, neighbourSound, soundById, type SleepSound } from "@/lib/sleepSounds/catalog";
+import { SLEEP_SOUNDS, SLEEP_TIMERS, neighbourSound, soundById, type SleepSound } from "@/lib/sleepSounds/catalog";
 import { logWarn } from "@/lib/log";
 
 /**
@@ -71,7 +71,8 @@ export async function loadSleepPrefs(): Promise<void> {
     const v = JSON.parse(raw) as Partial<SleepPlayerState>;
     emit({
       id: soundById(v.id ?? null)?.id ?? null,
-      timerMin: v.timerMin === null || typeof v.timerMin === "number" ? v.timerMin : state.timerMin,
+      // vetëm një nga zgjedhjet e tanishme (15 min u hoq më 14 dhjetor)
+      timerMin: SLEEP_TIMERS.includes(v.timerMin ?? null) ? (v.timerMin ?? null) : state.timerMin,
       volume: typeof v.volume === "number" ? Math.min(1, Math.max(0, v.volume)) : state.volume,
       shuffle: v.shuffle === true,
       repeat: v.repeat !== false,

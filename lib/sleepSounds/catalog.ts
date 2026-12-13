@@ -82,7 +82,8 @@ export function neighbourSound(id: string | null, step: 1 | -1): SleepSound {
 }
 
 /** Kohëmatësi i gjumit: minutat që zgjedh prindi (null = pa ndalim). */
-export const SLEEP_TIMERS: (number | null)[] = [null, 15, 30, 45, 60, 90];
+// Meti, 14 dhjetor: pa 15 min (shumë pak për gjumin e bebit).
+export const SLEEP_TIMERS: (number | null)[] = [null, 30, 45, 60, 90];
 
 /** "1:05", "12:40": koha si te luajtësit e muzikës. */
 export function formatClock(seconds: number): string {
