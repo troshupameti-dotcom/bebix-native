@@ -51,8 +51,8 @@ function NightButton({ icon, label, onPress, on = false, size, colors: C }: { ic
 type Saved = { kind: "feeding" | "diaper" | "sleep"; id: string | null; text: string };
 
 /**
- * Pamja e natës, e thjeshtë: ora, sa kohë fle (ose është zgjuar) bebi, dhe tre butona poshtë ku arrin gishti i
- * madh: Ushqim, Pelenë, Gjumë. Lart vetëm ikona e dritës (e bardhë) dhe "Mbyll". E kuqe mbi qiellin e natës (blu e
+ * Pamja e natës, e thjeshtë: ora, sa kohë fle (ose është zgjuar) bebi, nën to tre butonat Ushqim, Pelenë, Gjumë,
+ * dhe poshtë luajtësi i tingujve të gjumit. Lart vetëm ikona e dritës (e bardhë) dhe "Mbyll". E kuqe mbi qiellin e natës (blu e
  * mesnatës shumë e errët, Hëna dhe yjet: NightSky), ekrani i errësuar vetë; pa animacione dhe pa emoji. Çdo prekje
  * dridhet dhe shkruan "U ruajt" me mundësi anulimi.
  */
@@ -65,8 +65,9 @@ export function NightMode() {
   const b = state.baby;
   const { width, height } = useWindowDimensions();
   const compact = height < 720;
-  // Tre butona katrorë me hapësirë 12 mes tyre dhe 16 anash; jo më të mëdhenj se 120.
-  const btn = Math.floor(Math.min(compact ? 104 : 120, (width - 32 - 24) / 3));
+  // Tre butona katrorë me hapësirë 12 mes tyre dhe 16 anash. Më të vegjël se më parë (104/120), se poshtë tyre
+  // tani rri luajtësi i madh i tingujve.
+  const btn = Math.floor(Math.min(compact ? 92 : 108, (width - 32 - 24) / 3));
   const [now, setNow] = useState(() => new Date());
   const [timer, setTimer] = useState<BreastTimer | null>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -215,17 +216,24 @@ export function NightMode() {
         </Pressable>
       </View>
 
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 }}>
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 }}>
         {analog ? (
-          <AnalogNightClock now={now} size={compact ? 170 : 220} colors={C} />
+          <AnalogNightClock now={now} size={compact ? 140 : 190} colors={C} />
         ) : (
-          <Text style={{ color: C.text, fontSize: compact ? 64 : 80, fontFamily: "Inter_600SemiBold", letterSpacing: -2 }}>
+          <Text style={{ color: C.text, fontSize: compact ? 56 : 72, fontFamily: "Inter_600SemiBold", letterSpacing: -2 }}>
             {formatTime(now.toISOString(), lang)}
           </Text>
         )}
-        <Text style={{ color: C.soft, fontSize: compact ? 18 : 20, fontFamily: "Inter_500Medium", marginTop: 12, textAlign: "center" }}>{status}</Text>
+        <Text style={{ color: C.soft, fontSize: compact ? 18 : 20, fontFamily: "Inter_500Medium", marginTop: 10, textAlign: "center" }}>{status}</Text>
 
-        <View style={{ minHeight: 48, marginTop: 14, justifyContent: "center" }}>
+        {/* Ushqim, Pelenë, Gjumë: menjëherë nën "Zgjuar prej..." (Meti, 13 dhjetor). */}
+        <View style={{ flexDirection: "row", justifyContent: "center", gap: 12, marginTop: compact ? 14 : 20 }}>
+          <NightButton icon="spoon" label={feedLabel} onPress={feed} on={!!timer} size={btn} colors={C} />
+          <NightButton icon="diaper" label={t("night_btn_diaper")} onPress={diaper} size={btn} colors={C} />
+          <NightButton icon="moon" label={ongoing ? t("night_btn_wake") : t("night_btn_sleep")} onPress={toggleSleep} on={!!ongoing} size={btn} colors={C} />
+        </View>
+
+        <View style={{ minHeight: 44, marginTop: 8, justifyContent: "center" }}>
           {saved ? (
             <View style={{ flexDirection: "row", alignItems: "center" }}>
               <Text style={{ color: C.text, fontSize: 16, fontFamily: "Inter_600SemiBold", flexShrink: 1 }}>{saved.text}</Text>
@@ -239,14 +247,7 @@ export function NightMode() {
         </View>
       </View>
 
-      {/* Tre butona, poshtë, ku arrin gishti i madh me një dorë. */}
-      <View style={{ flexDirection: "row", justifyContent: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 }}>
-        <NightButton icon="spoon" label={feedLabel} onPress={feed} on={!!timer} size={btn} colors={C} />
-        <NightButton icon="diaper" label={t("night_btn_diaper")} onPress={diaper} size={btn} colors={C} />
-        <NightButton icon="moon" label={ongoing ? t("night_btn_wake") : t("night_btn_sleep")} onPress={toggleSleep} on={!!ongoing} size={btn} colors={C} />
-      </View>
-
-      {/* Tingujt e gjumit (Meti, 13 dhjetor): poshtë butonave, si shiriti "po luan" te Spotify. */}
+      {/* Tingujt e gjumit (Meti, 13 dhjetor): luajtësi i madh horizontal, poshtë, ku arrin gishti i madh. */}
       <SleepMiniPlayer colors={C} />
     </SafeAreaView>
   );

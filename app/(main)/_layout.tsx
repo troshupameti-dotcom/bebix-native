@@ -38,10 +38,26 @@ const TABS: { name: string; icon: TabGlyph; labelKey: TranslationKey }[] = [
 // në telefonat e dobët (Samsung A06, 12 dhjetor) ngec. Me të 5 skedat gati, rrëshqitja vetëm i lëviz.
 // TabView s'e kalon këtë prop te PagerView, ndaj vendoset si vlerë e paracaktuar (PagerView është klasë).
 // Vetëm në telefon: në web TabView s'përdor PagerView, dhe moduli i tij native atje rrëzon faqen.
+// Gishti mbi faqe: asnjë kërcim i dhënë nga kodi (setPage) s'e prek pager-in derisa gishti lëshohet dhe faqja
+// ndalet. Kur prindi rrëshqiste shpejt Bebi ↔ Dyqan, një setPage i vonuar nga rrëshqitja e mëparshme e kapte faqen
+// në mes të lëvizjes dhe ajo ndalej "në kënd të gabuar" (Meti, 13 dhjetor). Ndizet/fiket nga swipeStart/swipeEnd;
+// mbrojtja skadon vetë pas 1.5 sekondash, që një "swipeEnd" i humbur të mos i bllokojë prekjet e skedave.
+let swipeUntil = 0;
 if (Platform.OS !== "web") {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const PagerView = require("react-native-pager-view").default as { defaultProps?: { offscreenPageLimit?: number } };
   PagerView.defaultProps = { ...PagerView.defaultProps, offscreenPageLimit: TABS.length };
+  try {
+    // I njëjti modul që përdor PagerView (Metro lexon "react-native": "src/index" të paketës).
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const commands = require("react-native-pager-view/src/PagerViewNativeComponent").Commands as { setPage: (ref: unknown, page: number) => void };
+    const setPage = commands.setPage;
+    commands.setPage = (ref, page) => {
+      if (Date.now() >= swipeUntil) setPage(ref, page);
+    };
+  } catch {
+    // pa mbrojtje: pager-i punon si më parë
+  }
 }
 
 // Pa fëmijë s'ka faqe "Bebi" (Meti, 7 dhjetor): shiriti nis te Dyqani. Fëmija shtohet te Cilësimet → "Gjendja ime".
@@ -210,6 +226,8 @@ export default function MainLayout() {
         // Mysafiri s'ka tab-e të tjera: "prapa" nga Dyqani s'duhet ta çojë te Bebi.
         backBehavior={isAuthenticated ? "firstRoute" : "none"}
         tabBarPosition="bottom"
+        // Pa Keyboard.dismiss() në çdo kornizë të rrëshqitjes (punë e kotë për JavaScript-in; tastiera mbyllet vetë).
+        keyboardDismissMode="none"
         screenOptions={{
           swipeEnabled: isAuthenticated,
           // Skeda hapet kur vjen radha (si më parë), jo të gjitha që në nisje.
@@ -230,7 +248,13 @@ export default function MainLayout() {
             listeners={{
               tabPress: (e) => guardTabPress(tab.name, e),
               // Rrëshqitja është ndërrim skede si prekja: ekrani që hapet s'ka "prej nga erdhi" të ri.
-              swipeStart: () => noteTabSwitch(),
+              swipeStart: () => {
+                swipeUntil = Date.now() + 1500;
+                noteTabSwitch();
+              },
+              swipeEnd: () => {
+                swipeUntil = 0;
+              },
             }}
           />
         ))}

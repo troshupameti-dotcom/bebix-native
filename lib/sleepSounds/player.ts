@@ -208,6 +208,14 @@ export function setSleepVolume(v: number) {
   if (player && !fade) player.volume = volume;
 }
 
+/**
+ * Gjatë tërheqjes së zërit: ndryshon vetëm zërin e luajtësit, pa njoftuar ekranet (pa rindërtim në çdo lëvizje).
+ * Gjendja përditësohet me `setSleepVolume` kur lëshohet gishti.
+ */
+export function previewSleepVolume(v: number) {
+  if (player && !fade) player.volume = Math.min(1, Math.max(0, v));
+}
+
 /** Ruhet vetëm kur prindi e lëshon rrëshqitësin (jo 60 herë në sekondë). */
 export function commitSleepVolume() {
   persist();

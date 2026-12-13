@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, StatusBar, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { Image } from "expo-image";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { haptics } from "@/lib/haptics";
 import type { NightPalette } from "@/components/baby/NightClock";
 import { SLEEP_SOUNDS, SLEEP_TIMERS, formatClock, soundById, type SleepGlyph, type SleepSound } from "@/lib/sleepSounds/catalog";
 import {
-  commitSleepVolume, loadSleepPrefs, playSleepSound, seekSleepSound, setSleepTimer, setSleepVolume,
-  skipSleepSound, toggleSleepSound, useSleepPlayer, useSleepProgress,
+  commitSleepVolume, loadSleepPrefs, pauseSleepSound, playSleepSound, previewSleepVolume, seekSleepSound, setSleepTimer,
+  setSleepVolume, skipSleepSound, toggleSleepSound, useSleepPlayer, useSleepProgress,
 } from "@/lib/sleepSounds/player";
 
 /**
@@ -55,25 +57,13 @@ function Glyph({ glyph, size, color }: { glyph: SleepGlyph; size: number; color:
   );
 }
 
-/** Kopertina: katror i rrumbullakosur me një shkëlqim të butë nga lart, dhe ikona e tingullit në mes. */
-export function SoundCover({ sound, size, colors: C }: { sound: SleepSound; size: number; colors: NightPalette }) {
-  const r = Math.round(size * 0.18);
-  const gid = `cover-${sound.id}-${size}`;
+/** Kopertina: fotoja e tingullit në katror të rrumbullakosur (si te Spotify), pak e zbehur që natën të mos verbojë. */
+export function SoundCover({ sound, size, colors: C, radius }: { sound: SleepSound; size: number; colors: NightPalette; radius?: number }) {
+  const r = radius ?? Math.round(size * 0.14);
   return (
-    <View style={{ width: size, height: size, borderRadius: r, overflow: "hidden", borderWidth: 1, borderColor: C.line }}>
-      <Svg width={size} height={size} style={{ position: "absolute" }}>
-        <Defs>
-          <LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={C.buttonOn} />
-            <Stop offset="1" stopColor={C.panel} />
-          </LinearGradient>
-        </Defs>
-        <Rect width={size} height={size} fill={`url(#${gid})`} />
-        <Circle cx={size * 0.82} cy={size * 0.18} r={size * 0.5} fill={C.text} opacity={0.05} />
-      </Svg>
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <Glyph glyph={sound.glyph} size={Math.round(size * 0.46)} color={C.text} />
-      </View>
+    <View style={{ width: size, height: size, borderRadius: r, overflow: "hidden", borderWidth: 1, borderColor: C.line, backgroundColor: C.panel }}>
+      <Image source={sound.cover} style={{ width: size, height: size }} contentFit="cover" transition={120} accessibilityIgnoresInvertColors />
+      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "#000", opacity: 0.12 }} />
     </View>
   );
 }
@@ -120,7 +110,9 @@ function VolumeGlyph({ size, color, loud }: { size: number; color: string; loud:
 
 /**
  * Vija që tërhiqet me gisht (koha e tingullit ose zëri). Si te YouTube-i: prekja kudo në vijë të çon aty, dhe
- * gjatë tërheqjes rrethi zmadhohet dhe koha ndiqet me gisht; vlera dërgohet kur lëshohet gishti.
+ * gjatë tërheqjes rrethi zmadhohet. E gjithë lëvizja ndodh te thread-i i ndërfaqes (Reanimated), ndaj ndjek gishtin
+ * pa vonesë edhe kur JavaScript-i është i zënë; JavaScript-i merr vlerën vetëm kur ndryshon dukshëm (`onChange`) dhe
+ * kur lëshohet gishti (`onCommit`). Më parë çdo lëvizje rindërtonte gjithë luajtësin dhe vija ngecte (Meti, 13 dhjetor).
  */
 function Scrubber({
   value, max, onCommit, onChange, colors: C, label, step,
@@ -133,36 +125,74 @@ function Scrubber({
   label: string;
   step: number;
 }) {
-  const [w, setW] = useState(0);
-  const [drag, setDrag] = useState<number | null>(null);
-  const shown = drag ?? value;
-  const frac = max > 0 ? Math.min(1, Math.max(0, shown / max)) : 0;
-  const toVal = (x: number) => (w > 0 ? Math.min(max, Math.max(0, (x / w) * max)) : 0);
+  const frac = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
+  const width = useSharedValue(0);
+  const external = useSharedValue(frac);
+  const drag = useSharedValue(0);
+  const dragging = useSharedValue(false);
+  const sent = useSharedValue(-1);
 
+  useEffect(() => {
+    external.set(frac);
+  }, [frac, external]);
+
+  const live = !!onChange;
   const pan = Gesture.Pan()
-    .runOnJS(true)
     .minDistance(0)
     .hitSlop({ top: 14, bottom: 14 })
     .onBegin((e) => {
-      const v = toVal(e.x);
-      setDrag(v);
-      onChange?.(v);
+      const w = width.get();
+      const f = w > 0 ? Math.min(1, Math.max(0, e.x / w)) : 0;
+      dragging.set(true);
+      drag.set(f);
+      if (live) {
+        sent.set(f);
+        runOnJS(emitChange)(f);
+      }
     })
     .onUpdate((e) => {
-      const v = toVal(e.x);
-      setDrag(v);
-      onChange?.(v);
+      const w = width.get();
+      const f = w > 0 ? Math.min(1, Math.max(0, e.x / w)) : 0;
+      drag.set(f);
+      // Zëri: JavaScript-i njoftohet vetëm kur vlera lëviz 1.5%, jo në çdo kornizë.
+      if (live && Math.abs(f - sent.get()) > 0.015) {
+        sent.set(f);
+        runOnJS(emitChange)(f);
+      }
     })
-    .onEnd((e) => onCommit(toVal(e.x)))
-    .onFinalize(() => setDrag(null));
+    .onEnd(() => {
+      // Vlera e re mbetet në ekran derisa ta konfirmojë luajtësi (pa kërcim mbrapsht).
+      external.set(drag.get());
+      runOnJS(emitCommit)(drag.get());
+    })
+    .onFinalize(() => {
+      dragging.set(false);
+    });
 
-  const dragging = drag !== null;
-  const thumb = dragging ? 18 : 12;
+  function emitChange(f: number) {
+    onChange?.(f * max);
+  }
+  function emitCommit(f: number) {
+    onCommit(f * max);
+  }
+
+  const fillStyle = useAnimatedStyle(() => {
+    const f = dragging.get() ? drag.get() : external.get();
+    return { width: f * width.get(), height: withTiming(dragging.get() ? 6 : 4, { duration: 120 }) };
+  });
+  const trackStyle = useAnimatedStyle(() => ({ height: withTiming(dragging.get() ? 6 : 4, { duration: 120 }) }));
+  const thumbStyle = useAnimatedStyle(() => {
+    const f = dragging.get() ? drag.get() : external.get();
+    return {
+      transform: [{ translateX: f * width.get() - 9 }, { scale: withTiming(dragging.get() ? 1 : 0.67, { duration: 120 }) }],
+    };
+  });
+
   return (
     <GestureDetector gesture={pan}>
       <View
-        onLayout={(e) => setW(e.nativeEvent.layout.width)}
-        style={{ height: 28, justifyContent: "center" }}
+        onLayout={(e) => width.set(e.nativeEvent.layout.width)}
+        style={{ height: 32, justifyContent: "center" }}
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={label}
@@ -170,19 +200,12 @@ function Scrubber({
         accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
         onAccessibilityAction={(e) => onCommit(Math.min(max, Math.max(0, value + (e.nativeEvent.actionName === "increment" ? step : -step))))}
       >
-        <View style={{ height: dragging ? 6 : 4, borderRadius: 3, backgroundColor: C.line, overflow: "hidden" }}>
-          <View style={{ width: `${frac * 100}%`, height: "100%", backgroundColor: C.text }} />
-        </View>
-        <View
+        <Animated.View style={[{ borderRadius: 3, backgroundColor: C.line, overflow: "hidden" }, trackStyle]}>
+          <Animated.View style={[{ position: "absolute", left: 0, top: 0, backgroundColor: C.text }, fillStyle]} />
+        </Animated.View>
+        <Animated.View
           pointerEvents="none"
-          style={{
-            position: "absolute",
-            left: Math.max(0, frac * w - thumb / 2),
-            width: thumb,
-            height: thumb,
-            borderRadius: thumb / 2,
-            backgroundColor: C.text,
-          }}
+          style={[{ position: "absolute", left: 0, width: 18, height: 18, borderRadius: 9, backgroundColor: C.text }, thumbStyle]}
         />
       </View>
     </GestureDetector>
@@ -191,10 +214,13 @@ function Scrubber({
 
 function useNameOf() {
   const { t } = useTranslation();
-  return (id: string) => {
-    const s = soundById(id);
-    return s ? t(s.nameKey) : "";
-  };
+  return useCallback(
+    (id: string) => {
+      const s = soundById(id);
+      return s ? t(s.nameKey) : "";
+    },
+    [t]
+  );
 }
 
 /** Sekondat që mbeten te kohëmatësi, rifreskuar çdo sekondë (vetëm kur ka kohëmatës). */
@@ -208,16 +234,23 @@ function useTimerLeft(timerEnd: number | null): number | null {
   return timerEnd == null ? null : Math.max(0, (timerEnd - now) / 1000);
 }
 
-// ── Shiriti i vogël ──────────────────────────────────────────────────────────
+// ── Luajtësi te nata ─────────────────────────────────────────────────────────
 
-/** Shiriti poshtë butonave të natës: kopertina, emri, koha që mbetet dhe butoni luaj/ndalo. Prekja hap luajtësin. */
+/**
+ * Luajtësi poshtë te Modaliteti i natës, i madh dhe horizontal (Meti, 13 dhjetor: "tri herë më i madh"): majtas
+ * fotoja e tingullit, djathtas emri, vija e kohës dhe mbrapa / luaj-ndalo / përpara. Prekja e fotos ose e emrit
+ * hap luajtësin e plotë me listën.
+ */
 export function SleepMiniPlayer({ colors: C }: { colors: NightPalette }) {
   const { t } = useTranslation();
   const nameOf = useNameOf();
   const s = useSleepPlayer();
+  const progress = useSleepProgress();
   const [open, setOpen] = useState(false);
   const left = useTimerLeft(s.timerEnd);
   const sound = soundById(s.id);
+  const { height } = useWindowDimensions();
+  const cover = height < 720 ? 92 : 112;
 
   useEffect(() => {
     void loadSleepPrefs();
@@ -230,59 +263,73 @@ export function SleepMiniPlayer({ colors: C }: { colors: NightPalette }) {
       : s.playing
         ? t("sounds_playing")
         : t("sounds_title");
+  const frac = sound && progress.duration > 0 ? Math.min(1, progress.currentTime / progress.duration) : 0;
+
+  const openSheet = () => {
+    haptics.tap();
+    setOpen(true);
+  };
+  const small = (pressed: boolean) => ({ width: 44, height: 44, alignItems: "center" as const, justifyContent: "center" as const, opacity: pressed ? 0.55 : 1 });
 
   return (
     <>
-      <Pressable
-        onPress={() => {
-          haptics.tap();
-          setOpen(true);
-        }}
-        accessibilityRole="button"
-        accessibilityLabel={sound ? `${t("sounds_title")}: ${nameOf(sound.id)}` : t("sounds_pick")}
-        style={({ pressed }) => ({
+      <View
+        style={{
           flexDirection: "row",
           alignItems: "center",
-          gap: 12,
+          gap: 14,
           marginHorizontal: 16,
           marginBottom: 12,
-          padding: 8,
-          paddingRight: 6,
-          borderRadius: 20,
+          padding: 12,
+          borderRadius: 26,
           borderWidth: 1,
           borderColor: C.line,
-          backgroundColor: pressed ? C.buttonOn : C.button,
-        })}
+          backgroundColor: C.button,
+        }}
       >
-        {sound ? (
-          <SoundCover sound={sound} size={44} colors={C} />
-        ) : (
-          <View style={{ width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center" }}>
-            <Glyph glyph="note" size={22} color={C.text} />
-          </View>
-        )}
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ color: C.text, fontSize: 15, fontFamily: "Inter_600SemiBold" }} numberOfLines={1}>
-            {sound ? nameOf(sound.id) : t("sounds_title")}
-          </Text>
-          <Text style={{ color: C.soft, fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 2 }} numberOfLines={1}>
-            {subtitle}
-          </Text>
-        </View>
-        <Pressable
-          onPress={() => {
-            haptics.tap();
-            if (!sound) return setOpen(true);
-            void toggleSleepSound(nameOf);
-          }}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={s.playing ? t("sounds_pause") : t("sounds_play")}
-          style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.6 : 1 })}
-        >
-          <PlayGlyph playing={s.playing} size={26} color={C.text} />
+        <Pressable onPress={openSheet} accessibilityRole="button" accessibilityLabel={t("sounds_title")} style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
+          {sound ? (
+            <SoundCover sound={sound} size={cover} colors={C} radius={18} />
+          ) : (
+            <View style={{ width: cover, height: cover, borderRadius: 18, borderWidth: 1, borderColor: C.line, backgroundColor: C.panel, alignItems: "center", justifyContent: "center" }}>
+              <Glyph glyph="note" size={Math.round(cover * 0.36)} color={C.text} />
+            </View>
+          )}
         </Pressable>
-      </Pressable>
+        <View style={{ flex: 1, minWidth: 0, alignSelf: "stretch", justifyContent: "space-between" }}>
+          <Pressable onPress={openSheet} accessibilityRole="button" accessibilityLabel={sound ? `${t("sounds_title")}: ${nameOf(sound.id)}` : t("sounds_pick")}>
+            <Text style={{ color: C.text, fontSize: 18, fontFamily: "Inter_700Bold" }} numberOfLines={1}>
+              {sound ? nameOf(sound.id) : t("sounds_title")}
+            </Text>
+            <Text style={{ color: C.soft, fontSize: 13, fontFamily: "Inter_500Medium", marginTop: 3 }} numberOfLines={1}>
+              {subtitle}
+            </Text>
+          </Pressable>
+          <View style={{ height: 3, borderRadius: 2, backgroundColor: C.line, overflow: "hidden", marginTop: 8 }}>
+            <View style={{ width: `${frac * 100}%`, height: "100%", backgroundColor: C.soft }} />
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 6 }}>
+            <Pressable onPress={() => { haptics.tap(); void skipSleepSound(-1, nameOf); }} hitSlop={6} accessibilityRole="button" accessibilityLabel={t("sounds_prev")} style={({ pressed }) => small(pressed)}>
+              <SkipGlyph dir={-1} size={24} color={C.text} />
+            </Pressable>
+            <Pressable
+              onPress={() => {
+                haptics.success();
+                if (!sound) return setOpen(true);
+                void toggleSleepSound(nameOf);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={s.playing ? t("sounds_pause") : t("sounds_play")}
+              style={({ pressed }) => ({ width: 54, height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center", backgroundColor: C.text, opacity: pressed ? 0.75 : 1 })}
+            >
+              <PlayGlyph playing={s.playing} size={26} color={C.bg} />
+            </Pressable>
+            <Pressable onPress={() => { haptics.tap(); void skipSleepSound(1, nameOf); }} hitSlop={6} accessibilityRole="button" accessibilityLabel={t("sounds_next")} style={({ pressed }) => small(pressed)}>
+              <SkipGlyph dir={1} size={24} color={C.text} />
+            </Pressable>
+          </View>
+        </View>
+      </View>
       <SleepPlayerSheet visible={open} onClose={() => setOpen(false)} colors={C} />
     </>
   );
@@ -290,34 +337,46 @@ export function SleepMiniPlayer({ colors: C }: { colors: NightPalette }) {
 
 // ── Luajtësi i plotë ─────────────────────────────────────────────────────────
 
-function Row({ sound, active, playing, onPress, colors: C, name }: { sound: SleepSound; active: boolean; playing: boolean; onPress: () => void; colors: NightPalette; name: string }) {
-  const { t } = useTranslation();
+/** Një rresht i listës: majtas fotoja katrore, djathtas emri, dhe në fund butoni luaj/ndalo i atij tingulli. */
+const Row = memo(function Row({
+  sound, active, playing, onPress, colors: C, name, playLabel, pauseLabel,
+}: {
+  sound: SleepSound;
+  active: boolean;
+  playing: boolean;
+  onPress: (id: string) => void;
+  colors: NightPalette;
+  name: string;
+  playLabel: string;
+  pauseLabel: string;
+}) {
+  const on = active && playing;
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => onPress(sound.id)}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      accessibilityLabel={name}
+      accessibilityLabel={`${name}, ${on ? pauseLabel : playLabel}`}
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",
-        gap: 12,
-        paddingVertical: 8,
+        gap: 14,
+        paddingVertical: 7,
         paddingHorizontal: 8,
-        borderRadius: 14,
+        borderRadius: 16,
         backgroundColor: pressed || active ? C.button : "transparent",
       })}
     >
-      <SoundCover sound={sound} size={48} colors={C} />
-      <Text style={{ flex: 1, color: active ? C.text : C.soft, fontSize: 16, fontFamily: active ? "Inter_600SemiBold" : "Inter_500Medium" }} numberOfLines={1}>
+      <SoundCover sound={sound} size={56} colors={C} radius={10} />
+      <Text style={{ flex: 1, color: active ? C.text : C.soft, fontSize: 16, fontFamily: active ? "Inter_700Bold" : "Inter_500Medium" }} numberOfLines={2}>
         {name}
       </Text>
-      {active && playing ? (
-        <Text style={{ color: C.text, fontSize: 12, fontFamily: "Inter_600SemiBold" }}>{t("sounds_playing")}</Text>
-      ) : null}
+      <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: on ? C.text : C.line, backgroundColor: on ? C.text : "transparent" }}>
+        <PlayGlyph playing={on} size={18} color={on ? C.bg : C.text} />
+      </View>
     </Pressable>
   );
-}
+});
 
 export function SleepPlayerSheet({ visible, onClose, colors: C }: { visible: boolean; onClose: () => void; colors: NightPalette }) {
   const { t } = useTranslation();
@@ -328,7 +387,6 @@ export function SleepPlayerSheet({ visible, onClose, colors: C }: { visible: boo
   const { width, height } = useWindowDimensions();
   const sound = soundById(s.id) ?? SLEEP_SOUNDS[0];
   const cover = Math.min(width - 96, height * 0.32, 300);
-  const [volDrag, setVolDrag] = useState<number | null>(null);
 
   const groups = useMemo(
     () => [
@@ -338,11 +396,17 @@ export function SleepPlayerSheet({ visible, onClose, colors: C }: { visible: boo
     [t]
   );
 
-  const play = (id: string) => {
-    haptics.tap();
-    if (id === s.id && s.playing) return;
-    void playSleepSound(id, nameOf(id));
-  };
+  // Prekja e tingullit që po luan e ndal (si butoni te rreshti); çdo tjetër nis atë.
+  const playing = s.playing;
+  const currentId = s.id;
+  const play = useCallback(
+    (id: string) => {
+      haptics.tap();
+      if (id === currentId && playing) return pauseSleepSound();
+      void playSleepSound(id, nameOf(id));
+    },
+    [currentId, playing, nameOf]
+  );
 
   const ctrl = (pressed: boolean) => ({ width: 56, height: 56, borderRadius: 28, alignItems: "center" as const, justifyContent: "center" as const, opacity: pressed ? 0.55 : 1 });
 
@@ -419,15 +483,11 @@ export function SleepPlayerSheet({ visible, onClose, colors: C }: { visible: boo
               <VolumeGlyph size={20} color={C.soft} loud={false} />
               <View style={{ flex: 1 }}>
                 <Scrubber
-                  value={volDrag ?? s.volume}
+                  value={s.volume}
                   max={1}
-                  onChange={(v) => {
-                    setVolDrag(v);
-                    setSleepVolume(v);
-                  }}
+                  onChange={previewSleepVolume}
                   onCommit={(v) => {
                     setSleepVolume(v);
-                    setVolDrag(null);
                     commitSleepVolume();
                   }}
                   colors={C}
@@ -480,7 +540,7 @@ export function SleepPlayerSheet({ visible, onClose, colors: C }: { visible: boo
               <View key={g.key} style={{ marginTop: 28 }}>
                 <Text style={{ color: C.text, fontSize: 18, fontFamily: "Inter_700Bold", marginBottom: 8 }}>{g.title}</Text>
                 {g.list.map((x) => (
-                  <Row key={x.id} sound={x} active={x.id === s.id} playing={s.playing} onPress={() => play(x.id)} colors={C} name={nameOf(x.id)} />
+                  <Row key={x.id} sound={x} active={x.id === s.id} playing={s.playing} onPress={play} colors={C} name={nameOf(x.id)} playLabel={t("sounds_play")} pauseLabel={t("sounds_pause")} />
                 ))}
               </View>
             ))}

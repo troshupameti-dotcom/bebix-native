@@ -92,7 +92,9 @@ export default function ShopScreen() {
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      void loadRecentlyViewed().then((list) => alive && setRecent(list));
+      // E njëjta listë: pa rindërtim të gjithë Dyqanit sa herë rrëshqet këtu (ngecja te kalimi i skedave).
+      const same = (x: Product[], y: Product[]) => x.length === y.length && x.every((p, i) => p.id === y[i].id && p.price === y[i].price && p.stock === y[i].stock);
+      void loadRecentlyViewed().then((list) => alive && setRecent((prev) => (same(prev, list) ? prev : list)));
       return () => {
         alive = false;
       };

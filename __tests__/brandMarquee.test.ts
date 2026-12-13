@@ -88,30 +88,35 @@ describe("shiriti i markave", () => {
 });
 
 describe("logot në temën e errët", () => {
-  // Meti, 13 dhjetor: pllakat e bardha dukeshin "katastrof". Tani pa pllaka: logot-shkrim dalin të bardha, logot-distinktiv
-  // (Chicco, MAM, Momcozy, NUK) mbeten me ngjyrat e tyre.
+  // Meti, 13 dhjetor: logot e zbardhura dukeshin "të shkatërruara". Tani të gjitha me ngjyrat e firmës, pa pllaka;
+  // vetëm Dr. Brown's dhe Tommee Tippee (blu e errët / e zezë) dalin në versionin e bardhë mbi të zezën.
   const flat = (style: unknown) => Object.assign({}, ...([] as unknown[]).concat(style).filter(Boolean));
   const tileOf = (r: ReactTestRenderer, name: string) => r.root.findAll((n) => n.props.accessibilityLabel === name && typeof n.props.style === "function")[0];
   const imageOf = (r: ReactTestRenderer) => r.root.findAll((n) => n.props.source?.uri)[0];
+  const brand = (file: string, name: string) => ({ id: file, name, logoUrl: `https://www.bebix.store/brands/wide/${file}.png`, icon: "shop" }) as unknown as Brand;
 
-  it("logo-shkrimi del i bardhë, pa pllakë", () => {
+  it("logot me ngjyra mbeten origjinale, pa pllakë", () => {
     mockDark = true;
-    const r = mount([{ id: "h", name: "Huggies", logoUrl: "https://www.bebix.store/brands/wide/huggies.png", icon: "shop" } as unknown as Brand]);
-    expect(tileOf(r, "Huggies").props.style({ pressed: false }).backgroundColor).toBeUndefined();
-    expect(flat(imageOf(r).props.style).tintColor).toBe("#F1ECE4");
-    act(() => r.unmount());
+    for (const [file, name] of [["huggies", "Huggies"], ["avent", "Avent"], ["nuk", "NUK"], ["chicco", "Chicco"]]) {
+      const r = mount([brand(file, name)]);
+      expect(tileOf(r, name).props.style({ pressed: false }).backgroundColor).toBeUndefined();
+      expect(flat(imageOf(r).props.style).tintColor).toBeUndefined();
+      act(() => r.unmount());
+    }
   });
 
-  it("logo-distinktivi mbetet me ngjyrat e veta", () => {
+  it("Dr. Brown's dhe Tommee Tippee dalin të bardha", () => {
     mockDark = true;
-    const r = mount([{ id: "n", name: "NUK", logoUrl: "https://www.bebix.store/brands/wide/nuk.png", icon: "shop" } as unknown as Brand]);
-    expect(flat(imageOf(r).props.style).tintColor).toBeUndefined();
-    act(() => r.unmount());
+    for (const [file, name] of [["dr-browns", "Dr. Brown's"], ["tommee-tippee", "Tommee Tippee"]]) {
+      const r = mount([brand(file, name)]);
+      expect(flat(imageOf(r).props.style).tintColor).toBe("#FFFFFF");
+      act(() => r.unmount());
+    }
   });
 
-  it("në temën e çelët logot s'ngjyrosen", () => {
+  it("në temën e çelët asnjë logo s'ngjyroset", () => {
     mockDark = false;
-    const r = mount([{ id: "h", name: "Huggies", logoUrl: "https://www.bebix.store/brands/wide/huggies.png", icon: "shop" } as unknown as Brand]);
+    const r = mount([brand("dr-browns", "Dr. Brown's")]);
     expect(flat(imageOf(r).props.style).tintColor).toBeUndefined();
     act(() => r.unmount());
   });

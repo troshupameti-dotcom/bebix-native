@@ -24,6 +24,8 @@ describe("lista e tingujve", () => {
   it("çdo tingull ka skedarin mp3 dhe emrin në të dyja gjuhët", () => {
     for (const s of SLEEP_SOUNDS) {
       expect(fs.existsSync(path.join(__dirname, "..", "assets", "sounds", `${s.id}.mp3`))).toBe(true);
+      // fotoja e vet, te lista dhe te luajtësi (Meti, 13 dhjetor)
+      expect(fs.existsSync(path.join(__dirname, "..", "assets", "sounds", "covers", `${s.id}.webp`))).toBe(true);
       expect(translations.sq[s.nameKey]).toBeTruthy();
       expect(translations.en[s.nameKey]).toBeTruthy();
     }
