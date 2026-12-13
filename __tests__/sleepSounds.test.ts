@@ -14,8 +14,11 @@ declare const __dirname: string;
 jest.mock("@react-native-async-storage/async-storage", () => require("@react-native-async-storage/async-storage/jest/async-storage-mock"));
 
 describe("lista e tingujve", () => {
-  it("ka mbi 20 tinguj, me id të ndryshme, zhurma dhe muzikë", () => {
-    expect(SLEEP_SOUNDS.length).toBeGreaterThan(20);
+  it("ka 6 tinguj natyre dhe 11 muzika, me id të ndryshme", () => {
+    // Meti, 13 dhjetor: u hoqën zhurmat artificiale (e bardhë, rozë, e thellë, barku, zemra, shshsh, era,
+    // ventilatori, tharësja, makina); mbeten natyra e vërtetë dhe të gjitha muzikat.
+    expect(SLEEP_SOUNDS.filter((s) => s.kind === "noise").map((s) => s.id)).toEqual(["rain", "storm", "fireplace", "ocean", "stream", "crickets"]);
+    expect(SLEEP_SOUNDS.filter((s) => s.kind === "music")).toHaveLength(11);
     expect(new Set(SLEEP_SOUNDS.map((s) => s.id)).size).toBe(SLEEP_SOUNDS.length);
     expect(SLEEP_SOUNDS.some((s) => s.kind === "noise")).toBe(true);
     expect(SLEEP_SOUNDS.some((s) => s.kind === "music")).toBe(true);
@@ -26,6 +29,7 @@ describe("lista e tingujve", () => {
       expect(fs.existsSync(path.join(__dirname, "..", "assets", "sounds", `${s.id}.mp3`))).toBe(true);
       // fotoja e vet, te lista dhe te luajtësi (Meti, 13 dhjetor)
       expect(fs.existsSync(path.join(__dirname, "..", "assets", "sounds", "covers", `${s.id}.webp`))).toBe(true);
+      expect(fs.existsSync(path.join(__dirname, "..", "assets", "sounds", "videos", `${s.id}.mp4`))).toBe(true);
       expect(translations.sq[s.nameKey]).toBeTruthy();
       expect(translations.en[s.nameKey]).toBeTruthy();
     }

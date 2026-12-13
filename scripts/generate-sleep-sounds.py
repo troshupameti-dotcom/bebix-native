@@ -487,23 +487,9 @@ def rain_piano(n):
 
 # ── Lista: id, funksioni, sekonda (ninullat marrin gjatësinë e vet) ─────────────
 
+# Vetëm muzika (13 dhjetor): natyra vjen nga regjistrime të vërteta, shih scripts/prepare-real-sleep-sounds.py.
+# Funksionet e zhurmave më lart mbeten vetëm si referencë.
 SOUNDS = [
-    ("white-noise", white, 40, "noise"),
-    ("pink-noise", pink, 40, "noise"),
-    ("brown-noise", brown, 40, "noise"),
-    ("rain", rain_light, 60, "noise"),
-    ("storm", rain_storm, 75, "noise"),
-    ("fireplace", fireplace, 60, "noise"),
-    ("ocean", ocean, 80, "noise"),
-    ("stream", stream, 50, "noise"),
-    ("wind", wind, 60, "noise"),
-    ("heartbeat", heartbeat, 60, "noise"),
-    ("womb", womb, 60, "noise"),
-    ("shush", shush, 34, "noise"),
-    ("fan", fan, 40, "noise"),
-    ("hair-dryer", hair_dryer, 40, "noise"),
-    ("car-ride", car_ride, 60, "noise"),
-    ("crickets", crickets, 60, "noise"),
     ("brahms", brahms, 0, "music"),
     ("twinkle", twinkle, 0, "music"),
     ("frere-jacques", frere, 0, "music"),
@@ -520,7 +506,7 @@ SOUNDS = [
 
 def finish(x, kind):
     x = x - np.mean(x)
-    target = 0.11 if kind == "noise" else 0.09
+    target = 0.11 if kind == "noise" else 0.12
     x = x * (target / (np.sqrt(np.mean(x ** 2)) + 1e-12))
     peak = np.max(np.abs(x))
     if peak > 0.89:
