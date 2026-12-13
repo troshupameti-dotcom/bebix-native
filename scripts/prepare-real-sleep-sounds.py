@@ -29,7 +29,7 @@ UA = {"User-Agent": "sound-prep-script/1.0"}
 SOURCES = {
     "rain": ("aporee_61123_70270", "smitirainbalcony.mp3", "alas23/sala", "steady"),
     "storm": ("aporee_38612_44125", "237242felixblumethunderstormandraininafieldinillin.mp3", "Felix Blume", "storm"),
-    "fireplace": ("aporee_60408_69385", None, "Piotrek Zyla", "steady"),
+    "fireplace": ("aporee_60408_69385", None, "Piotrek Zyla", "crackle"),
     "ocean": ("aporee_37577_43022", "MarenCaletaPortales.mp3", "Felix Blume", "waves"),
     "stream": ("aporee_21935_25485", "ZOOM0004BachamSchpfungspfad.mp3", "Matthes", "steady"),
     "crickets": ("aporee_32988_37901", "FunnyFarmlatenightinsects.mp3", "Matt Rogalsky", "steady"),
@@ -38,7 +38,7 @@ SOURCES = {
 SR = 44100
 LOOP_S = 100
 XFADE_S = 4.0
-TARGET_DB = {"steady": -17.0, "waves": -17.0, "storm": -21.0}
+TARGET_DB = {"steady": -17.0, "waves": -17.0, "storm": -21.0, "crackle": -20.0}
 
 
 def fetch(ident: str, name: str | None, cache: str) -> str:
@@ -74,6 +74,33 @@ def env_db(x: np.ndarray, win: int) -> np.ndarray:
     m = x.mean(1)
     n = len(m) // win
     return 20 * np.log10(np.sqrt((m[: n * win].reshape(n, win) ** 2).mean(1)) + 1e-9)
+
+
+def denoise(x: np.ndarray, keep: float = 0.22, over: float = 1.6) -> np.ndarray:
+    """Heq zhurmën e njëtrajtshme (Meti, 14 dhjetor: oxhaku "ka shumë frymë"): për çdo frekuencë merret niveli i
+    përhershëm (përqindja e 30-të në kohë) dhe zbritet; kërcitjet, që janë të shkurtra e të forta, mbeten. Nga sfondi
+    mbetet vetëm `keep`, që zjarri të mos tingëllojë i prerë."""
+    n, hop = 2048, 512
+    w = np.hanning(n).astype(np.float32)
+    pad = np.pad(x, ((n, n), (0, 0)))
+    out = np.zeros_like(pad)
+    norm = np.zeros(len(pad), np.float32)
+    starts = range(0, len(pad) - n, hop)
+    for ch in range(x.shape[1]):
+        fr = np.stack([pad[i : i + n, ch] * w for i in starts])
+        X = np.fft.rfft(fr, axis=1)
+        mag = np.abs(X) + 1e-9
+        noise = np.percentile(mag, 30, axis=0)
+        g = np.clip(1 - over * noise / mag, keep, 1.0)
+        # zbutet në kohë që të mos dalin "flluska" metalike
+        for k in range(1, len(g)):
+            g[k] = np.maximum(g[k], 0.6 * g[k - 1])
+        y = np.fft.irfft(X * g, n=n, axis=1).astype(np.float32) * w
+        for j, i in enumerate(starts):
+            out[i : i + n, ch] += y[j]
+            if ch == 0:
+                norm[i : i + n] += w**2
+    return (out / np.maximum(norm, 1e-6)[:, None])[n:-n]
 
 
 def loop_len(x: np.ndarray) -> float:
@@ -156,6 +183,9 @@ def main() -> None:
         s = pick_start(x, kind)
         L = loop_len(x)
         seg = highpass(x[s : s + int((L + XFADE_S) * SR)])
+        if kind == "crackle":
+            # era në mikrofon (fryma e ulët me valë) hiqet; kërcitjet janë mbi 200 Hz
+            seg = denoise(highpass(highpass(seg, 180.0), 180.0))
         out = loudness(seamless(seg, L), kind)
         encode(out, os.path.join(OUT, sid + ".mp3"))
         rms = 20 * np.log10(np.sqrt((out**2).mean()))
