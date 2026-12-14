@@ -273,10 +273,9 @@ export default function MainLayout() {
         keyboardDismissMode="none"
         screenOptions={{
           swipeEnabled: isAuthenticated,
-          // Skeda hapet kur vjen radha (si më parë), jo të gjitha që në nisje.
-          lazy: true,
-          lazyPreloadDistance: 1,
-          lazyPlaceholder: () => <View style={{ flex: 1, backgroundColor: theme.cream }} />,
+          // Skeda e parë hapet menjëherë; të tjerat ngarkohen menjëherë pas saj (tab-view i shtyn me një setTimeout),
+          // që kur kalon te to të jenë gati (Meti, 14 dhjetor: "kur kaloj në faqen tjetër vonon paraqitja e gjërave").
+          lazy: false,
           sceneStyle: { backgroundColor: theme.cream },
         }}
         // Shiriti ynë: ikona e prekur mbushet nga qendra dhe kërcen pak (components/ui/TabBar.tsx).
