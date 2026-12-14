@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Animated, View, Text, Pressable, Image } from "react-native";
+import { Animated, View, Text, Image } from "react-native";
+import { Pressable } from "@/components/ui/Pressable";
 import { useRouter } from "expo-router";
 import { BadgeCheck, Bookmark, Ellipsis, Heart, Info, MessageCircle, Send } from "lucide-react-native";
 import { haptics } from "@/lib/haptics";

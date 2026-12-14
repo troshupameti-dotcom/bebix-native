@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, ScrollView, Pressable, Image, Alert, TextInput, type ScrollViewInstance } from "react-native";
+import { View, Text, ScrollView, Image, Alert, TextInput, type ScrollViewInstance } from "react-native";
+import { Pressable } from "@/components/ui/Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useScrollToTop } from "expo-router";
 import Constants from "expo-constants";

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, ScrollView, Text, View } from "react-native";
+import { Pressable } from "@/components/ui/Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { Play, Square } from "lucide-react-native";

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { View, Text, Pressable, StatusBar, useWindowDimensions } from "react-native";
+import { View, Text, StatusBar, useWindowDimensions } from "react-native";
+import { Pressable } from "@/components/ui/Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAppState, active } from "@/lib/state/AppStateContext";
 import { useTranslation } from "@/lib/i18n/LanguageContext";

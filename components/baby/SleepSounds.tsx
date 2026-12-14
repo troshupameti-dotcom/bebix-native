@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, StatusBar, Text, View, useWindowDimensions } from "react-native";
+import { Modal, ScrollView, StatusBar, Text, View, useWindowDimensions } from "react-native";
+import { Pressable } from "@/components/ui/Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";

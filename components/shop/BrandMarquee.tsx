@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, AppState, Image, Pressable, ScrollView, Text, View } from "react-native";
+import { AccessibilityInfo, AppState, Image, ScrollView, Text, View } from "react-native";
+import { Pressable } from "@/components/ui/Pressable";
 import { useIsFocused } from "expo-router";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { cancelAnimation, useAnimatedStyle, useFrameCallback, useSharedValue, withDecay } from "react-native-reanimated";

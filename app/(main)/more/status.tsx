@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, ScrollView, Text, View } from "react-native";
+import { Pressable } from "@/components/ui/Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Baby, Check, HeartHandshake, Sprout, type LucideIcon } from "lucide-react-native";

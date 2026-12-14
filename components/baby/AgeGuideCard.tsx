@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Pressable } from "@/components/ui/Pressable";
 import { router, type Href } from "expo-router";
 import { Milk, Moon, Sparkles, Syringe, type LucideIcon } from "lucide-react-native";
 import { shadows } from "@/lib/shadows";

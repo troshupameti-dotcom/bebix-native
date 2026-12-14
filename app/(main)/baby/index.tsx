@@ -743,7 +743,7 @@ export default function BabyProfileScreen() {
       </View>
       ) : null}
 
-      <KeyboardScrollView ref={scrollRef} className="flex-1 px-5" contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+      <KeyboardScrollView ref={scrollRef} className="flex-1 px-5" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         {tabNow === "today" && (
           <MotiView from={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ type: "timing", duration: 200 }}>
             {/* Hero — foto e madhe, jo ikonë e vogël. Kjo âsht qendra

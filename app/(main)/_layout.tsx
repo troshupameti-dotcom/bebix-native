@@ -1,5 +1,5 @@
 import { log } from "@/lib/log";
-import { useEffect, useRef, useState } from "react";
+import { cloneElement, type ReactElement, useEffect, useRef, useState } from "react";
 import { router, usePathname } from "expo-router";
 import { TopTabs } from "expo-router/js-top-tabs";
 import { BackHandler, Platform, View } from "react-native";
@@ -57,6 +57,49 @@ if (Platform.OS !== "web") {
     };
   } catch {
     // pa mbrojtje: pager-i punon si më parë
+  }
+  try {
+    // Faqja ndalej mes dy skedave në iPhone, e zhvendosur ~35 pt me bosh djathtas (Meti, 14 dhjetor, foto te
+    // Dyqani dhe Komuniteti): kur një rresht horizontal brenda faqes (kategoritë, markat, etiketat) e merr gishtin në
+    // mes të rrëshqitjes, pager-i mbetet aty ku ishte dhe askush s'e çon te faqja. Pas çdo rrëshqitjeje (dhe 1.6 s pas
+    // fillimit, nëse "idle" s'vjen) faqja vendoset saktë te skeda e zgjedhur, pa animacion; kur është në vend, s'ndryshon gjë.
+    type Pager = {
+      props: { initialPage?: number };
+      isScrolling?: boolean;
+      setPageWithoutAnimation: (page: number) => void;
+      __page?: number;
+      __snapTimer?: ReturnType<typeof setTimeout>;
+    };
+    type PagerEvent = { nativeEvent: { position?: number; pageScrollState?: string } };
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const PagerClass = require("react-native-pager-view").default as { prototype: { render: () => ReactElement<Record<string, unknown>> } };
+    const render = PagerClass.prototype.render;
+    const snap = (pager: Pager, delay: number) => {
+      if (pager.__snapTimer) clearTimeout(pager.__snapTimer);
+      pager.__snapTimer = setTimeout(() => {
+        if (pager.isScrolling) return;
+        pager.setPageWithoutAnimation(pager.__page ?? pager.props.initialPage ?? 0);
+      }, delay);
+    };
+    PagerClass.prototype.render = function (this: Pager) {
+      const el = render.call(this);
+      const onSelected = el.props.onPageSelected as ((e: PagerEvent) => void) | undefined;
+      const onState = el.props.onPageScrollStateChanged as ((e: PagerEvent) => void) | undefined;
+      return cloneElement(el, {
+        onPageSelected: (e: PagerEvent) => {
+          if (typeof e.nativeEvent.position === "number") this.__page = e.nativeEvent.position;
+          onSelected?.(e);
+        },
+        onPageScrollStateChanged: (e: PagerEvent) => {
+          onState?.(e);
+          const state = e.nativeEvent.pageScrollState;
+          if (state === "idle") snap(this, 80);
+          else if (state === "dragging") snap(this, 1600);
+        },
+      });
+    };
+  } catch {
+    // pa rregullim: pager-i punon si më parë
   }
 }
 
