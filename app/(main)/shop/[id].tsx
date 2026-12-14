@@ -291,7 +291,7 @@ export default function ProductDetailsScreen() {
               price: product.price,
               imageUrl: product.imageUrl ?? null,
               icon: product.icon,
-            });
+            }, 1, { quiet: true });
             track("added_to_cart", { product_id: product.id, price: product.price });
             router.push("/shop/cart");
           }}

@@ -1,7 +1,7 @@
 /**
- * Sinjali "diçka u shtua në shportë". `addToCart` te AppStateContext e lajmëron, dhe `CartAddedHost` luan
- * animacionin e karrocës. Kështu animacioni del kudo ku shtohet në shportë (produkti, "Porosit përsëri",
- * kartat te Bebi), pa e shtuar veç e veç në çdo ekran.
+ * Sinjali "diçka u shtua në shportë". `addToCart` te AppStateContext e lajmëron, dhe `CartAddedHost` hap
+ * karrocën që tërheq shportën anësore. Kështu del kudo ku shtohet në shportë (produkti, kartat te Bebi), pa e
+ * shtuar veç e veç në çdo ekran. "Bli tani" dhe "Porosit përsëri" hapin vetë faqen e shportës, ndaj s'e lajmërojnë.
  */
 type Listener = () => void;
 

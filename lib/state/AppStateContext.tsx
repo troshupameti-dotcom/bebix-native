@@ -616,10 +616,11 @@ function buildValue(state: AppState, dispatch: React.Dispatch<Action>) {
     addMemory: (memory: MemoryPhoto) => dispatch({ type: "ADD_MEMORY", memory }),
     removeMemory: (id: string) => dispatch({ type: "REMOVE_MEMORY", id }),
     bumpCart: (delta = 1) => dispatch({ type: "BUMP_CART", delta }),
-    // Çdo shtim në shportë luan animacionin e karrocës (components/shop/CartAddedHost.tsx).
-    addToCart: (item: Omit<CartItem, "qty">, qty = 1) => {
+    // Çdo shtim në shportë hap karrocën me shportën anësore (components/shop/CartAddedHost.tsx).
+    // `quiet`: ekrani hap vetë faqen e shportës (Bli tani, Porosit përsëri), ndaj shporta anësore s'del sipër saj.
+    addToCart: (item: Omit<CartItem, "qty">, qty = 1, opts?: { quiet?: boolean }) => {
       dispatch({ type: "ADD_TO_CART", item: { ...item, qty } });
-      announceCartAdded();
+      if (!opts?.quiet) announceCartAdded();
     },
     removeFromCart: (id: string) => dispatch({ type: "REMOVE_FROM_CART", id }),
     updateCartQty: (id: string, qty: number) => dispatch({ type: "UPDATE_CART_QTY", id, qty }),

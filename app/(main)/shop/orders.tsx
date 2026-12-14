@@ -177,7 +177,7 @@ function OrderCard({ order, onPaymentOpened }: { order: MyOrder; onPaymentOpened
       {order.status !== "cancelled" && order.items.length > 0 ? (
         <Pressable
           onPress={() => {
-            for (const i of order.items) addToCart({ id: i.id, name: i.name, price: i.price, imageUrl: i.imageUrl ?? null, icon: i.icon ?? "cube" }, i.qty);
+            for (const i of order.items) addToCart({ id: i.id, name: i.name, price: i.price, imageUrl: i.imageUrl ?? null, icon: i.icon ?? "cube" }, i.qty, { quiet: true });
             router.push("/shop/cart");
           }}
           accessibilityRole="button"
