@@ -26,9 +26,9 @@ const tryOf = (foodKey: string, extra: Partial<FoodTry> = {}): FoodTry => {
 };
 
 describe("ushqimet e para: përmbajtja", () => {
-  it("129 ushqime (100 + 29 të reja), pa përsëritje, me të gjitha fushat e vlefshme", () => {
-    expect(FOODS).toHaveLength(129);
-    expect(new Set(FOODS.map((f) => f.foodKey)).size).toBe(129);
+  it("229 ushqime (100 + 29 + 100 të reja), pa përsëritje, me të gjitha fushat e vlefshme", () => {
+    expect(FOODS).toHaveLength(229);
+    expect(new Set(FOODS.map((f) => f.foodKey)).size).toBe(229);
     for (const f of FOODS) {
       expect(f.foodKey).toMatch(/^[a-z0-9]+(_[a-z0-9]+)*$/);
       expect(FOOD_CATEGORIES).toContain(f.category);

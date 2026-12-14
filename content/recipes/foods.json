@@ -2309,5 +2309,1803 @@
     ],
     "tip": "Zgjidh fëstëkë pa kripë dhe pa lëvozhgë. Kush ka alergji nga shqemet, shpesh e ka edhe nga fëstëkët.",
     "emoji": "🌰"
+  },
+  {
+    "foodKey": "guava",
+    "name": "Guava",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "E pjekur dhe e butë, pa lëkurë dhe pa fara, e shtypur ose në shirita të butë.",
+      "9-11": "Copa të vogla pa fara.",
+      "12+": "Copa ose feta, pa farat e forta."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "fiber"
+    ],
+    "tip": "Farat e guavës janë të forta: hiqi para se t'ia japësh. Ka shumë vitaminë C.",
+    "emoji": "🍐"
+  },
+  {
+    "foodKey": "passion_fruit",
+    "name": "Fruti i pasionit (marakuja)",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Pak tul i nxjerrë me lugë, i përzier në kos ose qull.",
+      "9-11": "Tuli me lugë mbi kos, qull ose fruta të tjera.",
+      "12+": "Tuli me farat e buta, mbi kos ose në sallatë frutash."
+    },
+    "nutrients": [
+      "fiber",
+      "vitamin_c",
+      "iron"
+    ],
+    "tip": "Fruti është gati kur lëvozhga rrudhoset. Është i thartë: përzieje me banane ose kos."
+  },
+  {
+    "foodKey": "honeydew",
+    "name": "Pjepër i bardhë",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "I pjekur dhe i butë, pa lëkurë, në shirita të gjerë sa gishti.",
+      "9-11": "Copa të vogla e të buta.",
+      "12+": "Copa ose feta pa lëkurë."
+    },
+    "nutrients": [
+      "vitamin_c"
+    ],
+    "tip": "Laje lëvozhgën para se ta presësh, që thika të mos bartë papastërti brenda frutit.",
+    "emoji": "🍈"
+  },
+  {
+    "foodKey": "grapefruit",
+    "name": "Grejpfrut",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Feta pa cipë e pa fara, të shtypura; ose pak lëng i përzier me fruta të tjera.",
+      "9-11": "Copa të vogla pa cipë.",
+      "12+": "Feta pa cipë, ose copa në sallatë frutash."
+    },
+    "nutrients": [
+      "vitamin_c"
+    ],
+    "tip": "Hiqi cipat e bardha: tuli pa to përtypet më lehtë. Është i thartë, ndaj përzieje me fruta të ëmbla."
+  },
+  {
+    "foodKey": "lime",
+    "name": "Limetë (lime)",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Vetëm pak lëng në gatim ose në pure, për shije.",
+      "9-11": "Pak lëng mbi peshk, perime ose avokado.",
+      "12+": "Lëng në salca, sallata dhe gjellë."
+    },
+    "nutrients": [],
+    "tip": "Si limoni: pak lëng i jep shije gjellës pa pasur nevojë për kripë.",
+    "emoji": "🍋"
+  },
+  {
+    "foodKey": "cranberries",
+    "name": "Boronica të kuqe (kranberi)",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të gatuara derisa çahen, të shtypura dhe të përziera në qull ose pure molle.",
+      "9-11": "Të gatuara dhe të shtypura, në qull ose kos.",
+      "12+": "Të gatuara në salcë ose në pjekje; të freskëta të prera përgjysmë."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "fiber"
+    ],
+    "tip": "Janë shumë të tharta: gatuaji me mollë ose dardhë, pa sheqer. Ato të thata zakonisht kanë sheqer të shtuar."
+  },
+  {
+    "foodKey": "red_currants",
+    "name": "Ribizla të kuqe",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të shtypura me gisht ose të gatuara në qull; jo kokrra të plota.",
+      "9-11": "Të shtypura lehtë, mbi kos ose qull.",
+      "12+": "Kokrrat të shtypura ose të prera, mbi kos e qull."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "fiber"
+    ],
+    "tip": "Kokrrat e vogla e të rrumbullakëta shtypi gjithmonë, që të mos rrëshqasin të plota."
+  },
+  {
+    "foodKey": "black_currants",
+    "name": "Ribizla të zeza",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të gatuara pak dhe të shtypura, në qull ose pure.",
+      "9-11": "Të shtypura, në qull, kos ose petulla.",
+      "12+": "Të shtypura ose të gatuara në salcë frutash."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "iron"
+    ],
+    "tip": "Ribizlat e zeza kanë shumë vitaminë C; janë të tharta, ndaj shkojnë mirë me banane ose mollë."
+  },
+  {
+    "foodKey": "jackfruit",
+    "name": "Jakfrut (i pjekur)",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Tul i pjekur e i butë, pa fara, në shirita sa gishti ose i shtypur.",
+      "9-11": "Copa të vogla pa fara.",
+      "12+": "Copa të tulit të pjekur, pa fara."
+    },
+    "nutrients": [
+      "vitamin_c"
+    ],
+    "tip": "Përdor vetëm frutin e pjekur e të ëmbël dhe hiq farat e mëdha."
+  },
+  {
+    "foodKey": "starfruit",
+    "name": "Karambola (frut yll)",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "E pjekur, e qëruar nga skajet e forta, në shirita të hollë ose e grirë.",
+      "9-11": "Copa të vogla pa fara.",
+      "12+": "Feta të holla në formë ylli, pa fara."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "fiber"
+    ],
+    "tip": "Hiq farat dhe skajet e forta. Nuk jepet te fëmijët me sëmundje të veshkave.",
+    "emoji": "⭐"
+  },
+  {
+    "foodKey": "coconut",
+    "name": "Kokos (tul)",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "I grirë shumë imët dhe i përzier në qull ose pure; jo copa.",
+      "9-11": "I grirë imët në qull, petulla ose kos.",
+      "12+": "I grirë imët në gatime e ëmbëlsira; jo copa të forta."
+    },
+    "nutrients": [
+      "fiber",
+      "iron"
+    ],
+    "tip": "Copat e forta të kokosit përtypen me vështirësi: jepe gjithmonë të grirë imët.",
+    "emoji": "🥥"
+  },
+  {
+    "foodKey": "plantain",
+    "name": "Banane gatimi (plantain)",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "E pjekur ose e zier mirë, në shirita sa gishti ose e shtypur.",
+      "9-11": "Copa të buta të pjekura.",
+      "12+": "E pjekur në furrë, në copa ose feta."
+    },
+    "nutrients": [
+      "vitamin_c"
+    ],
+    "tip": "Ndryshe nga banania, kjo hahet vetëm e gatuar. Sa më e zezë lëvozhga, aq më e ëmbël.",
+    "emoji": "🍌"
+  },
+  {
+    "foodKey": "pomelo",
+    "name": "Pomelo",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Tul pa cipë e pa fara, i shtypur.",
+      "9-11": "Copa të vogla pa cipë.",
+      "12+": "Copa pa cipë, në sallatë frutash."
+    },
+    "nutrients": [
+      "vitamin_c"
+    ],
+    "tip": "Hiqi mirë cipat e trasha: tuli i pastër është i butë dhe i lëngshëm."
+  },
+  {
+    "foodKey": "loquat",
+    "name": "Mushmollë japoneze",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "E pjekur, pa lëkurë dhe pa bërthama, e shtypur ose në copa të buta.",
+      "9-11": "Copa të vogla pa bërthama.",
+      "12+": "Copa pa bërthama dhe pa lëkurë."
+    },
+    "nutrients": [],
+    "tip": "Hiq gjithmonë bërthamat e mëdha: nuk hahen."
+  },
+  {
+    "foodKey": "asian_pear",
+    "name": "Dardhë aziatike",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "high",
+    "serveByAge": {
+      "6-8": "E zier ose e pjekur derisa zbutet, ose e grirë hollë; jo copa të gjalla.",
+      "9-11": "E grirë, ose e zier në copa të buta.",
+      "12+": "Feta shumë të holla ose e grirë; copat e forta vetëm kur përtyp mirë."
+    },
+    "nutrients": [
+      "fiber"
+    ],
+    "tip": "Është e fortë dhe kërcitëse si molla e gjallë: jepe të grirë ose të zier.",
+    "emoji": "🍐"
+  },
+  {
+    "foodKey": "dried_figs",
+    "name": "Fiq të thatë (të zier)",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të zier në ujë derisa zbuten, pastaj pure, të përziera në qull.",
+      "9-11": "Të zier dhe të grirë imët, në qull ose kos.",
+      "12+": "Të njomur ose të zier, të grirë në copa të vogla."
+    },
+    "nutrients": [
+      "fiber"
+    ],
+    "tip": "Fiqtë e thatë ngjiten: zieji ose njomi në ujë të ngrohtë dhe griji imët."
+  },
+  {
+    "foodKey": "dried_apples",
+    "name": "Mollë të thata (të ziera)",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të ziera në ujë derisa zbuten, pastaj pure.",
+      "9-11": "Të ziera dhe të grira imët, në qull ose kos.",
+      "12+": "Të njomura ose të ziera, në copa të vogla."
+    },
+    "nutrients": [],
+    "tip": "Zgjidh mollë të thata pa sheqer të shtuar. Të thata e të forta janë të vështira për t'u përtypur.",
+    "emoji": "🍎"
+  },
+  {
+    "foodKey": "collards",
+    "name": "Lakër me gjethe (collard)",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Gjethet të ziera mirë, pa kërcell, të bluara në pure ose supë.",
+      "9-11": "Të ziera dhe të grira imët në gjellë ose omëletë.",
+      "12+": "Të grira në gjellë, supë ose me oriz."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "fiber",
+      "calcium"
+    ],
+    "tip": "Hiq kërcellin e fortë në mes dhe ziej gjethet derisa zbuten mirë.",
+    "emoji": "🥬"
+  },
+  {
+    "foodKey": "bok_choy",
+    "name": "Bok choy (lakër kineze)",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "E zier ose në avull, e grirë imët ose pure.",
+      "9-11": "E zier dhe e grirë, në oriz ose makarona.",
+      "12+": "E kaurdisur lehtë, në copa të vogla."
+    },
+    "nutrients": [
+      "vitamin_c"
+    ],
+    "tip": "Gjethet gatuhen shpejt, kërcelli do pak më shumë kohë: fute kërcellin i pari.",
+    "emoji": "🥬"
+  },
+  {
+    "foodKey": "spaghetti_squash",
+    "name": "Kungull spageti",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I pjekur derisa zbutet, fijet e shtypura me pirun.",
+      "9-11": "Fijet e buta, si makarona, me pak vaj ulliri.",
+      "12+": "Fijet si spageti, me salcë domatesh."
+    },
+    "nutrients": [],
+    "tip": "Pas pjekjes, tuli ndahet me pirun në fije si spageti."
+  },
+  {
+    "foodKey": "acorn_squash",
+    "name": "Kungull dimri (acorn)",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I pjekur derisa zbutet, i shtypur ose në copa të buta pa lëkurë.",
+      "9-11": "Copa të buta të pjekura.",
+      "12+": "I pjekur në copa ose pure."
+    },
+    "nutrients": [
+      "fiber",
+      "vitamin_c"
+    ],
+    "tip": "Piqe me gjithë lëkurë, pastaj nxirr tulin me lugë.",
+    "emoji": "🎃"
+  },
+  {
+    "foodKey": "celeriac",
+    "name": "Selino rrënjë",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "E zier derisa zbutet, pure vetëm ose me patate.",
+      "9-11": "Copa të vogla të ziera.",
+      "12+": "E zier ose e pjekur, në copa."
+    },
+    "nutrients": [],
+    "tip": "Pure me selino dhe patate ka shije të butë që bebet e pranojnë shpejt."
+  },
+  {
+    "foodKey": "yam",
+    "name": "Jam (yam)",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I zier ose i pjekur, pure ose në shirita të buta.",
+      "9-11": "Copa të buta të pjekura.",
+      "12+": "I pjekur ose i zier, si patatja."
+    },
+    "nutrients": [
+      "fiber",
+      "vitamin_c"
+    ],
+    "tip": "Gatuhet si patatja e ëmbël dhe nuk hahet i gjallë.",
+    "emoji": "🍠"
+  },
+  {
+    "foodKey": "taro",
+    "name": "Taro",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "E zier mirë, pa lëkurë, pure.",
+      "9-11": "Copa të buta të ziera.",
+      "12+": "E zier ose e pjekur, në copa."
+    },
+    "nutrients": [
+      "fiber"
+    ],
+    "tip": "Taroja hahet vetëm e gatuar mirë: e gjallë djeg gojën dhe fytin. Qëroje me doreza."
+  },
+  {
+    "foodKey": "snow_peas",
+    "name": "Bizele me bishtaja të sheshta",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të ziera mirë dhe të bluara, ose bishtaja e plotë e zier shumë butë për ta mbajtur në dorë.",
+      "9-11": "Të ziera dhe të grira në copa të vogla.",
+      "12+": "Të ziera ose të kaurdisura, të prera."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "iron",
+      "fiber"
+    ],
+    "tip": "Hiq fillin e fortë anash bishtajës para gatimit.",
+    "emoji": "🫛"
+  },
+  {
+    "foodKey": "watercress",
+    "name": "Lakërishtë uji (watercress)",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "E zier pak dhe e bluar në pure ose supë.",
+      "9-11": "E grirë shumë imët në supë, omëletë ose kos.",
+      "12+": "E grirë në sallatë ose në sanduiç."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "calcium"
+    ],
+    "tip": "Gjethet e gjalla mund të ngjiten në qiellzë: për të vegjlit grije imët ose gatuaje.",
+    "emoji": "🌿"
+  },
+  {
+    "foodKey": "rutabaga",
+    "name": "Rutabaga (rrepë suedeze)",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "E zier derisa zbutet, pure ose me patate.",
+      "9-11": "Copa të buta të ziera.",
+      "12+": "E zier ose e pjekur, në copa."
+    },
+    "nutrients": [
+      "vitamin_c"
+    ],
+    "tip": "E zier me karota dhe e shtypur bashkë, ka shije të ëmbël."
+  },
+  {
+    "foodKey": "daikon",
+    "name": "Rrepë daikon",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "E zier derisa zbutet, e shtypur ose në copa të buta.",
+      "9-11": "Copa të vogla të ziera, në supë.",
+      "12+": "E zier në supë ose gjellë; e gjallë vetëm e grirë hollë."
+    },
+    "nutrients": [
+      "vitamin_c"
+    ],
+    "tip": "E gjallë është e fortë dhe djegëse: për të vegjlit gjithmonë e zier."
+  },
+  {
+    "foodKey": "endive",
+    "name": "Radhiqe (endivie)",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "E zier pak dhe e bluar në pure me patate.",
+      "9-11": "E grirë imët, e gatuar në gjellë.",
+      "12+": "E grirë në sallatë ose e pjekur."
+    },
+    "nutrients": [
+      "fiber"
+    ],
+    "tip": "Ka shije pak të hidhur: përzieje me perime të ëmbla si karota ose kungull.",
+    "emoji": "🥬"
+  },
+  {
+    "foodKey": "arugula",
+    "name": "Rukolë",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "E grirë shumë imët dhe e përzier në pure, supë ose pesto pa kripë.",
+      "9-11": "E grirë imët në omëletë, makarona ose pesto.",
+      "12+": "E grirë në sallatë ose sanduiç."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "calcium"
+    ],
+    "tip": "Gjethet e plota ngjiten në qiellzë: për të vegjlit gjithmonë të grira imët.",
+    "emoji": "🥗"
+  },
+  {
+    "foodKey": "mustard_greens",
+    "name": "Gjethe mustarde",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Të ziera mirë dhe të bluara në supë ose pure.",
+      "9-11": "Të ziera dhe të grira imët në gjellë.",
+      "12+": "Të grira në gjellë ose supë."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "calcium"
+    ],
+    "tip": "Kanë shije pikante: përziej pak me perime të ëmbla.",
+    "emoji": "🥬"
+  },
+  {
+    "foodKey": "dandelion_greens",
+    "name": "Luleradhiqe (gjethe)",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Gjethet e reja të ziera dhe të bluara në pure ose supë.",
+      "9-11": "Të ziera dhe të grira imët në byrek ose omëletë.",
+      "12+": "Të grira në byrek, gjellë ose omëletë."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "calcium",
+      "iron"
+    ],
+    "tip": "Mblidh gjethe vetëm larg rrugëve dhe vendeve të spërkatura. Gjethet e reja janë më pak të hidhura.",
+    "emoji": "🌼"
+  },
+  {
+    "foodKey": "beet_greens",
+    "name": "Gjethe panxhari",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Të ziera dhe të bluara në pure ose supë.",
+      "9-11": "Të ziera dhe të grira imët në oriz ose omëletë.",
+      "12+": "Të grira në byrek, gjellë ose me oriz."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "iron",
+      "fiber"
+    ],
+    "tip": "Mos i hidh gjethet e panxharit: gatuhen si spinaqi.",
+    "emoji": "🥬"
+  },
+  {
+    "foodKey": "chayote",
+    "name": "Kajote (chayote)",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "E zier derisa zbutet, pure ose në shirita të buta.",
+      "9-11": "Copa të buta të ziera.",
+      "12+": "E zier ose e kaurdisur, në copa."
+    },
+    "nutrients": [
+      "fiber"
+    ],
+    "tip": "Shija është e butë si kungulleshkë: shkon me çdo perime tjetër."
+  },
+  {
+    "foodKey": "shiitake",
+    "name": "Kërpudha shiitake",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të gatuara mirë dhe të bluara imët në salcë ose supë.",
+      "9-11": "Të gatuara dhe të grira imët në oriz ose makarona.",
+      "12+": "Të gatuara, të prera në copa të vogla."
+    },
+    "nutrients": [],
+    "tip": "Hiq bishtin e fortë. Kërpudhat për fëmijë gjithmonë të gatuara, kurrë të gjalla.",
+    "emoji": "🍄"
+  },
+  {
+    "foodKey": "oyster_mushrooms",
+    "name": "Kërpudha pleurotus (oyster)",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të gatuara mirë dhe të bluara imët në salcë ose supë.",
+      "9-11": "Të gatuara dhe të grira imët.",
+      "12+": "Të gatuara, në copa të vogla."
+    },
+    "nutrients": [],
+    "tip": "Janë të buta kur gatuhen mirë. Kërpudhat për fëmijë gjithmonë të gatuara.",
+    "emoji": "🍄"
+  },
+  {
+    "foodKey": "spring_onion",
+    "name": "Qepë e njomë",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "E grirë shumë imët dhe e gatuar në pure, supë ose omëletë.",
+      "9-11": "E grirë imët në gjellë ose omëletë.",
+      "12+": "E grirë në sallatë, omëletë dhe gjellë."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "fiber"
+    ],
+    "tip": "Pak qepë e njomë i jep aromë gjellës pa pasur nevojë për kripë.",
+    "emoji": "🧅"
+  },
+  {
+    "foodKey": "nettles",
+    "name": "Hithra",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Gjethet e reja, të ziera mirë dhe të bluara në supë ose pure.",
+      "9-11": "Të ziera dhe të grira në byrek ose omëletë.",
+      "12+": "Në byrek, supë ose me oriz."
+    },
+    "nutrients": [
+      "calcium",
+      "fiber",
+      "iron"
+    ],
+    "tip": "Prekji me doreza para se t'i ziesh; pas zierjes nuk djegin më. Mblidhi larg rrugëve.",
+    "emoji": "🌿"
+  },
+  {
+    "foodKey": "purslane",
+    "name": "Burdullak",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I zier dhe i bluar në pure ose supë.",
+      "9-11": "I grirë imët në omëletë ose kos.",
+      "12+": "I grirë në sallatë ose kos."
+    },
+    "nutrients": [
+      "vitamin_c"
+    ],
+    "tip": "Burdullaku ka gjethe të buta, me shije pak të thartë.",
+    "emoji": "🌿"
+  },
+  {
+    "foodKey": "cassava",
+    "name": "Kasava (manioka)",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "E qëruar dhe e zier mirë derisa zbutet plotësisht, pure.",
+      "9-11": "E zier mirë, në copa të buta.",
+      "12+": "E zier ose e pjekur pas zierjes, në copa."
+    },
+    "nutrients": [
+      "vitamin_c"
+    ],
+    "tip": "Kasava nuk hahet kurrë e gjallë: qëroje, hiq fijen në mes dhe ziej deri sa të jetë krejt e butë."
+  },
+  {
+    "foodKey": "spelt",
+    "name": "Spelt (drithë spelta)",
+    "category": "grain",
+    "allergen": "wheat",
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Kokrrat e ziera shumë butë dhe të bluara, ose qull me miell spelta.",
+      "9-11": "Kokrra të ziera butë, në supë ose me perime.",
+      "12+": "Si orizi, në supë, sallatë ose me gjellë."
+    },
+    "nutrients": [
+      "fiber",
+      "iron",
+      "protein"
+    ],
+    "tip": "Spelta është lloj gruri dhe ka gluten: provoje si gruri, një ushqim i ri në herë.",
+    "emoji": "🌾"
+  },
+  {
+    "foodKey": "amaranth",
+    "name": "Amaranth",
+    "category": "grain",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I zier në qull të butë, me fruta të shtypura.",
+      "9-11": "Qull ose i përzier në perime.",
+      "12+": "Qull, ose i shtuar në supë dhe petulla."
+    },
+    "nutrients": [
+      "iron"
+    ],
+    "tip": "Kokrrat janë shumë të vogla dhe bëhen qull vetë: mirë për mëngjes.",
+    "emoji": "🌾"
+  },
+  {
+    "foodKey": "teff",
+    "name": "Tef",
+    "category": "grain",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I zier në qull të butë.",
+      "9-11": "Qull ose petulla me miell tefi.",
+      "12+": "Qull, petulla ose bukë me tef."
+    },
+    "nutrients": [
+      "iron",
+      "fiber"
+    ],
+    "tip": "Tefi ka shumë hekur dhe nuk ka gluten.",
+    "emoji": "🌾"
+  },
+  {
+    "foodKey": "wild_rice",
+    "name": "Oriz i egër",
+    "category": "grain",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I zier shumë butë dhe i bluar, i përzier me perime.",
+      "9-11": "I zier butë, i përzier me oriz të bardhë ose perime.",
+      "12+": "Si orizi, në supë ose sallatë."
+    },
+    "nutrients": [],
+    "tip": "Do më shumë kohë për t'u zier se orizi i bardhë: ziej deri sa kokrrat të çahen.",
+    "emoji": "🍚"
+  },
+  {
+    "foodKey": "brown_rice",
+    "name": "Oriz integral",
+    "category": "grain",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I zier shumë butë, i shtypur ose qull.",
+      "9-11": "I zier butë, me perime ose mish.",
+      "12+": "Si orizi i zakonshëm."
+    },
+    "nutrients": [],
+    "tip": "Ndrysho llojet e orizit (të bardhë, integral, të egër): orizi thith arsenik nga toka dhe ndryshimi e ul sasinë.",
+    "emoji": "🍚"
+  },
+  {
+    "foodKey": "rye_bread",
+    "name": "Bukë thekre",
+    "category": "grain",
+    "allergen": "wheat",
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Rripa të hollë e të thekur lehtë, me pak avokado ose gjizë të lyer.",
+      "9-11": "Copa të vogla me lyerje të butë.",
+      "12+": "Feta ose sanduiç i vogël."
+    },
+    "nutrients": [
+      "fiber",
+      "iron",
+      "protein"
+    ],
+    "tip": "Buka e thekrës zakonisht ka edhe grurë. Zgjidh bukë me pak kripë.",
+    "emoji": "🍞"
+  },
+  {
+    "foodKey": "whole_wheat_bread",
+    "name": "Bukë integrale",
+    "category": "grain",
+    "allergen": "wheat",
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Rripa të hollë e të thekur lehtë, me pak lyerje të butë.",
+      "9-11": "Copa të vogla me lyerje të butë.",
+      "12+": "Feta ose sanduiç i vogël."
+    },
+    "nutrients": [
+      "protein",
+      "fiber",
+      "iron"
+    ],
+    "tip": "Buka e freskët e butë bëhet top në gojë: e thekur lehtë është më e sigurt.",
+    "emoji": "🍞"
+  },
+  {
+    "foodKey": "rice_noodles",
+    "name": "Makarona orizi",
+    "category": "grain",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Të ziera butë dhe të prera shkurt, me perime të shtypura.",
+      "9-11": "Të ziera, të prera, me perime ose mish të grirë.",
+      "12+": "Si makaronat, në supë ose me perime."
+    },
+    "nutrients": [],
+    "tip": "Nuk kanë gluten. Prit shkurt për të vegjlit, që të mos thithen të gjata.",
+    "emoji": "🍜"
+  },
+  {
+    "foodKey": "corn_tortilla",
+    "name": "Tortilla misri",
+    "category": "grain",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Rripa të ngrohur, me pak avokado ose fasule të shtypura sipër.",
+      "9-11": "Copa të vogla me lyerje të butë.",
+      "12+": "E mbushur, e mbështjellë ose në copa."
+    },
+    "nutrients": [
+      "fiber",
+      "protein"
+    ],
+    "tip": "Zgjidh tortilla pa kripë të shtuar; ngrohe që të zbutet.",
+    "emoji": "🌮"
+  },
+  {
+    "foodKey": "pita",
+    "name": "Bukë pita",
+    "category": "grain",
+    "allergen": "wheat",
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Rripa të hollë me humus pa kripë ose avokado.",
+      "9-11": "Copa të vogla me lyerje të butë.",
+      "12+": "E mbushur ose në copa me salcë."
+    },
+    "nutrients": [
+      "protein",
+      "iron"
+    ],
+    "tip": "Pita me humus pa kripë është vakt i lehtë e i shpejtë.",
+    "emoji": "🫓"
+  },
+  {
+    "foodKey": "whole_wheat_pasta",
+    "name": "Makarona integrale",
+    "category": "grain",
+    "allergen": "wheat",
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Të ziera butë dhe të shtypura, me salcë perimesh.",
+      "9-11": "Forma të vogla, të ziera butë, me salcë.",
+      "12+": "Si makaronat, me salcë ose perime."
+    },
+    "nutrients": [
+      "fiber",
+      "protein",
+      "iron"
+    ],
+    "tip": "Ziej pak më gjatë se makaronat e bardha, derisa të jenë krejt të buta.",
+    "emoji": "🍝"
+  },
+  {
+    "foodKey": "split_peas",
+    "name": "Bizele të thata",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Të ziera derisa bëhen pure, pa kripë.",
+      "9-11": "Supë e trashë ose pure me perime.",
+      "12+": "Supë ose gjellë."
+    },
+    "nutrients": [
+      "fiber",
+      "protein"
+    ],
+    "tip": "Bizelet e thata nuk kanë nevojë për njomje: ziejnë vetë deri në pure.",
+    "emoji": "🫛"
+  },
+  {
+    "foodKey": "mung_beans",
+    "name": "Fasule mung",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të ziera shumë butë dhe të shtypura në pure.",
+      "9-11": "Të ziera butë dhe të shtypura lehtë, me oriz.",
+      "12+": "Në gjellë, supë ose me oriz."
+    },
+    "nutrients": [
+      "fiber",
+      "protein"
+    ],
+    "tip": "Njomi disa orë para zierjes; gatuhen më shpejt se fasulet e tjera."
+  },
+  {
+    "foodKey": "edamame",
+    "name": "Edamame (soje e njomë)",
+    "category": "protein",
+    "allergen": "soy",
+    "ageFromMonths": 6,
+    "chokingRisk": "high",
+    "serveByAge": {
+      "6-8": "Kokrrat e ziera dhe të shtypura ose pure; jo kokrra të plota.",
+      "9-11": "Të shtypura ose të përgjysmuara.",
+      "12+": "Kokrrat e ziera, pa bishtajë; të vogla shtypi."
+    },
+    "nutrients": [
+      "protein",
+      "fiber",
+      "iron"
+    ],
+    "tip": "Soja është alergjen kryesor: provoje si alergjen i ri, në mëngjes. Bishtaja nuk hahet.",
+    "emoji": "🫛"
+  },
+  {
+    "foodKey": "fava_beans",
+    "name": "Bathë",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të ziera, të qëruara nga lëkura dhe të shtypura në pure.",
+      "9-11": "Të qëruara dhe të shtypura lehtë.",
+      "12+": "Të ziera e të qëruara, në gjellë ose pure."
+    },
+    "nutrients": [
+      "fiber",
+      "protein",
+      "iron"
+    ],
+    "tip": "Nëse në familje ka mungesë të enzimës G6PD (favizëm), pyet mjekun para se t'ia japësh bathë."
+  },
+  {
+    "foodKey": "pinto_beans",
+    "name": "Fasule pinto",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të ziera shumë butë dhe të shtypura në pure.",
+      "9-11": "Të shtypura lehtë, me oriz ose perime.",
+      "12+": "Në gjellë ose supë."
+    },
+    "nutrients": [
+      "fiber",
+      "protein",
+      "iron"
+    ],
+    "tip": "Njomi një natë dhe ziej mirë derisa shtypen me gishta."
+  },
+  {
+    "foodKey": "adzuki_beans",
+    "name": "Fasule adzuki",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të ziera shumë butë dhe të shtypura në pure.",
+      "9-11": "Të shtypura lehtë, në qull ose me oriz.",
+      "12+": "Në gjellë, supë ose me oriz."
+    },
+    "nutrients": [
+      "fiber",
+      "protein",
+      "iron"
+    ],
+    "tip": "Kanë shije pak të ëmbël, ndaj shkojnë edhe në qull me fruta."
+  },
+  {
+    "foodKey": "lima_beans",
+    "name": "Fasule lima",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të ziera shumë butë dhe të shtypura në pure.",
+      "9-11": "Të shtypura lehtë, me perime.",
+      "12+": "Në gjellë ose sallatë të ngrohtë."
+    },
+    "nutrients": [
+      "fiber",
+      "iron",
+      "protein"
+    ],
+    "tip": "Fasulet lima hahen vetëm të gatuara mirë, kurrë të gjalla."
+  },
+  {
+    "foodKey": "black_eyed_peas",
+    "name": "Fasule me sy të zi",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të ziera shumë butë dhe të shtypura në pure.",
+      "9-11": "Të shtypura lehtë, me oriz ose perime.",
+      "12+": "Në gjellë, supë ose sallatë të ngrohtë."
+    },
+    "nutrients": [
+      "fiber",
+      "iron",
+      "protein"
+    ],
+    "tip": "Gatuhen më shpejt se shumica e fasuleve: rreth një orë pas njomjes."
+  },
+  {
+    "foodKey": "tempeh",
+    "name": "Tempeh",
+    "category": "protein",
+    "allergen": "soy",
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I zier në avull dhe i grirë imët ose i shtypur në salcë.",
+      "9-11": "Kubikë të vegjël të gatuar.",
+      "12+": "I pjekur ose i kaurdisur, në copa."
+    },
+    "nutrients": [
+      "protein",
+      "iron"
+    ],
+    "tip": "Tempeh-u është prej soje, një alergjen kryesor: provoje si alergjen i ri."
+  },
+  {
+    "foodKey": "duck",
+    "name": "Rosë",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Mish i gatuar plotësisht, pa lëkurë e pa yndyrë, i bluar ose i grirë shumë imët.",
+      "9-11": "I grirë imët ose në qofte të buta.",
+      "12+": "Copa të vogla pa lëkurë."
+    },
+    "nutrients": [
+      "protein",
+      "iron"
+    ],
+    "tip": "Hiq lëkurën dhe yndyrën. Gatuaje plotësisht, pa pjesë rozë.",
+    "emoji": "🦆"
+  },
+  {
+    "foodKey": "rabbit",
+    "name": "Lepur",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Mish i gatuar plotësisht, pa kocka, i bluar ose i grirë shumë imët.",
+      "9-11": "I grirë imët ose në qofte të buta.",
+      "12+": "Copa të vogla pa kocka."
+    },
+    "nutrients": [
+      "protein",
+      "iron"
+    ],
+    "tip": "Mishi i lepurit ka kocka të vogla: kontrolloje me gishta para se t'ia japësh."
+  },
+  {
+    "foodKey": "veal",
+    "name": "Mish viçi",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I bluar dhe i gatuar plotësisht, në qofte të buta ose salcë.",
+      "9-11": "Qofte të buta ose mish i grirë në salcë.",
+      "12+": "Copa të vogla ose qofte."
+    },
+    "nutrients": [
+      "protein"
+    ],
+    "tip": "Mishi i grirë gatuhet plotësisht, pa pjesë rozë. Ka hekur që bebet e përthithin lehtë.",
+    "emoji": "🥩"
+  },
+  {
+    "foodKey": "pork",
+    "name": "Mish derri (fileto)",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "I gatuar plotësisht, i bluar ose i grirë shumë imët.",
+      "9-11": "I grirë imët ose në qofte të buta.",
+      "12+": "Copa të vogla e të buta."
+    },
+    "nutrients": [
+      "protein"
+    ],
+    "tip": "Zgjidh fileto pa yndyrë, jo mish të tymosur ose të kripur. Gatuaje plotësisht."
+  },
+  {
+    "foodKey": "goat",
+    "name": "Mish keci",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "I zier ose i pjekur plotësisht derisa shpërbëhet, i bluar ose i grirë imët.",
+      "9-11": "I grirë imët ose në qofte të buta.",
+      "12+": "Copa të vogla pa kocka."
+    },
+    "nutrients": [
+      "protein",
+      "iron"
+    ],
+    "tip": "Gatuaje ngadalë dhe gjatë, që të bëhet i butë."
+  },
+  {
+    "foodKey": "quail_eggs",
+    "name": "Vezë shkurte",
+    "category": "protein",
+    "allergen": "egg",
+    "ageFromMonths": 6,
+    "chokingRisk": "high",
+    "serveByAge": {
+      "6-8": "Të ziera fort dhe të shtypura, ose në omëletë; asnjëherë vezë e plotë.",
+      "9-11": "Të ziera fort, të prera në katërsh.",
+      "12+": "Të ziera fort, të prera në katërsh ose përgjysmë."
+    },
+    "nutrients": [
+      "protein",
+      "iron"
+    ],
+    "tip": "Veza e vogël e plotë ka madhësinë që zë fytin: prite gjithmonë. Vezët janë alergjen kryesor.",
+    "emoji": "🥚"
+  },
+  {
+    "foodKey": "haddock",
+    "name": "Peshk haddock",
+    "category": "protein",
+    "allergen": "fish",
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I gatuar plotësisht, pa kocka, i shtypur me pirun.",
+      "9-11": "Copa të vogla pa kocka.",
+      "12+": "Si te familja, pasi i kontrollon kockat."
+    },
+    "nutrients": [
+      "protein"
+    ],
+    "tip": "Peshk i bardhë me pak merkur: mirë dy herë në javë.",
+    "emoji": "🐟"
+  },
+  {
+    "foodKey": "pollock",
+    "name": "Peshk pollock",
+    "category": "protein",
+    "allergen": "fish",
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I gatuar plotësisht, pa kocka, i shtypur ose në qofte të buta.",
+      "9-11": "Copa të vogla pa kocka.",
+      "12+": "Si te familja, pasi i kontrollon kockat."
+    },
+    "nutrients": [
+      "protein"
+    ],
+    "tip": "Peshk i bardhë i butë me pak merkur.",
+    "emoji": "🐟"
+  },
+  {
+    "foodKey": "tilapia",
+    "name": "Tilapia",
+    "category": "protein",
+    "allergen": "fish",
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "E gatuar plotësisht, pa kocka, e shtypur me pirun.",
+      "9-11": "Copa të vogla pa kocka.",
+      "12+": "Si te familja, pasi i kontrollon kockat."
+    },
+    "nutrients": [
+      "protein"
+    ],
+    "tip": "Shije e butë dhe pak merkur: peshk i mirë për fillim.",
+    "emoji": "🐟"
+  },
+  {
+    "foodKey": "whiting",
+    "name": "Merluc i vogël (whiting)",
+    "category": "protein",
+    "allergen": "fish",
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I gatuar plotësisht, pa kocka, i shtypur me pirun.",
+      "9-11": "Copa të vogla pa kocka.",
+      "12+": "Si te familja, pasi i kontrollon kockat."
+    },
+    "nutrients": [
+      "protein"
+    ],
+    "tip": "Kontrollo me gishta për kocka të vogla para se t'ia japësh.",
+    "emoji": "🐟"
+  },
+  {
+    "foodKey": "flounder",
+    "name": "Shojzë",
+    "category": "protein",
+    "allergen": "fish",
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "E gatuar plotësisht, pa kocka, e shtypur me pirun.",
+      "9-11": "Copa të vogla pa kocka.",
+      "12+": "Si te familja, pasi i kontrollon kockat."
+    },
+    "nutrients": [
+      "protein"
+    ],
+    "tip": "Mish shumë i butë që ndahet lehtë: mirë si peshku i parë.",
+    "emoji": "🐟"
+  },
+  {
+    "foodKey": "halibut",
+    "name": "Halibut",
+    "category": "protein",
+    "allergen": "fish",
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I gatuar plotësisht, pa kocka, i shtypur.",
+      "9-11": "Copa të vogla pa kocka.",
+      "12+": "Si te familja, pasi i kontrollon kockat."
+    },
+    "nutrients": [
+      "protein"
+    ],
+    "tip": "Ka pak më shumë merkur se peshqit e vegjël: jo më shumë se një herë në javë.",
+    "emoji": "🐟"
+  },
+  {
+    "foodKey": "herring",
+    "name": "Harengë (e freskët)",
+    "category": "protein",
+    "allergen": "fish",
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "E freskët, e gatuar plotësisht, pa kocka, e shtypur.",
+      "9-11": "Copa të vogla pa kocka.",
+      "12+": "E gatuar, pasi i heq kockat."
+    },
+    "nutrients": [
+      "omega3",
+      "protein"
+    ],
+    "tip": "Vetëm harengë e freskët: ajo e kripur, e marinuar ose e tymosur ka shumë kripë. Ka shumë omega-3.",
+    "emoji": "🐟"
+  },
+  {
+    "foodKey": "mussels",
+    "name": "Midhje",
+    "category": "protein",
+    "allergen": "shellfish",
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Të gatuara plotësisht dhe të grira shumë imët ose të bluara.",
+      "9-11": "Të gatuara dhe të grira në copa të vogla.",
+      "12+": "Të gatuara, të prera në copa."
+    },
+    "nutrients": [
+      "protein",
+      "iron",
+      "vitamin_c"
+    ],
+    "tip": "Hidh midhjet që nuk hapen pas gatimit. Frutat e detit janë alergjen kryesor: provoji në mëngjes."
+  },
+  {
+    "foodKey": "carp",
+    "name": "Krap",
+    "category": "protein",
+    "allergen": "fish",
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "I gatuar plotësisht, pa asnjë kockë, i shtypur me pirun.",
+      "9-11": "Copa të vogla, pasi i heq kockat.",
+      "12+": "Copa pa kocka."
+    },
+    "nutrients": [
+      "protein",
+      "iron"
+    ],
+    "tip": "Krapi ka shumë kocka të vogla: shtype mishin me gishta përpara se t'ia japësh.",
+    "emoji": "🐟"
+  },
+  {
+    "foodKey": "beef_liver",
+    "name": "Mëlçi viçi",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "E gatuar plotësisht dhe e bluar në pure, e përzier me patate ose perime.",
+      "9-11": "E gatuar plotësisht, e grirë imët në qofte.",
+      "12+": "Copa të vogla të gatuara plotësisht."
+    },
+    "nutrients": [
+      "protein",
+      "iron"
+    ],
+    "tip": "Ka shumë hekur, por edhe shumë vitaminë A: jo më shumë se një herë në javë, në sasi të vogël."
+  },
+  {
+    "foodKey": "venison",
+    "name": "Mish dreri",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "I gatuar plotësisht, i bluar ose i grirë shumë imët.",
+      "9-11": "I grirë imët ose në qofte të buta.",
+      "12+": "Copa të vogla e të buta."
+    },
+    "nutrients": [
+      "protein",
+      "iron"
+    ],
+    "tip": "Mish i dobët me shumë hekur. Gatuaje plotësisht dhe ngadalë, që të mbetet i butë."
+  },
+  {
+    "foodKey": "cottage_cheese",
+    "name": "Djathë cottage",
+    "category": "dairy",
+    "allergen": "milk",
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I shtypur, vetëm ose me fruta.",
+      "9-11": "Me fruta, në petulla ose në pure.",
+      "12+": "Me fruta, në bukë ose në gatime."
+    },
+    "nutrients": [
+      "protein"
+    ],
+    "tip": "Zgjidh atë me pak kripë; mund ta shtypësh që të bëhet më i lëmuar.",
+    "emoji": "🧀"
+  },
+  {
+    "foodKey": "feta",
+    "name": "Djathë feta",
+    "category": "dairy",
+    "allergen": "milk",
+    "ageFromMonths": 12,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Prit deri në 12 muaj.",
+      "9-11": "Prit deri në 12 muaj.",
+      "12+": "Pak, i shkërmoqur në sallatë ose byrek, pasi e njom në ujë."
+    },
+    "nutrients": [
+      "calcium",
+      "protein"
+    ],
+    "tip": "Feta ka shumë kripë: njome në ujë të ftohtë për disa orë dhe jepe pak.",
+    "emoji": "🧀"
+  },
+  {
+    "foodKey": "parmesan",
+    "name": "Parmixhan",
+    "category": "dairy",
+    "allergen": "milk",
+    "ageFromMonths": 9,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Prit deri në 9 muaj.",
+      "9-11": "Një majë e grirë mbi makarona ose perime.",
+      "12+": "Pak i grirë mbi makarona, supë ose perime."
+    },
+    "nutrients": [
+      "calcium",
+      "protein"
+    ],
+    "tip": "Ka shumë kripë: përdore vetëm si majë për shije.",
+    "emoji": "🧀"
+  },
+  {
+    "foodKey": "cheddar",
+    "name": "Djathë çedar",
+    "category": "dairy",
+    "allergen": "milk",
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "I grirë hollë ose i shkrirë në gatim.",
+      "9-11": "I grirë, ose feta të holla; jo kubikë të fortë.",
+      "12+": "Feta të holla ose shkopinj."
+    },
+    "nutrients": [
+      "calcium",
+      "protein"
+    ],
+    "tip": "Zgjidh çedar të pjekur pak (mild) dhe jepe me masë, sepse ka kripë.",
+    "emoji": "🧀"
+  },
+  {
+    "foodKey": "sour_cream",
+    "name": "Smetanë (krem i thartë)",
+    "category": "dairy",
+    "allergen": "milk",
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Pak e përzier në pure perimesh.",
+      "9-11": "Pak në pure, supë ose si salcë.",
+      "12+": "Si salcë ose në gatime."
+    },
+    "nutrients": [
+      "calcium"
+    ],
+    "tip": "Një lugë smetanë e bën purenë më të butë dhe më të ngrohtë në shije."
+  },
+  {
+    "foodKey": "ground_sunflower_seeds",
+    "name": "Fara luledielli (të bluara)",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "high",
+    "serveByAge": {
+      "6-8": "Vetëm të bluara imët, të përziera në qull ose pure; asnjëherë të plota.",
+      "9-11": "Të bluara imët, në qull ose petulla.",
+      "12+": "Të bluara, ose krem i lyer hollë; farat e plota më vonë."
+    },
+    "nutrients": [
+      "fiber",
+      "protein",
+      "iron"
+    ],
+    "tip": "Zgjidh fara të qëruara dhe pa kripë, dhe bluaji imët.",
+    "emoji": "🌻"
+  },
+  {
+    "foodKey": "hemp_seeds",
+    "name": "Fara kërpi (të qëruara)",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Pak të përziera në qull, kos ose pure.",
+      "9-11": "Të spërkatura mbi qull, kos ose fruta.",
+      "12+": "Mbi qull, kos, fruta ose në petulla."
+    },
+    "nutrients": [
+      "omega3",
+      "protein",
+      "iron"
+    ],
+    "tip": "Farat e qëruara janë të buta dhe nuk kanë nevojë të bluhen."
+  },
+  {
+    "foodKey": "ground_sesame",
+    "name": "Susam i bluar",
+    "category": "allergen",
+    "allergen": "sesame",
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Pak susam i bluar në qull ose pure.",
+      "9-11": "I bluar, në qull, petulla ose kos.",
+      "12+": "I bluar ose i plotë mbi bukë dhe gatime."
+    },
+    "nutrients": [
+      "calcium",
+      "iron",
+      "fiber"
+    ],
+    "tip": "Susami është alergjen kryesor: provoje si alergjen i ri, në mëngjes."
+  },
+  {
+    "foodKey": "almond_butter",
+    "name": "Krem bajameje",
+    "category": "allergen",
+    "allergen": "tree_nut",
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Pak krem i holluar me ujë, kos ose pure frutash; asnjëherë me lugë të plotë.",
+      "9-11": "I lyer hollë në bukë të thekur, ose në qull.",
+      "12+": "I lyer hollë, ose në qull dhe petulla."
+    },
+    "nutrients": [
+      "protein",
+      "fiber",
+      "calcium"
+    ],
+    "tip": "Kremi i trashë ngjitet në qiellzë: hollo ose lyej shtresë të hollë. Bajamet janë alergjen kryesor."
+  },
+  {
+    "foodKey": "sunflower_butter",
+    "name": "Krem farash luledielli",
+    "category": "protein",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "medium",
+    "serveByAge": {
+      "6-8": "Pak krem i holluar me ujë ose kos; asnjëherë me lugë të plotë.",
+      "9-11": "I lyer hollë në bukë të thekur, ose në qull.",
+      "12+": "I lyer hollë, ose në qull."
+    },
+    "nutrients": [
+      "protein",
+      "iron",
+      "fiber"
+    ],
+    "tip": "Zgjedhje e mirë kur në shtëpi shmangen arrat. Hollo kremin e trashë.",
+    "emoji": "🌻"
+  },
+  {
+    "foodKey": "olive_oil",
+    "name": "Vaj ulliri",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Pak në pure perimesh ose mishi.",
+      "9-11": "Pak në gatim ose mbi perime.",
+      "12+": "Në gatim dhe sallata."
+    },
+    "nutrients": [],
+    "tip": "Pak vaj ulliri e bën purenë më të butë dhe shton energji.",
+    "emoji": "🫒"
+  },
+  {
+    "foodKey": "coconut_milk",
+    "name": "Qumësht kokosi",
+    "category": "fruit",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Pak në qull, pure ose gjellë; jo si pije.",
+      "9-11": "Në qull, supë ose gjellë.",
+      "12+": "Në gatime; si pije jo në vend të qumështit."
+    },
+    "nutrients": [],
+    "tip": "Qumështi i kokosit në kanoçe është për gatim, jo pije në vend të gjirit apo formulës.",
+    "emoji": "🥥"
+  },
+  {
+    "foodKey": "chestnuts",
+    "name": "Gështenja",
+    "category": "allergen",
+    "allergen": "tree_nut",
+    "ageFromMonths": 6,
+    "chokingRisk": "high",
+    "serveByAge": {
+      "6-8": "Të pjekura ose të ziera, të qëruara dhe të shtypura në pure.",
+      "9-11": "Të shtypura ose të grira imët.",
+      "12+": "Të grira, ose pure; të plota vetëm kur përtyp shumë mirë."
+    },
+    "nutrients": [
+      "vitamin_c",
+      "fiber"
+    ],
+    "tip": "Hiq lëkurën e hollë të hidhur. Copat e plota janë të forta: shtypi për të vegjlit.",
+    "emoji": "🌰"
+  },
+  {
+    "foodKey": "ground_pecans",
+    "name": "Pekan (të bluar)",
+    "category": "allergen",
+    "allergen": "tree_nut",
+    "ageFromMonths": 6,
+    "chokingRisk": "high",
+    "serveByAge": {
+      "6-8": "Vetëm të bluar imët, të përzier në qull ose pure; asnjëherë të plotë.",
+      "9-11": "Të bluar imët, në qull ose petulla.",
+      "12+": "Të bluar, ose krem i lyer hollë; të plotë jo para 5 vjeç."
+    },
+    "nutrients": [
+      "fiber",
+      "protein",
+      "iron"
+    ],
+    "tip": "Pekani është arrë, alergjen kryesor: provoje të bluar, një alergjen i ri në herë.",
+    "emoji": "🌰"
+  },
+  {
+    "foodKey": "basil",
+    "name": "Borzilok",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I grirë shumë imët në pure ose salcë domatesh.",
+      "9-11": "I grirë në makarona, salca ose pesto pa kripë.",
+      "12+": "I grirë në salca, sallata dhe makarona."
+    },
+    "nutrients": [],
+    "tip": "Borziloku shkon shumë mirë me domate dhe kungulleshka. Hidhe në fund.",
+    "emoji": "🌿"
+  },
+  {
+    "foodKey": "mint",
+    "name": "Mendër",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Pak e grirë shumë imët në kos ose pure.",
+      "9-11": "E grirë në kos, qofte ose fruta.",
+      "12+": "E grirë në kos, sallata ose qofte."
+    },
+    "nutrients": [],
+    "tip": "Pak mendër e freskët në kos ose qofte i jep shije pa kripë.",
+    "emoji": "🌿"
+  },
+  {
+    "foodKey": "cinnamon",
+    "name": "Kanellë",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Një majë në qull ose pure frutash.",
+      "9-11": "Një majë në qull, petulla ose kos.",
+      "12+": "Pak në ëmbëlsira, qull ose gatime."
+    },
+    "nutrients": [],
+    "tip": "Një majë kanellë e bën qullin të ëmbël pa sheqer."
+  },
+  {
+    "foodKey": "oregano",
+    "name": "Rigon",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Një majë në pure perimesh ose salcë domatesh.",
+      "9-11": "Pak në salca, qofte ose perime.",
+      "12+": "Në salca, mish dhe perime."
+    },
+    "nutrients": [],
+    "tip": "Rigoni i thatë është shumë i fortë: mjafton një majë.",
+    "emoji": "🌿"
+  },
+  {
+    "foodKey": "turmeric",
+    "name": "Shafran i Indisë",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Një majë në pure, oriz ose supë.",
+      "9-11": "Pak në oriz, supë ose thjerrëza.",
+      "12+": "Në oriz, supë dhe gjellë."
+    },
+    "nutrients": [],
+    "tip": "Njollos fort rrobat dhe enët: përdor pak."
+  },
+  {
+    "foodKey": "ginger",
+    "name": "Xhenxhefil",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Pak i grirë shumë imët në pure ose qull.",
+      "9-11": "Pak i grirë në gjellë ose supë.",
+      "12+": "I grirë në gatime, supë ose çaj të ftohur."
+    },
+    "nutrients": [],
+    "tip": "Është djegës: fillo me shumë pak dhe shto nëse i pëlqen."
+  },
+  {
+    "foodKey": "paprika",
+    "name": "Piper i kuq i ëmbël (pluhur)",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Një majë në pure perimesh ose mishi.",
+      "9-11": "Pak në gjellë, qofte ose vezë.",
+      "12+": "Në gjellë, mish dhe perime."
+    },
+    "nutrients": [],
+    "tip": "Zgjidh atë të ëmbël, jo djegëse.",
+    "emoji": "🌶️"
+  },
+  {
+    "foodKey": "thyme",
+    "name": "Trumzë",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "Gjethet e grira shumë imët në pure perimesh ose mishi.",
+      "9-11": "Pak në gjellë, supë ose perime të pjekura.",
+      "12+": "Në mish, perime dhe supë."
+    },
+    "nutrients": [],
+    "tip": "Hiq kërcellin e fortë: përdor vetëm gjethet e vogla.",
+    "emoji": "🌿"
+  },
+  {
+    "foodKey": "cilantro",
+    "name": "Koriandër",
+    "category": "vegetable",
+    "allergen": null,
+    "ageFromMonths": 6,
+    "chokingRisk": "low",
+    "serveByAge": {
+      "6-8": "I grirë shumë imët në pure ose avokado të shtypur.",
+      "9-11": "I grirë në oriz, fasule ose salca.",
+      "12+": "I grirë në salca, sallata dhe gjellë."
+    },
+    "nutrients": [],
+    "tip": "Disa njerëz e ndiejnë si sapun: nëse bebi e refuzon, provo majdanoz.",
+    "emoji": "🌿"
   }
 ]

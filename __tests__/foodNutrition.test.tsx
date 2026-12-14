@@ -14,13 +14,14 @@ beforeEach(() => __resetFoodsForTests());
 
 describe("vlerat ushqyese të ushqimeve", () => {
   it("çdo ushqim ka vlerat e USDA, të arsyeshme për 100 g", () => {
-    expect(list).toHaveLength(129);
+    expect(list).toHaveLength(229);
     for (const f of list) {
       const n = nutritionFor(f.foodKey);
       expect([f.foodKey, n ? "ok" : "mungon"]).toEqual([f.foodKey, "ok"]);
       const v = n!.per100g;
-      // Energjia përputhet afërsisht me proteinat, karbohidratet dhe yndyrnat (4/4/9 kcal për gram).
-      const fromMacros = v.protein * 4 + v.carbs * 4 + v.fat * 9;
+      // Energjia përputhet afërsisht me proteinat, karbohidratet dhe yndyrnat (4/4/9 kcal për gram); fibrat brenda
+      // karbohidrateve japin rreth 2 kcal për gram (kanella ka 53 g fibra në 100 g).
+      const fromMacros = v.protein * 4 + v.carbs * 4 + v.fat * 9 - (v.fiber ?? 0) * 2;
       expect([f.foodKey, Math.abs(fromMacros - v.kcal) <= Math.max(20, v.kcal * 0.2)]).toEqual([f.foodKey, true]);
       for (const x of [v.protein, v.carbs, v.fat, v.iron, v.calcium]) expect(x).toBeGreaterThanOrEqual(0);
       expect(v.protein + v.carbs + v.fat).toBeLessThanOrEqual(101);
