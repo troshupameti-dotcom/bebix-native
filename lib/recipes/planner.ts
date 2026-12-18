@@ -1,3 +1,4 @@
+import { unitText } from "@/lib/i18n/content";
 import { fitsMonths, formatAmount, normalize, roundAmount } from "@/lib/recipes/catalog";
 import { allergenProgress, recipeFoodKeys, type FoodSummary } from "@/lib/recipes/firstFoods";
 import { MEAL_TYPES, type Allergen, type Food, type FoodCategory, type FoodTry, type MealType, type Recipe, type Unit } from "@/lib/recipes/types";
@@ -272,7 +273,7 @@ export type ShoppingGroup = { category: ShoppingCategory; items: ShoppingItem[] 
 
 /** "4 porcione bebe" → 4; kur receta s'thotë porcione, null (një gatim për çdo herë). */
 export function portionsOf(r: Pick<Recipe, "yieldNote">): number | null {
-  const m = /(\d+)\s*porcion/i.exec(r.yieldNote);
+  const m = /(\d+)\s*(?:porcion|(?:baby |child )?portion)/i.exec(r.yieldNote);
   const n = m ? Number(m[1]) : NaN;
   return n > 0 ? n : null;
 }
@@ -297,7 +298,7 @@ export function planUses(plan: PlanMap, keys: string[], lookup: (slug: string) =
 }
 
 /** Uji dhe qumështi i gjirit/formula s'blihen. */
-const PANTRY = /^(uje|qumesht gjiri)/;
+const PANTRY = /^(uje|qumesht gjiri|((hot|warm) )?water( |$)|breast milk)/;
 
 /**
  * Mbledh përbërësit: të njëjtin ushqim (sipas `food_key`, ose emrit kur s'ka) e bashkon dhe ia shton sasitë sipas njësisë
@@ -338,7 +339,7 @@ export function shoppingList(uses: { recipe: Recipe; count: number }[], foods: F
 }
 
 /** "5 copë", "300 g + 1 copë". */
-export const amountText = (item: Pick<ShoppingItem, "amounts">) => item.amounts.map((a) => `${formatAmount(a.amount)} ${a.unit}`).join(" + ");
+export const amountText = (item: Pick<ShoppingItem, "amounts">) => item.amounts.map((a) => `${formatAmount(a.amount)} ${unitText(a.unit)}`).join(" + ");
 
 /** Teksti i "Ndaje" (WhatsApp): titulli, pastaj çdo kategori me artikujt e saj; të blerat s'dalin. */
 export function shoppingText(groups: ShoppingGroup[], title: string, label: (c: ShoppingCategory) => string, optional: string, bought: Set<string> = new Set()): string {

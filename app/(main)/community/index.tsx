@@ -6,6 +6,7 @@ import { useRouter, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useTabDoubleTap } from "@/lib/navigation/useTabDoubleTap";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { localize } from "@/lib/i18n/content";
 import { Icon } from "@/components/ui/Icon";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { shadows } from "@/lib/shadows";
@@ -413,7 +414,7 @@ export default function CommunityScreen() {
           className="mt-3"
           ListHeaderComponent={<FilterChip label={t("community_all")} selected={topic === null} onPress={() => changeFilters({ topic: null })} />}
           renderItem={({ item }) => (
-            <FilterChip label={item.label} selected={topic === item.label} onPress={() => changeFilters({ topic: topic === item.label ? null : item.label })} />
+            <FilterChip label={localize(item.label, language)} selected={topic === item.label} onPress={() => changeFilters({ topic: topic === item.label ? null : item.label })} />
           )}
         />
       )}
@@ -422,8 +423,8 @@ export default function CommunityScreen() {
       {todayTip && (
         <View style={shadows.soft} className="mx-5 mt-4 bg-surface rounded-xl2 p-4">
           <Text className="font-bodyMedium text-[10px] tracking-wide text-ink-faint mb-2">{t("community_tip_label").toUpperCase()}</Text>
-          <Text className="font-bodySemibold text-sm text-ink mb-1">{todayTip.title}</Text>
-          <Text className="font-body text-xs text-ink-soft leading-5">{todayTip.body}</Text>
+          <Text className="font-bodySemibold text-sm text-ink mb-1">{localize(todayTip.title, language)}</Text>
+          <Text className="font-body text-xs text-ink-soft leading-5">{localize(todayTip.body, language)}</Text>
         </View>
       )}
 

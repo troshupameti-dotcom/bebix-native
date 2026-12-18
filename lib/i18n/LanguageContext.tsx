@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { setContentLang } from "./content";
 import { translations, Language, TranslationKey } from "./translations";
 
 const STORAGE_KEY = "bebix_language_v1";
@@ -26,11 +27,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY).then((raw) => {
-      if (raw === "sq" || raw === "en") setLanguageState(raw);
+      if (raw !== "sq" && raw !== "en") return;
+      setContentLang(raw);
+      setLanguageState(raw);
     });
   }, []);
 
   const setLanguage = (lang: Language) => {
+    setContentLang(lang);
     setLanguageState(lang);
     AsyncStorage.setItem(STORAGE_KEY, lang);
   };

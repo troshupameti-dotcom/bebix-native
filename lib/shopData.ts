@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase/client";
 import { Product, Brand } from "@/lib/homeContent";
+import { localize } from "@/lib/i18n/content";
 import { IconName } from "@/components/ui/Icon";
 import { ageOverlapFilter, type AgeBand } from "@/lib/shop/age";
 
@@ -148,8 +149,8 @@ function iconForBrand(icon: string | null): IconName {
 function mapRow(row: ProductRow): Product {
   return {
     id: row.id,
-    name: row.name,
-    description: row.description ?? null,
+    name: localize(row.name),
+    description: row.description ? localize(row.description) : null,
     brand: row.brands?.name ?? "TROA",
     price: Number(row.price),
     compareAtPrice: row.compare_at_price != null ? Number(row.compare_at_price) : null,
@@ -170,6 +171,9 @@ function mapRow(row: ProductRow): Product {
   };
 }
 
+/** Logot e ngarkuara para se adresa të bëhej troa-eu.com kanë ende adresën e vjetër te baza. */
+const currentHost = (url: string) => url.replace(/^https?:\/\/(www\.)?bebix\.store(?=\/)/i, "https://troa-eu.com");
+
 function mapBrandRow(row: BrandRow, index: number): Brand {
   return {
     id: row.id,
@@ -177,7 +181,7 @@ function mapBrandRow(row: BrandRow, index: number): Brand {
     tagline: row.tagline ?? "",
     icon: iconForBrand(row.icon),
     accent: index % 2 === 0 ? "olive" : "orange",
-    logoUrl: row.logo_url ?? null,
+    logoUrl: row.logo_url ? currentHost(row.logo_url) : null,
   };
 }
 
@@ -191,6 +195,7 @@ export type ShopCategory = {
   id: string;
   key: string;
   label: string;
+  labelEn: string;
   icon: IconName;
   /** Emoji nga paneli; kur eshte null, perdoret `icon`. */
   emoji: string | null;
@@ -204,13 +209,14 @@ let categoryCache: { at: number; list: ShopCategory[] } | null = null;
 
 export async function fetchCategories(): Promise<ShopCategory[]> {
   if (categoryCache && Date.now() - categoryCache.at < CATEGORY_TTL_MS) return categoryCache.list;
-  const { data, error } = await supabase.from("categories").select("id, key, label, icon").order("sort_order");
+  const { data, error } = await supabase.from("categories").select("id, key, label, label_en, icon").order("sort_order");
   if (error) throw error;
   // Të gjitha kategoritë, njësoj si te webi (edhe pa produkte ende): dyqani duhet të duket i plotë.
   const list = (data ?? []).map((c: any) => ({
     id: c.id,
     key: c.key,
     label: c.label,
+    labelEn: c.label_en || c.label,
     icon: iconForCategory(c.icon),
     emoji: emojiForCategory(c.icon),
     imageUrl: imageUrlForCategory(c.icon),

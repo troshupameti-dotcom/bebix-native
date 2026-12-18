@@ -147,7 +147,7 @@ export default function ShopScreen() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  const filterKey = `${search}|${category}|${subcategory ?? ""}|${sort}|${ageKey ?? ""}|${rankingKey}|${reloadNonce}|${inStock}|${priceMax ?? ""}|${brandId ?? ""}`;
+  const filterKey = `${search}|${category}|${subcategory ?? ""}|${sort}|${ageKey ?? ""}|${rankingKey}|${reloadNonce}|${inStock}|${priceMax ?? ""}|${brandId ?? ""}|${language}`;
   const loading = loadedKey !== filterKey && error === null;
   // Vetëm hapja e parë tregon skeletin në vend të listës. Ndërrimi i kategorisë/filtrit e mban listën (dhe shiritin
   // e kategorive) në vend: më parë lista rindërtohej nga e para, kategoritë ktheheshin në fillim dhe faqja lart.
@@ -229,12 +229,12 @@ export default function ShopScreen() {
   }, [category, language]);
 
 
-  // Markat dhe ofertat ngarkohen një herë; nuk varen nga filtrat.
+  // Markat dhe ofertat nuk varen nga filtrat; ngarkohen sërish vetëm kur ndërron gjuha (emrat e produkteve).
   useEffect(() => {
     let active = true;
     Promise.all([
       fetchBrands(),
-      fetchProductPage({ onSaleOnly: true, pageSize: 8 }),
+      fetchProductPage({ onSaleOnly: true, inStockOnly: true, pageSize: 8 }),
       fetchCategories(),
       fetchProductPage({ bestsellersOnly: true, pageSize: 8 }).catch(() => ({ items: [] as Product[] })),
     ])
@@ -248,8 +248,11 @@ export default function ShopScreen() {
       .catch(() => {
         // Seksione dytësore: nëse dështojnë, grid-i kryesor mjafton.
       });
-    track("shop_opened");
     return () => { active = false; };
+  }, [language]);
+
+  useEffect(() => {
+    track("shop_opened");
   }, []);
 
 
@@ -268,7 +271,7 @@ export default function ShopScreen() {
           onScrollEndDrag={(e) => setCatScrollX(e.nativeEvent.contentOffset.x)}
         >
           {[
-            { id: "all", key: "all", label: t("shop_all_chip"), icon: "shop" as const, emoji: "🛍️" },
+            { id: "all", key: "all", label: t("shop_all_chip"), labelEn: t("shop_all_chip"), icon: "shop" as const, emoji: "🛍️" },
             ...categories,
           ].map((cat) => {
             const isActive = category === cat.key;
@@ -320,7 +323,7 @@ export default function ShopScreen() {
                   }`}
                   numberOfLines={2}
                 >
-                  {cat.label}
+                  {language === "en" ? cat.labelEn : cat.label}
                 </Text>
               </Pressable>
             );
@@ -361,7 +364,7 @@ export default function ShopScreen() {
 
       {!isFiltering && brands.length > 0 && (
         <>
-          <Text className="font-bodySemibold text-base text-ink px-5 mt-2 mb-2">{t("shop_brands")}</Text>
+          <Text className="font-bodySemibold text-base text-ink px-5 mt-5 mb-2">{t("shop_brands")}</Text>
           <BrandMarquee brands={brands} onOpen={(b) => router.push(`/shop/brand/${b.id}`)} />
         </>
       )}

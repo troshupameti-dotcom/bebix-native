@@ -75,7 +75,7 @@ check("foto me HTTPS dërgohet", buildLines(order(), "sq")[0].image === "https:/
 // ---------- parametrat e sesionit
 let p = buildCheckoutParams(order({ email: "ana@example.com" }), "en", NOW);
 check("sesioni: mode, referenca, metadata", p.get("mode") === "payment" && p.get("client_reference_id") === ID && p.get("metadata[order_id]") === ID && p.get("payment_intent_data[metadata][order_id]") === ID);
-check("sesioni: adresat e kthimit me gjuhën", p.get("success_url") === `https://www.bebix.store/en/shop/payment/success?order=${ID}` && p.get("cancel_url") === "https://www.bebix.store/en/shop/payment/cancelled");
+check("sesioni: adresat e kthimit me gjuhën", p.get("success_url") === `https://troa-eu.com/en/shop/payment/success?order=${ID}` && p.get("cancel_url") === "https://troa-eu.com/en/shop/payment/cancelled");
 check("sesioni: euro dhe shuma në cent", p.get("line_items[0][price_data][currency]") === "eur" && p.get("line_items[0][price_data][unit_amount]") === "1000" && p.get("line_items[1][price_data][unit_amount]") === "250");
 check("sesioni: skadon pas 31 minutash", p.get("expires_at") === String(NOW + 1860));
 check("sesioni: email-i i klientit", p.get("customer_email") === "ana@example.com");

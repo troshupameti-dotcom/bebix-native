@@ -163,8 +163,8 @@ TROA. For your baby, with love.
 ```
 
 **Kategoria:** Prindërim (Parenting). **Etiketat:** bebe, prindër, gjumi, dyqan.
-**Email kontakti:** `info.troababy@gmail.com`. **Faqja:** `https://www.bebix.store` (ndryshoje kur të blesh domenin e ri).
-**Politika e privatësisë:** `https://www.bebix.store/sq/legal/privacy`.
+**Email kontakti:** `info.troababy@gmail.com`. **Faqja:** `https://troa-eu.com`.
+**Politika e privatësisë:** `https://troa-eu.com/sq/legal/privacy`.
 
 ---
 
@@ -202,7 +202,7 @@ anglishtes te gjuha angleze. Për App Store vlejnë të njëjtat, me screenshot-
 Pyetjet kryesore:
 - **A mbledh ose ndan aplikacioni të dhëna përdoruesi?** Po.
 - **A janë të gjitha të dhënat e enkriptuara gjatë transferimit?** Po (HTTPS).
-- **A mund të kërkojnë përdoruesit fshirjen e të dhënave?** Po. Lidhja: `https://www.bebix.store/sq/delete-account`.
+- **A mund të kërkojnë përdoruesit fshirjen e të dhënave?** Po. Lidhja: `https://troa-eu.com/sq/delete-account`.
 
 | Lloji | Çfarë | Mbledhet | Ndahet | Qëllimi | E detyrueshme |
 |---|---|---|---|---|---|
@@ -248,7 +248,7 @@ përdoruesit": **Po** (komuniteti). Aplikacioni ka raportim dhe bllokim të post
 **Aplikacionet shëndetësore:** te deklarata e shëndetit zgjidh se app-i **nuk është pajisje mjekësore**. Pesha,
 gjatësia dhe vaksinat janë regjistër personal, jo diagnozë.
 
-**Fshirja e llogarisë:** lidhja `https://www.bebix.store/sq/delete-account`. Fshirja punon edhe brenda
+**Fshirja e llogarisë:** lidhja `https://troa-eu.com/sq/delete-account`. Fshirja punon edhe brenda
 aplikacionit (Cilësimet → Fshi llogarinë).
 
 **Lejet (Permissions):** njoftimet (kujtesat), kamera (foto e bebit, kujtimet), mikrofoni (kur regjistron një video për Komunitetin),

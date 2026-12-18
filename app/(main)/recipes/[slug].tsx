@@ -15,7 +15,7 @@ import { useAppState } from "@/lib/state/AppStateContext";
 import { useHouseholdRole } from "@/lib/hooks/useHouseholdRole";
 import { trackRecordLogged } from "@/lib/analytics/babyEvents";
 import { useRecipes } from "@/lib/recipes/useRecipes";
-import { findRecipe } from "@/lib/recipes/api";
+import { localizedRecipe } from "@/lib/recipes/api";
 import { toggleRecipeFavorite, useRecipeFavorites } from "@/lib/recipes/favorites";
 import { useRecipeChild } from "@/lib/recipes/useRecipeChild";
 import { allergyConflicts, ingredientLine, shareText } from "@/lib/recipes/catalog";
@@ -68,7 +68,7 @@ export default function RecipeDetail() {
   const [planOpen, setPlanOpen] = useState(false);
   const wide = width >= WIDE;
 
-  const recipe = useMemo(() => index.recipes.find((r) => r.slug === slug) ?? (slug ? findRecipe(String(slug)) : null), [index.recipes, slug]);
+  const recipe = useMemo(() => index.recipes.find((r) => r.slug === slug) ?? localizedRecipe(slug ? String(slug) : null), [index.recipes, slug]);
   const { plan } = useMealPlan();
   const tools = useRecipeTools(recipe, child.months);
 

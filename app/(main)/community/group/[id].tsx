@@ -7,13 +7,14 @@ import { PostCard } from "@/components/community/PostCard";
 import { fetchGroupById, fetchPostsByGroup, toggleJoinGroup, CommunityGroup, CommunityPost } from "@/lib/communityData";
 import { BackButton, goBackOr } from "@/components/ui/BackButton";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { localize } from "@/lib/i18n/content";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { logWarn } from "@/lib/log";
 
 export default function GroupProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const theme = useThemeColors();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -92,9 +93,9 @@ export default function GroupProfileScreen() {
           <View className={`w-20 h-20 rounded-full items-center justify-center mb-3 ${bg}`}>
             <Icon name={group.icon} size={32} color={fg} />
           </View>
-          <Text className="font-bodySemibold text-lg text-ink mb-1 text-center">{group.name}</Text>
+          <Text className="font-bodySemibold text-lg text-ink mb-1 text-center">{localize(group.name, language)}</Text>
           <Text className="font-body text-xs text-ink-faint mb-3">{t("cexp_members", { n: group.memberCount.toLocaleString() })}</Text>
-          <Text className="font-body text-sm text-ink-soft text-center leading-5 mb-4 px-4">{group.description}</Text>
+          <Text className="font-body text-sm text-ink-soft text-center leading-5 mb-4 px-4">{localize(group.description, language)}</Text>
           {/* Grupet sipas moshës/lindjes hyhen vetëm nga sugjerimi (në bazë); dalja është e lirë. */}
           {group.kind !== "topic" && !group.joined ? (
             <Text className="font-body text-xs text-ink-faint text-center px-6">{t("ag_join_from_suggestion")}</Text>

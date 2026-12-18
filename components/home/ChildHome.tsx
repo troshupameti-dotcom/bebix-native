@@ -79,7 +79,7 @@ export function ChildHome({ stage, months, ageGroupKey, vaccines, childName }: {
     return () => {
       alive = false;
     };
-  }, [months]);
+  }, [months, lang]);
 
   useEffect(() => {
     let alive = true;

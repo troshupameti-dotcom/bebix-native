@@ -14,7 +14,7 @@ const PADDING_X = 20;
 const GRID_GAP = 12;
 
 export default function BrandProductsScreen() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const width = useContentWidth();
@@ -45,7 +45,7 @@ export default function BrandProductsScreen() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, language]);
 
   return (
     <SafeAreaView className="flex-1 bg-cream" edges={["top"]}>

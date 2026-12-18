@@ -1,3 +1,4 @@
+import { getContentLang, unitText } from "@/lib/i18n/content";
 import type { Allergen, MealType, Recipe, RecipeStage, FeedingStyle, Season, Unit } from "@/lib/recipes/types";
 
 /**
@@ -176,6 +177,19 @@ export function recipeOfTheDay(list: Recipe[], months: number | null, child: All
   return sorted[daySeed(at) % sorted.length];
 }
 
+/**
+ * Rreshtat e bibliotekës pa përsëritje: një recetë del vetëm te rreshti i parë që e ka, dhe jo kur është te `used`
+ * (receta e ditës, sugjerimet).
+ */
+export function distinctRows<T extends { slug: string }>(lists: T[][], used: Iterable<string>, max: number): T[][] {
+  const seen = new Set(used);
+  return lists.map((list) => {
+    const row = list.filter((r) => !seen.has(r.slug)).slice(0, max);
+    row.forEach((r) => seen.add(r.slug));
+    return row;
+  });
+}
+
 // ---- Sasitë --------------------------------------------------------------------
 
 const STEP: Record<Unit, number> = { g: 5, ml: 5, copë: 0.5, "lugë gjelle": 0.5, "lugë çaji": 0.25, filxhan: 0.25 };
@@ -203,12 +217,14 @@ export function formatAmount(amount: number): string {
   const frac = FRACTIONS[String(rest)];
   if (!rest) return String(whole);
   if (frac) return whole ? `${whole}${frac}` : frac;
-  return String(Math.round(amount * 10) / 10).replace(".", ",");
+  const text = String(Math.round(amount * 10) / 10);
+  return getContentLang() === "en" ? text : text.replace(".", ",");
 }
 
-/** "150 g kungull", "1½ lugë gjelle vaj ulliri". */
+/** "150 g kungull", "1½ lugë gjelle vaj ulliri"; anglisht "2 × carrot" (emrat janë në njëjës). */
 export function ingredientLine(i: { name: string; amount: number; unit: Unit }, factor = 1): string {
-  return `${formatAmount(scaleAmount(i.amount, i.unit, factor))} ${i.unit} ${i.name}`;
+  const unit = i.unit === "copë" && getContentLang() === "en" ? "×" : unitText(i.unit);
+  return `${formatAmount(scaleAmount(i.amount, i.unit, factor))} ${unit} ${i.name}`;
 }
 
 /** Teksti i "Ndaje": titulli, përbërësit dhe hapat, si në një letër (p.sh. për WhatsApp). */

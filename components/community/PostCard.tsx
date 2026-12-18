@@ -6,6 +6,7 @@ import { BadgeCheck, Bookmark, Ellipsis, Heart, Info, MessageCircle, Send } from
 import { haptics } from "@/lib/haptics";
 import { useCurrentUserId } from "@/lib/hooks/useCurrentUserId";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { localize } from "@/lib/i18n/content";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { useTones } from "@/lib/theme/tone";
 import { timeAgoLabel } from "@/lib/i18n/timeAgo";
@@ -148,7 +149,7 @@ export function PostCard({ post, onOpen, onRemoved, interactiveMedia = false, li
   const expertLabel = post.authorIsExpert
     ? specialtyLabel(post.authorSpecialty, language, specialties.list) ?? t("pc_verified_expert")
     : null;
-  const meta = [expertLabel, timeAgoLabel(post.at, t), post.groupName].filter(Boolean).join(" · ");
+  const meta = [expertLabel, timeAgoLabel(post.at, t), post.groupName ? localize(post.groupName, language) : null].filter(Boolean).join(" · ");
   const like = tones.pink;
   const iconColor = theme.inkSoft;
 
@@ -220,12 +221,12 @@ export function PostCard({ post, onOpen, onRemoved, interactiveMedia = false, li
             else router.push({ pathname: "/community", params: { topic: tag } });
           }}
           accessibilityRole="button"
-          accessibilityLabel={`#${post.tag.replace(/^#/, "")}`}
+          accessibilityLabel={`#${localize(post.tag, language).replace(/^#/, "")}`}
           hitSlop={6}
           className="mt-2.5 self-start rounded-full bg-cream-soft px-3 py-1"
         >
           {/* Temat ruhen me "#" ("#gjumiibebit"): pa këtë dilte "##gjumiibebit". */}
-          <Text className="font-bodyMedium text-[12px] text-ink-soft">{`#${post.tag.replace(/^#/, "")}`}</Text>
+          <Text className="font-bodyMedium text-[12px] text-ink-soft">{`#${localize(post.tag, language).replace(/^#/, "")}`}</Text>
         </Pressable>
       ) : null}
 

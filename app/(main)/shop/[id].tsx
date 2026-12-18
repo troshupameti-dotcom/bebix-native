@@ -58,7 +58,7 @@ export default function ProductDetailsScreen() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, language]);
 
   const avgRating = product?.rating ?? 0;
   const ageText = formatAgeRange(product?.minAgeMonths, product?.maxAgeMonths, language === "en" ? "en" : "sq");

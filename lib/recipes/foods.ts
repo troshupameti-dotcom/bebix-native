@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import bundled from "@/content/recipes/foods.json";
+import { localizeFood, useContentLang } from "@/lib/i18n/content";
 import { supabase } from "@/lib/supabase/client";
 import { ALLERGENS, CHOKING_RISKS, FOOD_CATEGORIES, NUTRIENTS, type Allergen, type ChokingRisk, type Food, type FoodCategory, type ServeByAge } from "@/lib/recipes/types";
 
@@ -65,7 +66,8 @@ export function cachedFoods(): Food[] {
 /** Ushqimi sipas çelësit, nga lista e njohur (ose nga ajo e app-it). */
 export function findFood(foodKey: string | null | undefined): Food | null {
   if (!foodKey) return null;
-  return cachedFoods().find((f) => f.foodKey === foodKey) ?? BUNDLED_FOODS.find((f) => f.foodKey === foodKey) ?? null;
+  const food = cachedFoods().find((f) => f.foodKey === foodKey) ?? BUNDLED_FOODS.find((f) => f.foodKey === foodKey);
+  return food ? localizeFood(food) : null;
 }
 
 export async function loadFoods(): Promise<Food[]> {
@@ -109,7 +111,8 @@ export function useFoods(): Food[] {
       alive = false;
     };
   }, []);
-  return foods;
+  const lang = useContentLang();
+  return useMemo(() => foods.map((f) => localizeFood(f, lang)), [foods, lang]);
 }
 
 export function __resetFoodsForTests() {

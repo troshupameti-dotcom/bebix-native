@@ -24,7 +24,7 @@ describe("adresa e kthimit pas hyrjes", () => {
     expect(authCallbackUrl()).toBe("exp://192.168.1.5:8081/--/auth/callback");
     const redirect = authRedirectTo();
     expect(redirect.startsWith(`${WEB_AUTH_RETURN}?to=`)).toBe(true);
-    expect(new URL(redirect).hostname).toBe("www.bebix.store"); // domain-i i Site URL: Supabase e pranon gjithmonë
+    expect(new URL(redirect).hostname).toBe("troa-eu.com"); // domain-i i Site URL: Supabase e pranon gjithmonë
     expect(new URL(redirect).searchParams.get("to")).toBe(authCallbackUrl());
   });
 

@@ -3,7 +3,7 @@
  * dukshme (20% zbritje këtë javë për porositë mbi 20 €). Dhurata e fshehtë që shkon me porosinë S'përmendet.
  * Pa importe, që të provohet edhe jashtë Deno-s.
  */
-const SITE = "https://www.bebix.store";
+const SITE = "https://troa-eu.com";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 

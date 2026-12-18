@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { File, Paths } from "expo-file-system";
 import bundled from "@/content/recipes/sq.json";
+import { localizeRecipe } from "@/lib/i18n/content";
 import { supabase } from "@/lib/supabase/client";
 import { sortRecipes } from "@/lib/recipes/catalog";
 import {
@@ -240,6 +241,12 @@ export function cachedRecipes(): RecipeIndex {
 /** Receta sipas slug, nga lista e njohur. */
 export function findRecipe(slug: string): Recipe | null {
   return cachedRecipes().recipes.find((r) => r.slug === slug) ?? BUNDLED_RECIPES.find((r) => r.slug === slug) ?? null;
+}
+
+/** Si `findRecipe`, në gjuhën e app-it: për ekranet. */
+export function localizedRecipe(slug: string | null): Recipe | null {
+  const r = slug ? findRecipe(slug) : null;
+  return r ? localizeRecipe(r) : null;
 }
 
 const valid = (r: Recipe) => r.ingredients.length > 0 && r.steps.length > 0;

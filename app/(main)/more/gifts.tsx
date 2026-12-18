@@ -18,7 +18,7 @@ import {
   type GiftListRow,
 } from "@/lib/gifts/api";
 
-const SITE = "https://www.bebix.store";
+const SITE = "https://troa-eu.com";
 
 /** Lista e dhuratave: prindi e krijon, e ndan me familjen dhe sheh kush ka rezervuar çfarë. */
 export default function GiftListScreen() {

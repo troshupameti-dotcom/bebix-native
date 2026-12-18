@@ -7,6 +7,7 @@ import * as ImagePicker from "expo-image-picker";
 import { pickMedia } from "@/lib/media/imagePicker";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { localize } from "@/lib/i18n/content";
 import { shadows } from "@/lib/shadows";
 import { haptics } from "@/lib/haptics";
 import { Icon } from "@/components/ui/Icon";
@@ -34,7 +35,7 @@ function toLocalMedia(a: ImagePicker.ImagePickerAsset): LocalMedia {
 
 export default function NewPostScreen() {
   const { state } = useAppState();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [text, setText] = useState("");
   const [media, setMedia] = useState<LocalMedia[]>([]);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -229,7 +230,7 @@ export default function NewPostScreen() {
                       onPress={() => setSelectedTag(active ? null : t.label)}
                       className={`rounded-full px-4 py-2 mr-2 ${active ? "bg-ink" : "bg-cream-soft"}`}
                     >
-                      <Text className={`font-bodyMedium text-xs ${active ? "text-on-accent" : "text-ink-soft"}`}>{t.label}</Text>
+                      <Text className={`font-bodyMedium text-xs ${active ? "text-on-accent" : "text-ink-soft"}`}>{localize(t.label, language)}</Text>
                     </Pressable>
                   );
                 })}
@@ -249,7 +250,7 @@ export default function NewPostScreen() {
                       onPress={() => setSelectedGroupId(active ? null : g.id)}
                       className={`rounded-full px-4 py-2 mr-2 ${active ? "bg-ink" : "bg-cream-soft"}`}
                     >
-                      <Text className={`font-bodyMedium text-xs ${active ? "text-on-accent" : "text-ink-soft"}`} numberOfLines={1}>{g.name}</Text>
+                      <Text className={`font-bodyMedium text-xs ${active ? "text-on-accent" : "text-ink-soft"}`} numberOfLines={1}>{localize(g.name, language)}</Text>
                     </Pressable>
                   );
                 })}

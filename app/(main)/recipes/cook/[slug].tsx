@@ -8,7 +8,7 @@ import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { haptics } from "@/lib/haptics";
 import { useRecipes } from "@/lib/recipes/useRecipes";
-import { findRecipe } from "@/lib/recipes/api";
+import { localizedRecipe } from "@/lib/recipes/api";
 import { ingredientLine } from "@/lib/recipes/catalog";
 
 /**
@@ -21,7 +21,7 @@ export default function CookMode() {
   const { t } = useTranslation();
   const c = useThemeColors();
   const index = useRecipes("all");
-  const recipe = useMemo(() => index.recipes.find((r) => r.slug === slug) ?? (slug ? findRecipe(String(slug)) : null), [index.recipes, slug]);
+  const recipe = useMemo(() => index.recipes.find((r) => r.slug === slug) ?? localizedRecipe(slug ? String(slug) : null), [index.recipes, slug]);
   // Faqja 0 = përbërësit; pastaj një faqe për çdo hap.
   const [page, setPage] = useState(0);
 

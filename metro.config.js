@@ -1,13 +1,11 @@
-const fs = require("fs");
 const path = require("path");
 const { getDefaultConfig } = require("expo/metro-config");
 const { withNativeWind } = require("nativewind/metro");
 
 const config = getDefaultConfig(__dirname);
 
-// Skedat në iPhone: react-native-tab-view përdor aty PagerView-in native, që në iOS është TabView i SwiftUI.
-// Ai ndalej mes dy skedave, i zhvendosur ~35 pt me bosh djathtas (Meti, 14 dhjetor), dhe s'rregullohej nga JS.
-// Në iOS përdoret pager-i JavaScript i vetë tab-view (si në web): faqet vendosen saktë me translateX.
+// Skedat në iPhone: PagerView-i native (TabView i SwiftUI) ndalej mes dy skedave, dhe pager-i JavaScript i tab-view
+// lëvizte faqen bashkë me rreshtat e recetave. Në iOS përdoret pager-i ynë mbi ScrollView-in native (18 dhjetor).
 const resolveDefault = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (
@@ -15,11 +13,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     /^\.\/Pager(\.js)?$/.test(moduleName) &&
     context.originModulePath.includes(`${path.sep}react-native-tab-view${path.sep}`)
   ) {
-    const dir = path.dirname(context.originModulePath);
-    for (const name of ["Pager.js", "Pager.tsx"]) {
-      const filePath = path.join(dir, name);
-      if (fs.existsSync(filePath)) return { type: "sourceFile", filePath };
-    }
+    return { type: "sourceFile", filePath: path.join(__dirname, "components", "navigation", "NativeScrollPager.tsx") };
   }
   return (resolveDefault ?? context.resolveRequest)(context, moduleName, platform);
 };

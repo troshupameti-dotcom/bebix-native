@@ -3,6 +3,7 @@ import { cachedRecipes, loadRecipes, recipesFor, type RecipeIndex } from "@/lib/
 import type { RecipeAudience } from "@/lib/recipes/types";
 import { useFoodBans, withoutBanned } from "@/lib/recipes/bans";
 import { childAllergens } from "@/lib/recipes/catalog";
+import { localizeRecipe, useContentLang } from "@/lib/i18n/content";
 import { useOptionalAppState } from "@/lib/state/AppStateContext";
 
 let loadedOnce = false;
@@ -58,9 +59,11 @@ export function useRecipes(
   const allergyText = [app?.state.profile.allergies, app?.state.baby.medicalInfo?.find((m) => m.key === "allergies")?.value].filter(Boolean).join(", ");
   const bannedAllergens = useMemo(() => [...new Set([...bans.allergens, ...childAllergens(allergyText)])], [bans.allergens, allergyText]);
 
+  const lang = useContentLang();
   const recipes = useMemo(
-    () => withoutBanned(audience === "all" ? index.recipes : recipesFor(index.recipes, audience), bannedAllergens, bans.foods),
-    [index.recipes, audience, bannedAllergens, bans.foods],
+    () =>
+      withoutBanned(audience === "all" ? index.recipes : recipesFor(index.recipes, audience), bannedAllergens, bans.foods).map((r) => localizeRecipe(r, lang)),
+    [index.recipes, audience, bannedAllergens, bans.foods, lang],
   );
   return { ...index, recipes, loading, refreshing, refresh };
 }

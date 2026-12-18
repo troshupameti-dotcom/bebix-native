@@ -25,7 +25,7 @@ const REPLY_TO = SHOP_EMAIL;
 // Njoftimet e porosive shkojnë te adresa e re; sekreti ADMIN_ALERT_EMAIL vlen vetëm kur s'është adresa e vjetër.
 const ADMIN_ENV = (Deno.env.get("ADMIN_ALERT_EMAIL") ?? "").trim();
 const ADMIN_TO = ADMIN_ENV && ADMIN_ENV.toLowerCase() !== "info.bebix@gmail.com" ? ADMIN_ENV : SHOP_EMAIL;
-const SITE = "https://www.bebix.store";
+const SITE = "https://troa-eu.com";
 
 type Lang = "sq" | "en";
 type Row = { id: number; kind: string; order_id: string; audience: "customer" | "admin"; to_email: string | null; dedupe_key: string | null };
@@ -184,7 +184,7 @@ function shell(title: string, body: string, lang: Lang): string {
         </table>
       </td></tr>
     </table>
-    <p style="font-size:12px;color:#857c71;margin:16px 0 0;">TROA · ${TX[lang].footer} · <a href="${SITE}" style="color:#857c71;">bebix.store</a></p>
+    <p style="font-size:12px;color:#857c71;margin:16px 0 0;">TROA · ${TX[lang].footer} · <a href="${SITE}" style="color:#857c71;">troa-eu.com</a></p>
   </td></tr></table></body></html>`;
 }
 

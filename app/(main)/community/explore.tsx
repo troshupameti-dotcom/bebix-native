@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { shadows } from "@/lib/shadows";
 import { BackButton } from "@/components/ui/BackButton";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { localize } from "@/lib/i18n/content";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { logWarn } from "@/lib/log";
 import { useSpecialties } from "@/lib/community/useSpecialties";
@@ -61,7 +62,7 @@ function ExpertRow({
 }
 
 function GroupRow({ group, onOpen, onToggleJoin }: { group: CommunityGroup; onOpen: () => void; onToggleJoin: () => void }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const bg = group.accent === "olive" ? "bg-olive-bg" : "bg-orange-bg";
   const fg = group.accent === "olive" ? "#6E7452" : "#C9702E";
   return (
@@ -70,7 +71,7 @@ function GroupRow({ group, onOpen, onToggleJoin }: { group: CommunityGroup; onOp
         <Icon name={group.icon} size={22} color={fg} />
       </View>
       <View className="flex-1">
-        <Text className="font-bodySemibold text-sm text-ink" numberOfLines={1}>{group.name}</Text>
+        <Text className="font-bodySemibold text-sm text-ink" numberOfLines={1}>{localize(group.name, language)}</Text>
         <Text className="font-body text-xs text-ink-faint">{t("cexp_members", { n: group.memberCount.toLocaleString() })}</Text>
       </View>
       <Pressable onPress={onToggleJoin} className={`px-3 py-1.5 rounded-full ${group.joined ? "bg-cream-soft" : "bg-olive"}`}>

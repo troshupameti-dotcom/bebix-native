@@ -19,7 +19,7 @@ export function authCallbackUrl(): string {
 }
 
 /** Faqja e webit që e kthen hyrjen te Expo Go (bebix-web/public/auth/app.html). */
-export const WEB_AUTH_RETURN = "https://www.bebix.store/auth/app.html";
+export const WEB_AUTH_RETURN = "https://troa-eu.com/auth/app.html";
 
 /**
  * Adresa që i jepet Supabase-it si `redirectTo` (Google, rivendosja e fjalëkalimit).

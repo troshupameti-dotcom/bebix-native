@@ -22,11 +22,13 @@ import { useCareAccess, useFoodTries } from "@/lib/recipes/foodTries";
 import { triedFoodsCount } from "@/lib/recipes/firstFoods";
 import { useMealPlan } from "@/lib/recipes/mealPlan";
 import { useFoodBans } from "@/lib/recipes/bans";
+import { suggestFor } from "@/lib/recipes/suggestions";
 import { isoDay, slotKey, weekDays, weekStartOf } from "@/lib/recipes/planner";
 import { useTones } from "@/lib/theme/tone";
 import {
   allergyConflicts,
   bandForMonths,
+  distinctRows,
   filterRecipes,
   recipeOfTheDay,
   RECIPE_AGE_BANDS,
@@ -46,6 +48,8 @@ const TIME_LABEL: Record<TimeFilter, TranslationKey> = { "15": "recipes_time_15"
 /** Alergjenët që dalin si "Pa [alergjen]" (ata që ka biblioteka). */
 const WITHOUT: Allergen[] = ["milk", "egg", "wheat", "fish", "peanut", "sesame"];
 const MAX_CONTENT = 1100;
+/** Sa receta ka më së shumti një rresht. */
+const ROW_MAX = 12;
 
 /**
  * Recetat: lart receta e ditës për fëmijën aktiv, sipas moshës dhe alergjive, që prindi të dijë menjëherë çfarë të
@@ -124,12 +128,28 @@ export default function RecipesLibrary() {
     [index.recipes, forAge, chosenBand, child.months, child.allergens]
   );
   const safe = (r: Recipe) => !allergyConflicts(r, child.allergens).length;
+  // E njëjta recetë s'del në dy rreshta: as kur është receta e ditës ose te sugjerimet. Të preferuarat dalin gjithmonë.
+  const suggested = useMemo(() => {
+    if (chosenBand !== undefined) return [];
+    const s = suggestFor({ recipes: index.recipes, foods, tries: visibleTries, months: child.months, allergens: child.allergens });
+    return [...s.familiar, ...s.oneNew.map((o) => o.recipe)].map((r) => r.slug);
+  }, [chosenBand, index.recipes, foods, visibleTries, child.months, child.allergens]);
+  const [quick, batch, kitchen, iron] = distinctRows(
+    [
+      forAge.filter((r) => r.prepMinutes + r.cookMinutes <= 15 && safe(r)),
+      forAge.filter((r) => r.freezerFriendly && safe(r)),
+      forAge.filter((r) => r.isAlbanian && safe(r)),
+      forAge.filter((r) => r.nutrients.includes("iron") && safe(r)),
+    ],
+    today ? [today.slug, ...suggested] : suggested,
+    ROW_MAX,
+  );
   const sections: { key: string; title: string; list: Recipe[] }[] = [
     { key: "fav", title: t("recipes_favorites"), list: favs.favorites.map((s) => bySlug.get(s)).filter((r): r is Recipe => !!r) },
-    { key: "quick", title: t("recipes_quick"), list: forAge.filter((r) => r.prepMinutes + r.cookMinutes <= 15 && safe(r)) },
-    { key: "batch", title: t("recipes_batch"), list: forAge.filter((r) => r.freezerFriendly && safe(r)) },
-    { key: "albanian", title: t("recipes_albanian_kitchen"), list: forAge.filter((r) => r.isAlbanian && safe(r)) },
-    { key: "iron", title: t("recipes_iron"), list: forAge.filter((r) => r.nutrients.includes("iron") && safe(r)) },
+    { key: "quick", title: t("recipes_quick"), list: quick },
+    { key: "batch", title: t("recipes_batch"), list: batch },
+    { key: "albanian", title: t("recipes_albanian_kitchen"), list: kitchen },
+    { key: "iron", title: t("recipes_iron"), list: iron },
   ].filter((s) => s.list.length > 0);
 
   const open = useCallback((slug: string) => {
@@ -339,7 +359,7 @@ export default function RecipesLibrary() {
             <View key={s.key}>
               <SectionTitle title={s.title} />
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={bleed} contentContainerStyle={{ paddingHorizontal: padH, gap: 14, paddingBottom: 6 }}>
-                {s.list.slice(0, 12).map((r) => (
+                {s.list.slice(0, ROW_MAX).map((r) => (
                   <RecipeCard key={r.slug} recipe={r} width={150} favorite={favoriteSet.has(r.slug)} conflict={!safe(r)} onPress={open} />
                 ))}
               </ScrollView>

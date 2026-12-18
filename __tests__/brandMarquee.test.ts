@@ -93,7 +93,7 @@ describe("logot në temën e errët", () => {
   const flat = (style: unknown) => Object.assign({}, ...([] as unknown[]).concat(style).filter(Boolean));
   const tileOf = (r: ReactTestRenderer, name: string) => r.root.findAll((n) => n.props.accessibilityLabel === name && typeof n.props.style === "function")[0];
   const imageOf = (r: ReactTestRenderer) => r.root.findAll((n) => n.props.source?.uri)[0];
-  const brand = (file: string, name: string) => ({ id: file, name, logoUrl: `https://www.bebix.store/brands/wide/${file}.png`, icon: "shop" }) as unknown as Brand;
+  const brand = (file: string, name: string) => ({ id: file, name, logoUrl: `https://troa-eu.com/brands/wide/${file}.png`, icon: "shop" }) as unknown as Brand;
 
   it("logot me ngjyra mbeten origjinale, pa pllakë", () => {
     mockDark = true;
