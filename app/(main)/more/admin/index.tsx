@@ -24,7 +24,7 @@ export default function AdminHome() {
   const router = useRouter();
   const theme = useAdminColors();
   const look = useAdminLook();
-  const { data, error, refreshing, pull } = useAdminData(fetchDashboard, []);
+  const { data, error, refreshing, pull } = useAdminData(fetchDashboard, [], "pasqyra");
 
   const go = (path: string, params?: Record<string, string>) => router.push({ pathname: path as never, params });
   const web = (path: string) => void WebBrowser.openBrowserAsync(`${WEB_BASE_URL}/admin${path}`).catch(() => {});

@@ -30,7 +30,7 @@ export default function AdminStories() {
   const [writing, setWriting] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const { data, error, refreshing, reload, pull } = useAdminData(() => fetchAdminStories(tab), [tab]);
+  const { data, error, refreshing, reload, pull } = useAdminData(() => fetchAdminStories(tab), [tab], "perralla");
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 

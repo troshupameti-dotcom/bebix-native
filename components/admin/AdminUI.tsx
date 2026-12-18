@@ -95,22 +95,33 @@ export function AdminScreen({
 /**
  * Ngarkimi i të dhënave të një ekrani: në hapje, sa herë kthehesh te ekrani, kur ndryshojnë filtrat (`deps`), dhe
  * me tërheqje poshtë. Gabimi i bazës shfaqet si tekst, jo si dritare.
+ *
+ * `cacheAs`: listat i mbajnë të dhënat e fundit në kujtesë, ndaj ekrani hapet menjëherë dhe rifreskohet në sfond.
+ * Formularët (produkti, receta, përralla) s'e përdorin: një kopje e vjetër do të mbishkruante ndryshimin e ri.
  */
-export function useAdminData<T>(loader: () => Promise<T>, deps: unknown[]) {
-  const [data, setData] = useState<T | null>(null);
+const remembered = new Map<string, unknown>();
+
+export function useAdminData<T>(loader: () => Promise<T>, deps: unknown[], cacheAs?: string) {
+  // Filtrat janë vlera të thjeshta (tekst, numra): një çelës i vetëm i ndjek të gjitha.
+  const key = JSON.stringify(deps);
+  const slot = cacheAs ? `${cacheAs}:${key}` : null;
+  const [data, setData] = useState<T | null>(() => (slot ? ((remembered.get(slot) as T | undefined) ?? null) : null));
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const latest = useRef(loader);
+  const latest = useRef({ loader, slot });
   useEffect(() => {
-    latest.current = loader;
+    latest.current = { loader, slot };
   });
   const run = useRef(0);
 
   const load = useCallback(async (pull = false) => {
     const id = ++run.current;
+    const { loader: read, slot: at } = latest.current;
     if (pull) setRefreshing(true);
+    else if (at && remembered.has(at)) setData(remembered.get(at) as T);
     try {
-      const next = await latest.current();
+      const next = await read();
+      if (at) remembered.set(at, next);
       if (id === run.current) {
         setData(next);
         setError(null);
@@ -122,8 +133,6 @@ export function useAdminData<T>(loader: () => Promise<T>, deps: unknown[]) {
     }
   }, []);
 
-  // Filtrat janë vlera të thjeshta (tekst, numra): një çelës i vetëm i ndjek të gjitha.
-  const key = JSON.stringify(deps);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useFocusEffect(useCallback(() => void load(), [load, key]));
 

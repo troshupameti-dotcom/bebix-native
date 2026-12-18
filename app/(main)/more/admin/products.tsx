@@ -27,7 +27,7 @@ export default function AdminProducts() {
   const [limit, setLimit] = useState(PRODUCTS_PAGE);
   // Ndryshimi duket menjëherë; nëse baza e refuzon, kthehet mbrapsht.
   const [override, setOverride] = useState<Record<string, boolean>>({});
-  const { data, error, refreshing, reload, pull } = useAdminData(() => fetchProducts({ filter, q, limit }), [filter, q, limit]);
+  const { data, error, refreshing, reload, pull } = useAdminData(() => fetchProducts({ filter, q, limit }), [filter, q, limit], "produkte");
 
   async function toggle(p: AdminProduct, next: boolean) {
     setOverride((o) => ({ ...o, [p.id]: next }));

@@ -20,7 +20,7 @@ const TABS: { key: RecipeTab; label: string }[] = [
 export default function AdminRecipes() {
   const router = useRouter();
   const [tab, setTab] = useState<RecipeTab>("published");
-  const { data, error, refreshing, pull } = useAdminData(() => fetchAdminRecipes(tab), [tab]);
+  const { data, error, refreshing, pull } = useAdminData(() => fetchAdminRecipes(tab), [tab], "receta");
 
   return (
     <AdminScreen title="Recetat" subtitle="Lexojini, ndryshojini dhe publikojini. Prindërit shohin vetëm të publikuarat." refreshing={refreshing} onRefresh={pull}>

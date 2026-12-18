@@ -19,7 +19,7 @@ export default function AdminReports() {
   const { data, error, refreshing, reload, pull } = useAdminData(async () => {
     const [community, ai] = await Promise.all([fetchReports(tab), fetchAiReports(tab)]);
     return { community, ai };
-  }, [tab]);
+  }, [tab], "raportime");
 
   function remove(g: ReportGroup) {
     const noun = g.kind === "post" ? "postimin" : "komentin";

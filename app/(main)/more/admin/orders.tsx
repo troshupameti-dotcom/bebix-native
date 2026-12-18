@@ -39,7 +39,7 @@ export default function AdminOrders() {
       fetchOrderGifts(res.orders.map((o) => o.id)),
     ]);
     return { ...res, meta, gifts };
-  }, [status, q, period, limit]);
+  }, [status, q, period, limit], "porosi");
 
   // Rifreskim i heshtur çdo 20 sekonda, vetëm kur ekrani shihet.
   useFocusEffect(

@@ -13,7 +13,7 @@ const TABS = [{ key: "", label: "Të gjithë" }, ...REVIEW_STATUS.map((s) => ({ 
 export default function AdminExperts() {
   const { showToast } = useToast();
   const [status, setStatus] = useState("pending");
-  const { data, error, refreshing, reload, pull } = useAdminData(() => fetchExperts(status), [status]);
+  const { data, error, refreshing, reload, pull } = useAdminData(() => fetchExperts(status), [status], "eksperte");
   // Aprovimi: reparti i propozuar nga aplikanti, që admini e konfirmon ose e ndryshon.
   const [approving, setApproving] = useState<ExpertApplication | null>(null);
   const [rejecting, setRejecting] = useState<ExpertApplication | null>(null);

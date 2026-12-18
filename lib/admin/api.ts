@@ -143,19 +143,26 @@ export async function fetchOrders(opts: { status: string; q: string; period: Per
   if (opts.status) query = query.eq("status", opts.status);
   if (search) query = query.or(search);
   if (range) query = query.gte("created_at", range.from.toISOString()).lt("created_at", range.to.toISOString());
-  const { data, count, error } = await query.order("created_at", { ascending: false }).range(0, opts.limit - 1);
-  fail(error);
-
   // Përmbledhja e periudhës, pavarësisht nga statusi i zgjedhur.
-  let summary: OrdersSummary | null = null;
-  if (range) {
+  const periodRows = async () => {
+    if (!range) return null;
     let sq = supabase
       .from("orders")
       .select("total_price, status, payment_method, payment_status")
       .gte("created_at", range.from.toISOString())
       .lt("created_at", range.to.toISOString());
     if (search) sq = sq.or(search);
-    const { data: all } = await sq.limit(5000);
+    return (await sq.limit(5000)).data;
+  };
+  // Lista dhe përmbledhja lexohen njëkohësisht, jo njëra pas tjetrës.
+  const [{ data, count, error }, all] = await Promise.all([
+    query.order("created_at", { ascending: false }).range(0, opts.limit - 1),
+    periodRows(),
+  ]);
+  fail(error);
+
+  let summary: OrdersSummary | null = null;
+  if (range) {
     const rows = (all ?? []) as { total_price: number | string; status: string; payment_method?: string | null; payment_status?: string | null }[];
     const live = rows.filter((r) => r.status !== "cancelled");
     summary = {
