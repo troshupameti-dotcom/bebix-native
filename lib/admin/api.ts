@@ -1,7 +1,8 @@
 import { FunctionsFetchError, FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
 import { mapOrder, type MyOrder } from "@/lib/shop/orders";
-import { periodRange, type PeriodKey } from "@/lib/admin/labels";
+import { periodRange, ymd, type PeriodKey } from "@/lib/admin/labels";
+import { buildInsights, toSlices, type InsightOrder, type Insights, type Slice } from "@/lib/admin/insights";
 import { readingMinutes } from "@/lib/stories/catalog";
 import { toRecipe } from "@/lib/recipes/api";
 import type { Recipe } from "@/lib/recipes/types";
@@ -34,21 +35,65 @@ export type Dashboard = {
   /** Përralla nga Claude që presin aprovimin. */
   storyDrafts: number;
   top: { id: string; name: string; units: number; revenue: number }[];
+  products: number;
+  brands: number;
+  experts: number;
+  lowStock: number;
+  insights: Insights;
+  /** Artikujt më të shitur sipas copëve: 5 të parët dhe "Të tjera". */
+  units: Slice[];
+  activity: Activity[];
+  /** Porositë s'u lexuan: shifrat e muajit dhe grafikët s'janë të plotë. */
+  ordersError: string | null;
 };
 
+export type Activity = { id: string; type: string; title: string; body: string | null; at: string };
+
+/** Njoftimet që baza ua shkruan adminëve (porosi e re, stok i ulët), nga më e reja. */
+async function fetchActivity(limit: number): Promise<Activity[]> {
+  const { data } = await supabase.from("admin_notifications").select("id, type, title, body, created_at").order("created_at", { ascending: false }).limit(limit);
+  return ((data ?? []) as { id: string; type: string; title: string | null; body: string | null; created_at: string }[]).map((a) => ({ id: a.id, type: a.type, title: a.title ?? a.type, body: a.body, at: a.created_at }));
+}
+
+/** Baza kthen deri në 1000 rreshta për kërkesë: porositë lexohen me faqe, deri në 10 000. */
+async function fetchInsightOrders(): Promise<{ rows: InsightOrder[]; error: string | null }> {
+  const PAGE = 1000;
+  const rows: InsightOrder[] = [];
+  for (let from = 0; from < 10 * PAGE; from += PAGE) {
+    const { data, error } = await supabase.from("orders").select("created_at, status, total_price, full_name, phone, user_id").order("created_at", { ascending: false }).range(from, from + PAGE - 1);
+    if (error) return { rows, error: error.message };
+    rows.push(...((data ?? []) as InsightOrder[]));
+    if ((data?.length ?? 0) < PAGE) break;
+  }
+  return { rows, error: null };
+}
+
 export async function fetchDashboard(): Promise<Dashboard> {
-  const [summary, top, experts, reports, aiReports, drafts] = await Promise.all([
+  const countOf = (table: string) => supabase.from(table).select("id", { count: "exact", head: true });
+  const [summary, top, experts, reports, aiReports, drafts, products, brands, verified, lowStock, orders, activity] = await Promise.all([
     supabase.from("admin_sales_summary").select("*").maybeSingle(),
-    supabase.from("admin_top_products").select("*").order("revenue", { ascending: false }).limit(8),
+    supabase.from("admin_top_products").select("*").order("units", { ascending: false }).limit(200),
     supabase.from("expert_applications").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("community_reports").select("id", { count: "exact", head: true }).eq("status", "open"),
     // Pa migrimin e AI-së tabela mungon: numri del 0.
     supabase.from("ai_reports").select("id", { count: "exact", head: true }).eq("status", "open"),
     // Pa migrimin e përrallave tabela mungon: numri del 0.
     supabase.from("stories").select("id", { count: "exact", head: true }).eq("status", "draft"),
+    countOf("products").eq("is_active", true),
+    countOf("brands"),
+    countOf("community_experts"),
+    countOf("products").eq("is_active", true).lte("stock", 5),
+    fetchInsightOrders(),
+    fetchActivity(5),
   ]);
   fail(summary.error);
   const s = (summary.data ?? {}) as Record<string, unknown>;
+  const sold = ((top.data ?? []) as Record<string, unknown>[]).map((r) => ({
+    id: String(r.product_id),
+    name: String(r.product_name ?? "—"),
+    units: num(r.units),
+    revenue: num(r.revenue),
+  }));
   return {
     revenue30: num(s.revenue_30d),
     revenuePrev30: num(s.revenue_prev_30d),
@@ -61,12 +106,15 @@ export async function fetchDashboard(): Promise<Dashboard> {
     pendingExperts: experts.count ?? 0,
     openReports: (reports.count ?? 0) + (aiReports.error ? 0 : aiReports.count ?? 0),
     storyDrafts: drafts.error ? 0 : drafts.count ?? 0,
-    top: ((top.data ?? []) as Record<string, unknown>[]).map((r) => ({
-      id: String(r.product_id),
-      name: String(r.product_name ?? "—"),
-      units: num(r.units),
-      revenue: num(r.revenue),
-    })),
+    top: sold.slice().sort((a, b) => b.revenue - a.revenue).slice(0, 8),
+    products: products.count ?? 0,
+    brands: brands.count ?? 0,
+    experts: verified.count ?? 0,
+    lowStock: lowStock.count ?? 0,
+    insights: buildInsights(orders.rows, ymd(new Date()), (iso) => ymd(new Date(iso))),
+    units: toSlices(sold.map((r) => ({ name: r.name, value: r.units }))),
+    activity,
+    ordersError: orders.error,
   };
 }
 

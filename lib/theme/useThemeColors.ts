@@ -1,8 +1,12 @@
+import { createContext, useContext } from "react";
 import { useColorScheme } from "nativewind";
 import palette from "@/theme/palette";
 
 export type ThemeToken = keyof typeof palette.light;
 export type ThemeColors = Record<ThemeToken, string> & { isDark: boolean };
+
+/** Një pjesë e app-it me ngjyra të veta (paneli i adminit): komponentët e përbashkët brenda saj i marrin prej këtu. */
+export const ThemeOverride = createContext<ThemeColors | null>(null);
 
 /**
  * Ngjyrat e temës aktuale si hex, për vendet ku React Native s'pranon
@@ -11,6 +15,8 @@ export type ThemeColors = Record<ThemeToken, string> & { isDark: boolean };
  */
 export function useThemeColors(): ThemeColors {
   const { colorScheme } = useColorScheme();
+  const override = useContext(ThemeOverride);
+  if (override) return override;
   const isDark = colorScheme === "dark";
   return { ...(isDark ? palette.dark : palette.light), isDark } as ThemeColors;
 }

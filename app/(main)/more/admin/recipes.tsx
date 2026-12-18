@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { AdminScreen, Chips, Empty, ErrorNote, Loading, Pill, useAdminData } from "@/components/admin/AdminUI";
 import { RecipeCover } from "@/components/recipes/RecipeParts";
 import { fetchAdminRecipes, type AdminRecipe, type RecipeTab } from "@/lib/admin/api";
+import { useAdminLook } from "@/lib/admin/themeStore";
 import { dateOnly, TONES } from "@/lib/admin/labels";
 
 const TABS: { key: RecipeTab; label: string }[] = [
@@ -39,8 +40,9 @@ export default function AdminRecipes() {
 
 function RecipeItem({ recipe, onPress }: { recipe: AdminRecipe; onPress: () => void }) {
   const age = recipe.ageMinMonths >= 24 ? `${recipe.ageMinMonths / 12} vjeç+` : `${recipe.ageMinMonths} muaj+`;
+  const look = useAdminLook();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={recipe.title} className="mb-3 flex-row gap-4 rounded-2xl border border-cream-line bg-surface p-3.5 active:opacity-80">
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={recipe.title} className="mb-3 flex-row gap-4 p-3.5 active:opacity-80" style={look.card}>
       <RecipeCover recipe={recipe} style={{ width: 66, height: 66 }} radius={14} />
       <View className="flex-1">
         <Text className="font-bodySemibold text-[15px] text-ink" numberOfLines={2}>

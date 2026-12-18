@@ -6,7 +6,7 @@ import { FormField } from "@/components/baby/FormField";
 import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
 import { goBackOr } from "@/components/ui/BackButton";
 import { useToast } from "@/lib/toast/ToastContext";
-import { useThemeColors } from "@/lib/theme/useThemeColors";
+import { useAdminColors } from "@/lib/admin/themeStore";
 import { AdminScreen, Btn, Card, Empty, ErrorNote, Loading, OptionSheet, runAction, useAdminData } from "@/components/admin/AdminUI";
 import { fetchProductForEdit, saveProduct, validateProduct, type EditableProduct, type SubChoice } from "@/lib/admin/api";
 import { BADGES, optionOf, type Option } from "@/lib/admin/labels";
@@ -40,7 +40,7 @@ function ProductForm({
   categories: { id: string; label: string }[];
   subcategories: SubChoice[];
 }) {
-  const theme = useThemeColors();
+  const theme = useAdminColors();
   const { showToast } = useToast();
   const [v, setV] = useState(initial);
   const [sheet, setSheet] = useState<Sheet>(null);

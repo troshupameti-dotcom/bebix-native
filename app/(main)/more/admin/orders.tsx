@@ -3,9 +3,9 @@ import { Image, Linking, Pressable, Text, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Gift, MapPin, Phone } from "lucide-react-native";
 import {
-  AdminScreen, Btn, Card, Chips, Empty, ErrorNote, Loading, OptionSheet, Pill, SearchField, confirm, runAction, useAdminData, useDebounced,
+  AdminScreen, Btn, Card, Chips, Empty, ErrorNote, Loading, OptionSheet, Panel, Pill, SearchField, confirm, runAction, useAdminData, useDebounced,
 } from "@/components/admin/AdminUI";
-import { useThemeColors } from "@/lib/theme/useThemeColors";
+import { useAdminColors } from "@/lib/admin/themeStore";
 import { PhotoViewer } from "@/components/ui/PhotoViewer";
 import { ORDERS_PAGE, fetchOrderGifts, fetchOrderItemMeta, fetchOrders, setGiftPacked, setOrderStatus, setPaymentStatus, type AdminOrder } from "@/lib/admin/api";
 import {
@@ -19,7 +19,7 @@ const STATUS_TABS = [{ key: "", label: "Çdo status" }, ...ORDER_STATUS.map((s) 
  * dhe me email, si nga paneli i webit. Lista rifreskohet vetë çdo 20 sekonda kur ekrani është i hapur.
  */
 export default function AdminOrders() {
-  const theme = useThemeColors();
+  const theme = useAdminColors();
   const params = useLocalSearchParams<{ status?: string }>();
   const initialStatus = STATUS_TABS.some((t) => t.key === params.status) ? (params.status ?? "") : "";
   const [status, setStatus] = useState(initialStatus);
@@ -128,10 +128,10 @@ export default function AdminOrders() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <View className="flex-1 rounded-2xl border border-cream-line bg-surface px-2.5 py-2.5">
+    <Panel className="flex-1 px-2.5 py-2.5">
       <Text className="font-body text-[11px] text-ink-faint" numberOfLines={1}>{label}</Text>
       <Text className="mt-0.5 font-bodySemibold text-[15px] text-ink" numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
-    </View>
+    </Panel>
   );
 }
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Image, Linking, Pressable, Text, View } from "react-native";
 import { useToast } from "@/lib/toast/ToastContext";
 import {
-  AdminScreen, Btn, Card, Chips, Empty, ErrorNote, Loading, OptionSheet, Pill, SectionTitle, TextSheet, confirm, runAction, useAdminData,
+  AdminScreen, Btn, Card, Chips, Empty, ErrorNote, Loading, OptionSheet, Panel, Pill, SectionTitle, TextSheet, confirm, runAction, useAdminData,
 } from "@/components/admin/AdminUI";
 import { approveExpert, fetchExperts, rejectExpert, removeExpert, setExpertDepartment, type Department, type ExpertApplication } from "@/lib/admin/api";
 import { REVIEW_STATUS, dateOnly, optionOf, type Option } from "@/lib/admin/labels";
@@ -88,7 +88,7 @@ export default function AdminExperts() {
           <SectionTitle>Ekspertët e verifikuar ({data.experts.length})</SectionTitle>
           {data.experts.length === 0 ? <Empty title="Ende s'ka ekspertë të verifikuar." /> : null}
           {data.experts.length ? (
-            <View className="overflow-hidden rounded-2xl border border-cream-line bg-surface">
+            <Panel className="overflow-hidden">
               {data.experts.map((e, i) => (
                 <View key={e.id} className={`px-4 py-3 ${i < data.experts.length - 1 ? "border-b border-cream-line" : ""}`}>
                   <Text className="font-bodyMedium text-sm text-ink">{e.name}</Text>
@@ -114,7 +114,7 @@ export default function AdminExperts() {
                   </View>
                 </View>
               ))}
-            </View>
+            </Panel>
           ) : null}
         </>
       ) : null}

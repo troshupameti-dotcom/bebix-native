@@ -1,20 +1,38 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Text, TextInput, View, type ViewProps } from "react-native";
+import { vars } from "nativewind";
+import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 import { Check, ChevronDown, Lock, Search } from "lucide-react-native";
 import { BackButton } from "@/components/ui/BackButton";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { KeyboardScrollView } from "@/lib/ui/keyboard";
-import { useThemeColors } from "@/lib/theme/useThemeColors";
+import { AdminBackdrop } from "@/components/admin/AdminBackdrop";
+import { backgroundOf } from "@/lib/admin/theme";
+import { loadAdminTheme, useAdminColors, useAdminLook, useAdminTheme } from "@/lib/admin/themeStore";
+import { ThemeOverride, type ThemeColors } from "@/lib/theme/useThemeColors";
+import { cssVar, toRgbChannels } from "@/theme/palette";
 import { useIsAdmin } from "@/lib/admin/access";
 import { haptics } from "@/lib/haptics";
 import { TONES, type Option, type Tone } from "@/lib/admin/labels";
 
 /**
- * Pjesët e përbashkëta të panelit të adminit: e njëjta pamje e sheshtë si pjesa tjetër e app-it (kartela me vijë të
- * hollë, pa hije), kokë me "mbrapa", rifreskim me tërheqje poshtë dhe mbrojtje: pa rolin admin ekrani s'hapet.
+ * Pjesët e përbashkëta të panelit të adminit: ngjyrat, sfondi dhe kartelat prej xhami vijnë nga Cilësimet e panelit
+ * (lib/admin/themeStore.ts), të njëjta me web-in; kokë me "mbrapa", rifreskim me tërheqje poshtë dhe mbrojtje: pa rolin admin ekrani s'hapet.
  */
+
+/** Ngjyrat e panelit si variabla, që klasat (`text-ink`, `border-cream-line`…) brenda tij t'i ndjekin. */
+function themeVars(c: ThemeColors) {
+  const { isDark: _, ...tokens } = c;
+  return vars(Object.fromEntries(Object.entries(tokens).map(([name, hex]) => [cssVar(name), toRgbChannels(hex)])));
+}
+
+/** Kartela prej xhami e panelit. */
+export function Panel({ style, ...rest }: ViewProps & { className?: string }) {
+  const { card } = useAdminLook();
+  return <View {...rest} style={[card, style]} />;
+}
 
 export function AdminScreen({
   title,
@@ -31,15 +49,24 @@ export function AdminScreen({
   onRefresh?: () => void;
   fallback?: string;
 }) {
-  const theme = useThemeColors();
+  const theme = useAdminColors();
   const admin = useIsAdmin();
+  const bg = backgroundOf(useAdminTheme());
+  // Vetëm admini e ka këtë pamje; rilexohet kur kthehesh, se mund të jetë ndryshuar te web-i.
+  useFocusEffect(useCallback(() => void (admin && loadAdminTheme()), [admin]));
+  // Mbi foto teksti i lirë (titujt) ka nevojë për pak hije.
+  const lift = bg.photo ? { textShadowColor: "rgba(0, 0, 0, 0.55)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 } : undefined;
   return (
-    <SafeAreaView className="flex-1 bg-cream" edges={["top"]}>
+    <ThemeOverride.Provider value={theme}>
+    <StatusBar style={theme.isDark ? "light" : "dark"} />
+    <View className="flex-1" style={themeVars(theme)}>
+    <AdminBackdrop bg={bg} />
+    <SafeAreaView className="flex-1" edges={["top"]}>
       <View className="flex-row items-center px-4 pb-2 pt-2">
         <BackButton fallback={fallback as never} className="mr-3" />
         <View className="flex-1">
-          <Text className="font-display text-2xl text-ink" numberOfLines={1}>{title}</Text>
-          {subtitle ? <Text className="mt-0.5 font-body text-xs text-ink-soft" numberOfLines={2}>{subtitle}</Text> : null}
+          <Text className="font-display text-2xl text-ink" style={lift} numberOfLines={1}>{title}</Text>
+          {subtitle ? <Text className="mt-0.5 font-body text-xs text-ink-soft" style={lift} numberOfLines={2}>{subtitle}</Text> : null}
         </View>
       </View>
       {admin === null ? (
@@ -60,6 +87,8 @@ export function AdminScreen({
         </KeyboardScrollView>
       )}
     </SafeAreaView>
+    </View>
+    </ThemeOverride.Provider>
   );
 }
 
@@ -125,19 +154,20 @@ export async function runAction(action: () => Promise<void>, after?: () => void)
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <View className={`mb-3 rounded-2xl border border-cream-line bg-surface p-4 ${className}`}>{children}</View>;
+  return <Panel className={`mb-3 p-4 ${className}`}>{children}</Panel>;
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
-  return <Text className="mb-2 mt-4 px-1 font-bodySemibold text-[15px] text-ink">{children}</Text>;
+  const photo = backgroundOf(useAdminTheme()).photo;
+  return <Text className="mb-2 mt-4 px-1 font-bodySemibold text-[15px] text-ink" style={photo ? { textShadowColor: "rgba(0, 0, 0, 0.55)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 } : undefined}>{children}</Text>;
 }
 
 export function Empty({ title, body }: { title: string; body?: string }) {
   return (
-    <View className="items-center rounded-2xl border border-cream-line bg-surface px-6 py-10">
+    <Panel className="items-center px-6 py-10">
       <Text className="text-center font-bodySemibold text-sm text-ink">{title}</Text>
       {body ? <Text className="mt-1 text-center font-body text-xs text-ink-soft">{body}</Text> : null}
-    </View>
+    </Panel>
   );
 }
 
@@ -151,12 +181,13 @@ export function ErrorNote({ message }: { message: string | null }) {
 }
 
 export function Loading() {
-  const theme = useThemeColors();
+  const theme = useAdminColors();
   return <ActivityIndicator className="my-10" color={theme.olive} />;
 }
 
 /** Filtrat si kapsula, në një rresht që rrëshqet anash. */
 export function Chips<K extends string>({ items, value, onChange }: { items: { key: K; label: string; count?: number }[]; value: K; onChange: (key: K) => void }) {
+  const look = useAdminLook();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 mb-3" contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
       {items.map((item) => {
@@ -170,9 +201,10 @@ export function Chips<K extends string>({ items, value, onChange }: { items: { k
             }}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
-            className={`rounded-full border px-4 py-2 ${on ? "border-ink bg-ink" : "border-cream-line bg-surface"}`}
+            className={`rounded-full border px-4 py-2 ${on ? "border-transparent" : "border-cream-line bg-surface"}`}
+            style={on ? look.button : undefined}
           >
-            <Text className={`font-bodyMedium text-[13px] ${on ? "text-cream" : "text-ink"}`}>
+            <Text className={`font-bodyMedium text-[13px] ${on ? "" : "text-ink"}`} style={on ? { color: look.onAccent } : undefined}>
               {item.label}
               {item.count ? ` · ${item.count}` : ""}
             </Text>
@@ -215,9 +247,10 @@ export function Btn({
   disabled?: boolean;
   small?: boolean;
 }) {
-  const theme = useThemeColors();
+  const theme = useAdminColors();
+  const look = useAdminLook();
   const off = busy || disabled;
-  const shape = kind === "primary" ? "bg-ink" : kind === "danger" ? "" : "border border-cream-line bg-surface";
+  const shape = kind === "primary" ? "" : kind === "danger" ? "" : "border border-cream-line bg-surface";
   return (
     <Pressable
       onPress={onPress}
@@ -225,12 +258,12 @@ export function Btn({
       accessibilityRole="button"
       accessibilityState={{ disabled: off }}
       className={`items-center justify-center rounded-full ${small ? "px-4 py-2" : "px-5 py-3"} ${shape}`}
-      style={[kind === "danger" ? { backgroundColor: TONES.red.fg } : null, { opacity: off ? 0.5 : 1 }]}
+      style={[kind === "danger" ? { backgroundColor: TONES.red.fg } : kind === "primary" ? look.button : null, { opacity: off ? 0.5 : 1 }]}
     >
       {busy ? (
-        <ActivityIndicator size="small" color={kind === "light" ? theme.ink : theme.cream} />
+        <ActivityIndicator size="small" color={kind === "light" ? theme.ink : kind === "danger" ? "#FFFFFF" : look.onAccent} />
       ) : (
-        <Text className={`font-bodySemibold ${small ? "text-[13px]" : "text-sm"} ${kind === "light" ? "text-ink" : kind === "danger" ? "text-white" : "text-cream"}`}>
+        <Text className={`font-bodySemibold ${small ? "text-[13px]" : "text-sm"} ${kind === "light" ? "text-ink" : kind === "danger" ? "text-white" : ""}`} style={kind === "primary" ? { color: look.onAccent } : undefined}>
           {label}
         </Text>
       )}
@@ -238,17 +271,18 @@ export function Btn({
   );
 }
 
-export function Kpi({ label, value, delta, warn, onPress }: { label: string; value: string; delta?: string | null; warn?: boolean; onPress?: () => void }) {
+export function Kpi({ label, value, delta, versus = "kundrejt 30 ditëve para", warn, onPress }: { label: string; value: string; delta?: string | null; versus?: string; warn?: boolean; onPress?: () => void }) {
+  const look = useAdminLook();
   const body = (
-    <View className="flex-1 rounded-2xl border border-cream-line bg-surface p-3.5" style={warn ? { borderColor: TONES.orange.fg } : undefined}>
-      <Text className="font-body text-xs text-ink-faint" numberOfLines={1}>{label}</Text>
+    <Panel className="flex-1 p-3.5" style={warn ? { borderColor: look.orange } : undefined}>
+      <Text className="font-body text-xs text-ink-soft" numberOfLines={1}>{label}</Text>
       <Text className="mt-1 font-display text-xl text-ink" numberOfLines={1}>{value}</Text>
       {delta ? (
-        <Text className="mt-0.5 font-bodyMedium text-[11px]" style={{ color: delta.startsWith("-") ? TONES.red.fg : TONES.green.fg }}>
-          {delta} kundrejt 30 ditëve para
+        <Text className="mt-0.5 font-bodyMedium text-[11px]" style={{ color: delta.startsWith("-") ? look.bad : delta === "0%" ? look.inkFaint : look.good }}>
+          {delta === "0%" ? "Njësoj" : delta} {versus}
         </Text>
       ) : null}
-    </View>
+    </Panel>
   );
   if (!onPress) return body;
   return (
@@ -259,7 +293,7 @@ export function Kpi({ label, value, delta, warn, onPress }: { label: string; val
 }
 
 export function SearchField({ value, onChangeText, placeholder }: { value: string; onChangeText: (v: string) => void; placeholder: string }) {
-  const theme = useThemeColors();
+  const theme = useAdminColors();
   return (
     <View className="mb-3 flex-row items-center rounded-full border border-cream-line bg-surface px-4">
       <Search size={16} color={theme.inkFaint} strokeWidth={2} />
@@ -295,7 +329,7 @@ export function OptionSheet({
   /** Edhe prekja e vlerës së shënuar thërret `onPick` (p.sh. konfirmimi i repartit të propozuar). */
   pickSelected?: boolean;
 }) {
-  const theme = useThemeColors();
+  const theme = useAdminColors();
   return (
     <BottomSheet visible={visible} onClose={onClose}>
       <Text className="mb-2 font-bodySemibold text-base text-ink">{title}</Text>
@@ -343,7 +377,7 @@ export function TextSheet({
   onConfirm: (text: string) => Promise<void> | void;
   onClose: () => void;
 }) {
-  const theme = useThemeColors();
+  const theme = useAdminColors();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const ready = text.trim().length >= minLength;

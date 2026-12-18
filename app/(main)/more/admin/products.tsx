@@ -4,8 +4,8 @@ import { useRouter } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
 import { useToast } from "@/lib/toast/ToastContext";
-import { useThemeColors } from "@/lib/theme/useThemeColors";
-import { AdminScreen, Btn, Chips, Empty, ErrorNote, Loading, Pill, SearchField, runAction, useAdminData, useDebounced } from "@/components/admin/AdminUI";
+import { useAdminColors } from "@/lib/admin/themeStore";
+import { AdminScreen, Btn, Chips, Empty, ErrorNote, Loading, Panel, Pill, SearchField, runAction, useAdminData, useDebounced } from "@/components/admin/AdminUI";
 import { PRODUCTS_PAGE, fetchProducts, setProductActive, type AdminProduct, type ProductFilter } from "@/lib/admin/api";
 import { TONES, eur } from "@/lib/admin/labels";
 
@@ -19,7 +19,7 @@ const FILTERS: { key: ProductFilter; label: string }[] = [
 /** Produktet: shfaq ose fshih në dyqan me një prekje; prekja e rreshtit hap ndryshimin e të dhënave. */
 export default function AdminProducts() {
   const router = useRouter();
-  const theme = useThemeColors();
+  const theme = useAdminColors();
   const { showToast } = useToast();
   const [filter, setFilter] = useState<ProductFilter>("");
   const [query, setQuery] = useState("");
@@ -48,7 +48,7 @@ export default function AdminProducts() {
       {data && rows.length === 0 ? <Empty title="Asnjë produkt nuk përputhet." body="Provo një filtër tjetër." /> : null}
 
       {rows.length ? (
-        <View className="overflow-hidden rounded-2xl border border-cream-line bg-surface">
+        <Panel className="overflow-hidden">
           {rows.map((p, i) => {
             const active = override[p.id] ?? p.active;
             return (
@@ -81,7 +81,7 @@ export default function AdminProducts() {
               </Pressable>
             );
           })}
-        </View>
+        </Panel>
       ) : null}
 
       {data && rows.length < data.total ? (

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useToast } from "@/lib/toast/ToastContext";
-import { useThemeColors } from "@/lib/theme/useThemeColors";
+import { useAdminColors } from "@/lib/admin/themeStore";
 import { AdminScreen, Btn, Card, ErrorNote, Loading, Pill, confirm, runAction, useAdminData } from "@/components/admin/AdminUI";
 import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
 import { AllergenBadges, RecipeCover } from "@/components/recipes/RecipeParts";
@@ -30,7 +30,7 @@ type Draft = { title: string; summary: string; steps: string; chokingNote: strin
 export default function AdminRecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const theme = useThemeColors();
+  const theme = useAdminColors();
   const { showToast } = useToast();
   const { data: recipe, error, refreshing, reload, pull } = useAdminData(() => fetchAdminRecipe(String(id ?? "")), [id]);
   const [editing, setEditing] = useState<Draft | null>(null);
@@ -176,7 +176,7 @@ export default function AdminRecipeScreen() {
 }
 
 function Field({ label, value, onChange, max, multiline = false, tall = false }: { label: string; value: string; onChange: (v: string) => void; max?: number; multiline?: boolean; tall?: boolean }) {
-  const theme = useThemeColors();
+  const theme = useAdminColors();
   return (
     <View className="mb-3">
       <Text className="mb-1.5 font-bodyMedium text-[13px] text-ink-soft">{label}</Text>

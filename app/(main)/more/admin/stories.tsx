@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Sparkles } from "lucide-react-native";
 import { useToast } from "@/lib/toast/ToastContext";
-import { useThemeColors } from "@/lib/theme/useThemeColors";
+import { useAdminColors, useAdminLook } from "@/lib/admin/themeStore";
 import { AdminScreen, Btn, Card, Chips, Empty, ErrorNote, Loading, Pill, runAction, useAdminData } from "@/components/admin/AdminUI";
 import { StoryBookCover } from "@/components/stories/StoryBookCover";
 import { fetchAdminStories, requestStoryDraft, type AdminStory, type StoryTab } from "@/lib/admin/api";
@@ -23,7 +23,7 @@ const REFRESH_AFTER_MS = [60_000, 120_000, 180_000];
  */
 export default function AdminStories() {
   const router = useRouter();
-  const theme = useThemeColors();
+  const theme = useAdminColors();
   const { showToast } = useToast();
   const [tab, setTab] = useState<StoryTab>("draft");
   const [idea, setIdea] = useState("");
@@ -96,8 +96,9 @@ export default function AdminStories() {
 }
 
 function StoryItem({ story, onPress }: { story: AdminStory; onPress: () => void }) {
+  const look = useAdminLook();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={story.title} className="mb-3 flex-row gap-4 rounded-2xl border border-cream-line bg-surface p-3.5 active:opacity-80">
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={story.title} className="mb-3 flex-row gap-4 p-3.5 active:opacity-80" style={look.card}>
       <StoryBookCover story={story} width={66} showTitle={false} />
       <View className="flex-1">
         <Text className="font-bodySemibold text-[15px] text-ink" numberOfLines={2}>
