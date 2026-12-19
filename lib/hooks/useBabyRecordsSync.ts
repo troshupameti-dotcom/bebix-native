@@ -12,7 +12,9 @@ import { clearChildrenStore, getChildrenState, setChildrenState } from "@/lib/ch
 import { registerChildSwitchRunner, takeChildSwitch } from "@/lib/children/switchRequest";
 import { parseDate } from "@/lib/age/engine";
 import { claimDataOwner, claimLocalData } from "@/lib/auth/localDataOwner";
+import { setLocalReminder } from "@/lib/notifications";
 import { clearPregnancyTools } from "@/lib/parent/pregnancyTools";
+import { VISIT_REMINDER_DAY, VISIT_REMINDER_HOURS } from "@/lib/parent/doctorVisit";
 import { resolveDataOwnerId, resolveDataOwnerIdStrict } from "@/lib/baby/household";
 import { registerSyncRequest, resetSyncStatus, setSyncPhase } from "@/lib/baby/syncStatus";
 import { supabase } from "@/lib/supabase/client";
@@ -204,6 +206,9 @@ export function useBabyRecordsSync(isAuthenticated: boolean) {
         await clearChildrenStore();
         await clearChildSnapshots();
         await clearPregnancyTools();
+        // Kujtesat e vizitës te mjeku ishin të llogarisë që doli.
+        await setLocalReminder(VISIT_REMINDER_DAY, null);
+        await setLocalReminder(VISIT_REMINDER_HOURS, null);
         if (cancelled) return;
         reset.current();
         queued.current = false;

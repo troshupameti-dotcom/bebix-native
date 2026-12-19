@@ -15,6 +15,7 @@ import { buildFirstYearBook, buildFirstYearBookHtml } from "@/lib/firstYearBook"
 import { isLocalFileUri, signedUrlForMoment } from "@/lib/baby/momentPhotos";
 import { File, Paths } from "expo-file-system";
 import type { Moment } from "@/lib/state/babyTypes";
+import { csvEscape } from "@/lib/csv";
 
 type ExportRow = { kind: string; date: string; title: string; details: string };
 
@@ -62,14 +63,16 @@ export function buildExportRows(b: BabyModuleState): ExportRow[] {
   active(b.moments).forEach((e) =>
     rows.push({ kind: "Moment", date: e.date, title: e.title || e.type, details: [e.description, e.tags.join(", ")].filter(Boolean).join(" | ") })
   );
-  active(b.timeline).forEach((e) => rows.push({ kind: "Event", date: e.date, title: e.title, details: e.note }));
+  active(b.timeline).forEach((e) =>
+    rows.push({
+      kind: e.activity ? "Activity" : "Event",
+      date: e.date,
+      title: e.title,
+      details: [e.activity?.durationMin ? `${e.activity.durationMin}min` : null, e.activity?.amountMl ? `${e.activity.amountMl}ml` : null, e.note].filter(Boolean).join(" | "),
+    })
+  );
 
   return rows.sort((a, c) => new Date(c.date).getTime() - new Date(a.date).getTime());
-}
-
-function csvEscape(v: string): string {
-  if (v.includes(",") || v.includes('"') || v.includes("\n")) return `"${v.replace(/"/g, '""')}"`;
-  return v;
 }
 
 async function shareFile(uri: string, mimeType: string) {

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useRef, useState, ReactNode } from "react";
-import { View, Text, Pressable } from "react-native";
+import { AccessibilityInfo, View, Text, Pressable } from "react-native";
 import { MotiView, AnimatePresence } from "moti";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
@@ -13,6 +13,8 @@ type ToastContextValue = {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const AUTO_DISMISS_MS = 4000;
+/** "Rikthe" kërkon kohë për ta lexuar dhe për ta prekur. */
+const UNDO_DISMISS_MS = 7000;
 
 /**
  * App-wide "Deleted [Undo]" toast. Any screen calls `showToast(message,
@@ -27,7 +29,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     if (timerRef.current) clearTimeout(timerRef.current);
     const id = Date.now().toString(36);
     setToast({ id, message, onUndo });
-    timerRef.current = setTimeout(() => setToast(null), AUTO_DISMISS_MS);
+    timerRef.current = setTimeout(() => setToast(null), onUndo ? UNDO_DISMISS_MS : AUTO_DISMISS_MS);
+    AccessibilityInfo.announceForAccessibility?.(message);
   }, []);
 
   return (
@@ -77,10 +80,11 @@ function ToastHost({ toast, onDismiss }: { toast: ToastState; onDismiss: () => v
                     toast.onUndo?.();
                     onDismiss();
                   }}
+                  accessibilityRole="button"
                   hitSlop={8}
-                  style={{ marginLeft: 14 }}
+                  style={{ marginLeft: 6, marginVertical: -10, marginRight: -8, minHeight: 44, paddingHorizontal: 10, justifyContent: "center" }}
                 >
-                  <Text style={{ color: "#C9702E", fontSize: 13.5, fontWeight: "600" }}>{t("undo_action")}</Text>
+                  <Text style={{ color: "#F2A866", fontSize: 14.5, fontWeight: "600" }}>{t("undo_action")}</Text>
                 </Pressable>
               )}
             </MotiView>

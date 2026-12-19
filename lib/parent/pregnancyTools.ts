@@ -1,4 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ACTIVITY_TIMER_KEY } from "@/lib/baby/activityTimer";
+import { NAMES_KEY } from "@/lib/parent/babyNames";
+import { VISIT_KEY } from "@/lib/parent/doctorVisit";
 
 /**
  * Mjetet e shtatzënisë: numëruesi i lëvizjeve, kronometri i kontraksioneve dhe lista e përgatitjes (çanta e maternitetit).
@@ -311,7 +314,7 @@ export const saveBag = (state: BagState) => writeJson(BAG_KEY, state);
 /** Kur në telefon hyn një llogari tjetër: shënimet e shtatzënisë s'i kalojnë asaj. */
 export async function clearPregnancyTools(): Promise<void> {
   try {
-    await AsyncStorage.multiRemove([KICKS_KEY, CONTRACTIONS_KEY, BAG_KEY]);
+    await AsyncStorage.multiRemove([KICKS_KEY, CONTRACTIONS_KEY, BAG_KEY, NAMES_KEY, VISIT_KEY, ACTIVITY_TIMER_KEY]);
   } catch {
     // s'ka gjë për të bërë
   }

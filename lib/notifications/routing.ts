@@ -15,6 +15,7 @@ const BY_TYPE: Record<string, string> = {
   medicine: "/(main)/baby/medical",
   vaccine: "/(main)/baby/vaccinations",
   growth: "/(main)/baby/growth",
+  visit: "/(main)/baby/doctor-visit",
   milestone: "/(main)/baby",
   birthday: "/(main)/baby",
   weekly: "/(main)/baby",

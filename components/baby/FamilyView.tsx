@@ -1,3 +1,4 @@
+import { isMilestoneEvent } from "@/lib/baby/activities";
 import { useEffect, useMemo } from "react";
 import { View, Text, ScrollView, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -73,7 +74,7 @@ export function FamilyView({ profile, baby, babyName, ageText }: { profile: Baby
     () =>
       [
         ...visible(baby.moments).filter((m) => m.type === "milestone").map((m) => ({ id: m.id, title: m.title, date: m.date })),
-        ...visible(baby.timeline).map((e) => ({ id: e.id, title: e.title, date: e.date })),
+        ...visible(baby.timeline).filter(isMilestoneEvent).map((e) => ({ id: e.id, title: e.title, date: e.date })),
       ]
         .filter((m) => m.title.trim())
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())

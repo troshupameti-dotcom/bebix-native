@@ -93,12 +93,18 @@ export type MilestoneItem = {
   isCustom: boolean;
 };
 
+export type ActivityKind = "pump" | "tummy" | "bath" | "walk" | "play";
+/** Aktivitet i përditshëm (lib/baby/activities.ts). `amountMl` vetëm për qumështin e nxjerrë. */
+export type ActivityData = { kind: ActivityKind; durationMin: number | null; amountMl: number | null };
+
 export type TimelineEvent = Lifecycle & {
   id: string;
   title: string;
   date: string;
   color: "olive" | "orange";
   note: string;
+  /** Mungon te ngjarjet e zakonshme (arritje, dhëmbë). */
+  activity?: ActivityData;
 };
 
 // ---------------------------------------------------------------------

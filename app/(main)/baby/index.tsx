@@ -10,6 +10,7 @@ import { StatCard } from "@/components/baby/StatCard";
 import { GrowthOverview } from "@/components/baby/GrowthOverview";
 import { latestGrowth } from "@/lib/baby/growthLatest";
 import { eruptedTeeth } from "@/lib/baby/teeth";
+import { ACTIVITY_META, isActivity } from "@/lib/baby/activities";
 import { AddTile } from "@/components/baby/AddTile";
 import { FormField } from "@/components/baby/FormField";
 import { DateTimeField } from "@/components/baby/DateTimeField";
@@ -24,6 +25,8 @@ import { shadows } from "@/lib/shadows";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { themedTone, useTones } from "@/lib/theme/tone";
 import { NowCard } from "@/components/baby/NowCard";
+import { QuickTextCard } from "@/components/baby/QuickTextCard";
+import { ActivitiesCard } from "@/components/baby/ActivitiesCard";
 import { WeeklyRecapCard } from "@/components/baby/WeeklyRecapCard";
 import { MemoriesCard } from "@/components/baby/MemoriesCard";
 import { StoryTonightCard } from "@/components/stories/StoryTonightCard";
@@ -78,6 +81,7 @@ import { DiaryCalendar } from "@/components/baby/DiaryCalendar";
 import { DiaryWeek } from "@/components/baby/DiaryWeek";
 import { clockPalette } from "@/lib/baby/clockPalette";
 import type { TranslationKey } from "@/lib/i18n/translations";
+import { csvEscape } from "@/lib/csv";
 import { useInbox } from "@/lib/notifications/useInbox";
 
 // Dy tabe, me një ndarje të vetme dhe të qartë: "Sot" është gjendja e
@@ -101,6 +105,7 @@ function filterLabelKey(kind: DiaryKind | "all"): TranslationKey {
     case "vaccine": return "qa_vaccinations";
     case "medical": return "medical_screen_title";
     case "event": return "baby_tab_timeline";
+    case "activity": return "act_title";
   }
 }
 
@@ -277,7 +282,7 @@ export default function BabyProfileScreen() {
     });
   }
   function kindToRecordKind(k: DiaryKind): "growthHistory" | "feeding" | "sleep" | "diaper" | "vaccine" | "moment" | "medical" | "timeline" {
-    if (k === "event") return "timeline";
+    if (k === "event" || k === "activity") return "timeline";
     if (k === "growth") return "growthHistory";
     return k;
   }
@@ -332,7 +337,7 @@ export default function BabyProfileScreen() {
       "Kind,Date,Time,Title,Details",
       ...selectedEntries().map((i) => {
         const iso = new Date(i.at).toISOString();
-        return `${i.kind},${formatDate(iso, lang)},${formatTime(iso, lang)},"${i.title}","${i.detail}"`;
+        return [i.kind, formatDate(iso, lang), formatTime(iso, lang), i.title, i.detail].map(csvEscape).join(",");
       }),
     ].join("\n");
     Share.share({ message: csv });
@@ -432,16 +437,17 @@ export default function BabyProfileScreen() {
     const items: DiaryEntry[] = [];
     active(b.timeline).forEach((ev) => {
       const ms = new Date(ev.date).getTime();
+      const act = isActivity(ev) ? ev.activity : null;
       items.push({
         id: ev.id,
-        kind: "event",
-        title: ev.title,
-        detail: "",
+        kind: act ? "activity" : "event",
+        title: act ? t(ACTIVITY_META[act.kind].titleKey) : ev.title,
+        detail: act ? [act.amountMl ? `${act.amountMl} ml` : "", act.durationMin ? durationLabel(act.durationMin, t) : ""].filter(Boolean).join(" · ") : "",
         // Date.now() ne render: nje ngjarje pa date te vlefshme rri lart,
         // jo ne fund te listes.
         // eslint-disable-next-line react-hooks/purity
         at: isNaN(ms) ? Date.now() : ms,
-        icon: "sparkle",
+        icon: act ? ACTIVITY_META[act.kind].icon : "sparkle",
         tint: ev.color,
       });
     });
@@ -619,7 +625,7 @@ export default function BabyProfileScreen() {
             </Text>
           </View>
           {item.detail ? <Text className="ml-2 font-body text-[12.5px] text-ink-soft">{item.detail}</Text> : null}
-          {!selectMode && item.kind === "event" && (
+          {!selectMode && (item.kind === "event" || item.kind === "activity") && (
             <Pressable
               onPress={() => {
                 haptics.warning();
@@ -769,6 +775,8 @@ export default function BabyProfileScreen() {
             {ageInfo.stage !== "pregnancy" ? <BirthConfirmCard babyName={profile.nickname || profile.babyName} /> : null}
 
             {trackers ? <NowCard status={status} onToggleSleep={toggleSleep} /> : null}
+            {trackers ? <QuickTextCard /> : null}
+            {trackers ? <ActivitiesCard /> : null}
 
             {/* Arkivi (13+): vetëm rritja, vaksinat dhe fotot. */}
             {ageInfo.stage === "archive" ? (
@@ -911,6 +919,23 @@ export default function BabyProfileScreen() {
               </Pressable>
               ) : null}
             </View>
+            {ageInfo.stage !== "pregnancy" ? (
+              <Pressable
+                onPress={() => router.push("/(main)/baby/doctor-visit")}
+                accessibilityRole="button"
+                className="mt-3 flex-row items-center gap-3 rounded-2xl border border-ink/10 bg-surface p-4"
+                style={[shadows.soft, { minHeight: 68 }]}
+              >
+                <View className="h-11 w-11 items-center justify-center rounded-2xl" style={{ backgroundColor: tones.green.tintBg }}>
+                  <Icon name="comment" size={20} color={tones.green.tint} />
+                </View>
+                <View className="flex-1">
+                  <Text className="font-bodySemibold text-[15px] text-ink">{t("visit_title")}</Text>
+                  <Text className="mt-0.5 font-body text-[12.5px] text-ink-soft">{t("visit_hint")}</Text>
+                </View>
+                <Icon name="chevronRight" size={16} color={tones.inkSoft} />
+              </Pressable>
+            ) : null}
             {can("teeth") ? (
               <Pressable
                 onPress={() => router.push("/(main)/baby/teeth")}
@@ -1019,7 +1044,7 @@ export default function BabyProfileScreen() {
 
             {showFilters && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3" contentContainerStyle={{ gap: 8 }}>
-                {(["all", "feeding", "sleep", "diaper", "growth", "vaccine", "medical"] as const).map((k) => {
+                {(["all", "feeding", "sleep", "diaper", "activity", "growth", "vaccine", "medical"] as const).map((k) => {
                   const isActive = kindFilter === k;
                   return (
                     <Pressable

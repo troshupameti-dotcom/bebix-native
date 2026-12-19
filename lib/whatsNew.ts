@@ -7,7 +7,7 @@ import type { TranslationKey } from "@/lib/i18n/translations";
  * përdorur app-in më parë. Kur shtohen veçori të reja, ndrysho
  * WHATS_NEW_VERSION dhe listën — del sërish një herë.
  */
-export const WHATS_NEW_VERSION = "2026-11-formula-nutrition";
+export const WHATS_NEW_VERSION = "2026-12-quick-text";
 export const WHATS_NEW_KEY = "bebix_whats_new_seen_v1";
 
 export type WhatsNewItem = {
@@ -21,6 +21,10 @@ export type WhatsNewItem = {
 };
 
 export const WHATS_NEW_ITEMS: WhatsNewItem[] = [
+  { key: "quick", icon: "edit", titleKey: "wn_quick_title", bodyKey: "wn_quick_body", route: "/(main)/baby" },
+  { key: "activities", icon: "bath", titleKey: "wn_activities_title", bodyKey: "wn_activities_body", route: "/(main)/baby/activities" },
+  { key: "visit", icon: "comment", titleKey: "wn_visit_title", bodyKey: "wn_visit_body", route: "/(main)/baby/doctor-visit" },
+  { key: "names", icon: "heart", titleKey: "wn_names_title", bodyKey: "wn_names_body", route: "/(main)/baby/names" },
   { key: "formula", icon: "bottle", titleKey: "wn_formula_title", bodyKey: "wn_formula_body", route: "/(main)/baby/feeding" },
   { key: "nutrition", icon: "bowl", titleKey: "wn_nutrition_title", bodyKey: "wn_nutrition_body", route: "/(main)/recipes/foods" },
   { key: "ai-home", icon: "sparkle", titleKey: "wn_ai_home_title", bodyKey: "wn_ai_home_body", route: "/ai-chat" },

@@ -13,6 +13,7 @@ import type { IconName } from "@/components/ui/Icon";
 
 export type DiaryKind =
   | "event"
+  | "activity"
   | "feeding"
   | "sleep"
   | "diaper"

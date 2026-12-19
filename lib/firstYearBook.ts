@@ -1,3 +1,4 @@
+import { isMilestoneEvent } from "@/lib/baby/activities";
 import type { BabyModuleState, Moment } from "@/lib/state/babyTypes";
 import type { BabyProfile } from "@/lib/state/types";
 import { addMonths } from "@/lib/baby/celebrations";
@@ -41,7 +42,7 @@ export function buildFirstYearBook(profile: BabyProfile, baby: BabyModuleState, 
   // Pa datëlindje: 12 muajt e fundit.
   const start = born ?? addMonths(new Date(now.getFullYear(), now.getMonth(), 1), -11);
   const moments = visible(baby.moments);
-  const timeline = visible(baby.timeline);
+  const timeline = visible(baby.timeline).filter(isMilestoneEvent);
 
   const months: BookMonth[] = [];
   for (let i = 0; i < 12; i++) {

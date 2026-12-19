@@ -33,6 +33,7 @@ import {
   MedicalInfoRow,
   MilestoneItem,
   TimelineEvent,
+  ActivityData,
   FeedingEntry,
   SleepEntry,
   DiaperEntry,
@@ -699,6 +700,7 @@ function buildValue(state: AppState, dispatch: React.Dispatch<Action>) {
           ...entry,
         };
         update((cur) => ({ growthHistory: withAdd(cur.growthHistory, item) }));
+        return item.id;
       },
       updateGrowthHistoryEntry: (id: string, patch: Partial<GrowthHistoryEntry>) =>
         update((cur) => {
@@ -778,6 +780,13 @@ function buildValue(state: AppState, dispatch: React.Dispatch<Action>) {
         const at = nowIso();
         const event: TimelineEvent = { id: id ?? uid(), title, date, color: "olive", note: "", createdAt: at, updatedAt: at, editCount: 0, deletedAt: null, archivedAt: null };
         update((cur) => ({ timeline: withAdd(cur.timeline, event) }));
+      },
+      /** Aktivitet (kohë në bark, banjë, qumësht i nxjerrë...): ngjarje e ditarit me `activity`. Kthen id-në për "Zhbëj". */
+      addActivity: (title: string, date: string, activity: ActivityData): string => {
+        const at = nowIso();
+        const event: TimelineEvent = { id: uid(), title, date, color: "olive", note: "", activity, createdAt: at, updatedAt: at, editCount: 0, deletedAt: null, archivedAt: null };
+        update((cur) => ({ timeline: withAdd(cur.timeline, event) }));
+        return event.id;
       },
       updateTimelineEvent: (id: string, patch: Partial<TimelineEvent>) =>
         update((cur) => {
@@ -950,6 +959,7 @@ function buildValue(state: AppState, dispatch: React.Dispatch<Action>) {
           ...entry,
         };
         update((cur) => ({ medicalRecords: withAdd(cur.medicalRecords, item) }));
+        return item.id;
       },
       updateMedicalRecord: (id: string, patch: Partial<MedicalRecord>) =>
         update((cur) => {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ComponentType } from "r
 import { Pressable, Text, View } from "react-native";
 import { router, useFocusEffect, type Href } from "expo-router";
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { Baby, BookOpen, CalendarHeart, Camera, ChevronRight, Footprints, Luggage, Share2, Timer } from "lucide-react-native";
+import { Baby, BookOpen, CalendarHeart, Camera, ChevronRight, Footprints, Heart, Luggage, Share2, Stethoscope, Timer } from "lucide-react-native";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { FormField } from "@/components/baby/FormField";
 import { pregnancyProgress } from "@/lib/age/engine";
@@ -208,6 +208,35 @@ export function PregnancyHome({ dueDate, babyName }: { dueDate: string | null; b
           />
         ))}
       </View>
+
+      {/* Vizita dhe emrat: s'kanë gjendje për të matur, ndaj rrinë si dy rreshta nën mjetet. */}
+      {(
+        [
+          { icon: Stethoscope, tone: tones.green, title: t("visit_title"), sub: t("visit_hint"), href: "/(main)/baby/doctor-visit" },
+          { icon: Heart, tone: tones.pink, title: t("names_title"), sub: t("names_hint"), href: "/(main)/baby/names" },
+        ] as const
+      ).map((r) => (
+        <Pressable
+          key={r.href}
+          onPress={() => open(r.href)}
+          accessibilityRole="button"
+          className="mt-2.5 flex-row items-center rounded-2xl bg-surface px-4 active:opacity-80"
+          style={[shadows.soft, { minHeight: 64 }]}
+        >
+          <View className="h-10 w-10 items-center justify-center rounded-full" style={{ backgroundColor: r.tone.tintBg }}>
+            <r.icon size={19} color={r.tone.tint} strokeWidth={2.2} />
+          </View>
+          <View className="ml-3 flex-1 py-3">
+            <Text className="font-bodySemibold text-[15px]" style={{ color: tones.ink }}>
+              {r.title}
+            </Text>
+            <Text className="mt-0.5 font-body text-[12.5px]" style={{ color: tones.inkSoft }}>
+              {r.sub}
+            </Text>
+          </View>
+          <ChevronRight size={18} color={tones.inkSoft} />
+        </Pressable>
+      ))}
 
       <Pressable
         onPress={() => {

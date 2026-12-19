@@ -6,7 +6,7 @@ import { useRouter, useScrollToTop } from "expo-router";
 import Constants from "expo-constants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  Baby, Bell, BookOpen, Bookmark, CalendarDays, Sprout, ChevronRight, CloudMoon, Contrast, FileText, Gift, Heart, Info, Languages, LifeBuoy, LogOut, Package, RotateCcw, Search, ShieldCheck, Sparkles, Stethoscope, Trash, UserRound, Users, X, type LucideIcon,
+  Baby, Bell, BookOpen, Bookmark, CalendarDays, Sprout, ChevronRight, CloudMoon, Contrast, FileText, Gift, Heart, Info, Languages, LifeBuoy, LogOut, Package, RotateCcw, Search, ShieldCheck, Smile, Sparkles, Stethoscope, Trash, UserRound, Users, X, type LucideIcon,
 } from "lucide-react-native";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -231,6 +231,8 @@ export default function MoreScreen() {
           ...(GIFTS_ENABLED && !noChild
             ? [{ key: "gifts", icon: Gift, color: C.purple, label: t("gift_title"), keywords: "dhurata lista gifts registry", onPress: () => router.push("/more/gifts") }]
             : []),
+          { key: "visit", icon: Stethoscope, color: C.green, label: t("visit_title"), keywords: "vizita mjeku pediatri pyetje doctor visit appointment questions", onPress: () => router.push("/baby/doctor-visit", { withAnchor: true }) },
+          { key: "names", icon: Smile, color: C.pink, label: t("names_title"), keywords: "emra emri bebe kuptimi baby names meaning", onPress: () => router.push("/baby/names", { withAnchor: true }) },
           { key: "posts", icon: Bookmark, color: C.teal, label: t("saved_posts"), keywords: "postime komuniteti posts", onPress: () => router.push("/community/saved", { withAnchor: true }) },
           ...(noChild
             ? []

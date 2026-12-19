@@ -1,3 +1,4 @@
+import { isMilestoneEvent } from "@/lib/baby/activities";
 import type { BabyModuleState, Moment } from "@/lib/state/babyTypes";
 import { addMonths } from "@/lib/baby/celebrations";
 
@@ -86,7 +87,7 @@ export function buildMonthRecap(baby: BabyModuleState, month: MonthKey): MonthRe
     .sort((a, b) => Number(b.favorite) - Number(a.favorite) || new Date(a.date).getTime() - new Date(b.date).getTime());
   const milestones = [
     ...moments.filter((m) => m.type === "milestone").map((m) => ({ id: m.id, title: m.title, date: m.date })),
-    ...visible(baby.timeline).filter((e) => inMonth(e.date)).map((e) => ({ id: e.id, title: e.title, date: e.date })),
+    ...visible(baby.timeline).filter((e) => isMilestoneEvent(e) && inMonth(e.date)).map((e) => ({ id: e.id, title: e.title, date: e.date })),
   ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
   const feedings = visible(baby.feedingLog).filter((f) => f.type !== "medicine" && inMonth(f.at));
