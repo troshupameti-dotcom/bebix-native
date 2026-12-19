@@ -22,10 +22,10 @@ const stepsText = (r: Recipe) => withoutNegations(r.steps.join(" ; "));
 const has = (r: Recipe, key: string) => r.ingredients.some((i) => i.foodKey === key);
 
 describe("recetat: struktura", () => {
-  it("200 receta (40 fillestare + 20 të dimrit + 20 të reja + 20 të dimrit 2026 + 100 të dhjetorit 2026) me numrat e kërkuar sipas moshës", () => {
+  it("300 receta (40 fillestare + 20 të dimrit + 20 të reja + 20 të dimrit 2026 + 200 të dhjetorit 2026) me numrat e kërkuar sipas moshës", () => {
     const at = (from: number, to: number) => list.filter((r) => r.ageMinMonths >= from && r.ageMinMonths < to).length;
-    expect(list).toHaveLength(200);
-    expect([at(6, 9), at(9, 12), at(12, 24), at(24, 61)]).toEqual([58, 53, 54, 35]);
+    expect(list).toHaveLength(300);
+    expect([at(6, 9), at(9, 12), at(12, 24), at(24, 61)]).toEqual([69, 57, 111, 63]);
     expect(list.filter((r) => r.isAlbanian).length).toBeGreaterThanOrEqual(12);
     expect(list.filter((r) => r.nutrients.includes("iron")).length).toBeGreaterThanOrEqual(10);
     expect(list.filter((r) => r.freezerFriendly).length).toBeGreaterThanOrEqual(8);
@@ -100,7 +100,7 @@ describe("recetat: rregullat e sigurisë", () => {
   });
 
   it("vezët, mishi dhe peshku gatuhen plotësisht", () => {
-    const needs = ["egg", "chicken", "beef", "lamb", "turkey", "salmon", "sea_bass", "cod", "trout", "hake"];
+    const needs = ["egg", "chicken", "beef", "lamb", "turkey", "salmon", "sea_bass", "cod", "trout", "hake", "veal", "shrimp"];
     for (const r of list) {
       if (!r.ingredients.some((i) => i.foodKey && needs.includes(i.foodKey))) continue;
       expect({ slug: r.slug, cooked: /plotesisht/.test(normalize(r.steps.join(" "))) }).toEqual({ slug: r.slug, cooked: true });

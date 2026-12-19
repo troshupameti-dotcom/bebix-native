@@ -18,6 +18,8 @@ const FIXES = new URL("../migrations/20261113090000_recipes_language_fixes.sql",
 const LIBRARY_3 = new URL("../migrations/20261114090100_recipes_library_3.sql", import.meta.url);
 const LIBRARY_4 = new URL("../migrations/20261123090100_recipes_library_4.sql", import.meta.url);
 const LIBRARY_5 = new URL("../migrations/20261214090100_recipes_library_5.sql", import.meta.url);
+const LIBRARY_6 = new URL("../migrations/20261220090000_recipes_library_6.sql", import.meta.url);
+const LIBRARY_6_ROLLBACK = new URL("../rollbacks/20261220090000_recipes_library_6_rollback.sql", import.meta.url);
 const SEED = JSON.parse(fs.readFileSync(new URL("../../content/recipes/sq.json", import.meta.url), "utf8"));
 const db = new PGlite();
 process.on("uncaughtException", (e) => { console.log("GABIM i papritur:", String(e.message).slice(0, 300)); process.exit(1); });
@@ -42,7 +44,7 @@ grant select, insert, update, delete on storage.objects to authenticated;
 `);
 await db.exec(AFTER_OCT_30);
 await db.exec("grant usage on schema public, auth, storage to service_role;");
-for (const [file, label] of [[TABLE, "tabela"], [LIBRARY, "biblioteka"], [LIBRARY_2, "receta e dimrit"], [FIXES, "gjuha e njësuar"], [LIBRARY_3, "20 recetat e reja"], [LIBRARY_4, "20 recetat e dimrit 2026"], [LIBRARY_5, "100 recetat e dhjetorit 2026"]]) {
+for (const [file, label] of [[TABLE, "tabela"], [LIBRARY, "biblioteka"], [LIBRARY_2, "receta e dimrit"], [FIXES, "gjuha e njësuar"], [LIBRARY_3, "20 recetat e reja"], [LIBRARY_4, "20 recetat e dimrit 2026"], [LIBRARY_5, "100 recetat e dhjetorit 2026"], [LIBRARY_6, "100 recetat e 19 dhjetorit 2026"]]) {
   for (const name of ["i pari", "i dyti"]) {
     try { await db.exec(fs.readFileSync(file, "utf8")); console.log(`OK  migrimi i ${label}s (${name})`); }
     catch (e) { console.log(`GABIM te migrimi i ${label}s:`, e.message); process.exit(1); }
@@ -94,6 +96,12 @@ for (const s of SEED) {
 }
 check("çdo recetë në bazë është e njëjtë me kopjen e app-it (tekstet, përbërësit, alergjenët)", diffs.length === 0, diffs.slice(0, 5).join(", "));
 check("të gjitha të publikuara, me published_at", rows.every((r) => r.status === "published" && r.published_at != null));
+
+// Kthimi mbrapsht i 100 recetave të fundit: hiqen vetëm ato, dhe migrimi futet sërish.
+await db.exec(fs.readFileSync(LIBRARY_6_ROLLBACK, "utf8"));
+check("kthimi heq vetëm 100 recetat e fundit", (await n(`select count(*)::int n from public.recipes`)) === SEED.length - 100);
+await db.exec(fs.readFileSync(LIBRARY_6, "utf8"));
+check("pas kthimit, 100 recetat futen sërish", (await n(`select count(*)::int n from public.recipes`)) === SEED.length);
 
 // --- Kontrollet e tabelës ------------------------------------------------------
 await as(admin);

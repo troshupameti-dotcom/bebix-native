@@ -298,7 +298,7 @@ export function planUses(plan: PlanMap, keys: string[], lookup: (slug: string) =
 }
 
 /** Uji dhe qumështi i gjirit/formula s'blihen. */
-const PANTRY = /^(uje|qumesht gjiri|((hot|warm) )?water( |$)|breast milk)/;
+const PANTRY = /^(uje|qumesht gjiri|((hot|warm|lukewarm|cold) )?water( |$)|breast milk)/;
 
 /**
  * Mbledh përbërësit: të njëjtin ushqim (sipas `food_key`, ose emrit kur s'ka) e bashkon dhe ia shton sasitë sipas njësisë
