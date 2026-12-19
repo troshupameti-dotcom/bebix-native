@@ -13,7 +13,10 @@ import * as Sentry from "@sentry/react-native";
  */
 const DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
 
-export const sentryEnabled = Boolean(DSN) && !__DEV__;
+/** Provat e web-it në kompjuter (localhost) s'janë gabime përdoruesish: s'dërgohen. Në telefon `location` mungon. */
+const isLocalWeb = /^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname ?? "");
+
+export const sentryEnabled = Boolean(DSN) && !__DEV__ && !isLocalWeb;
 
 export function initSentry(): void {
   if (!sentryEnabled) return;
