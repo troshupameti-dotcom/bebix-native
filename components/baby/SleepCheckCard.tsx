@@ -1,8 +1,9 @@
-import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { useCallback, useState } from "react";
+import { AppState, Pressable, Text, View } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { Icon } from "@/components/ui/Icon";
 import { trackRecordLogged } from "@/lib/analytics/babyEvents";
-import { dismissMissedSleep, snoozeWake, useSleepCheck } from "@/lib/baby/sleepCheck";
+import { dismissMissedSleep, markAsked, snoozeWake, useSleepCheck } from "@/lib/baby/sleepCheck";
 import { isNapAt } from "@/lib/baby/sleepKind";
 import { clockTime } from "@/lib/dateUtils";
 import { haptics } from "@/lib/haptics";
@@ -51,20 +52,30 @@ function QuietButton({ label, onPress }: { label: string; onPress: () => void })
 }
 
 /**
- * "Fjeti në 13:00?" kur prindi harroi butonin, dhe "U zgjua në 14:30?" kur gjumi mbeti i hapur. Ora rregullohet me
- * −/+ 10 minuta para se të ruhet; asgjë s'shënohet pa prekjen e prindit.
+ * "A fjeti?" kur prindi harroi butonin, "A u zgjua?" kur gjumi mbeti i hapur. Një rresht i vogël që ikën vetë pas
+ * pak minutash; prekja e orës hap −/+ 10 minuta. Asgjë s'shënohet pa prekjen e prindit.
  */
 export function SleepCheckCard() {
   const { t } = useTranslation();
   const theme = useThemeColors();
   const { state, baby } = useAppState();
   const { showToast } = useToast();
-  const { missed, late, child, now } = useSleepCheck();
+  const { missed, late, child, now, key, expired } = useSleepCheck();
   const [shift, setShift] = useState<{ key: string; ms: number }>({ key: "", ms: 0 });
+  const [openKey, setOpenKey] = useState("");
+  const open = key !== null && openKey === key;
+
+  // `now` ndryshon çdo minutë: pyetja që doli në sfond numërohet si e parë vetëm kur app-i hapet.
+  useFocusEffect(
+    useCallback(() => {
+      if (key && AppState.currentState !== "background") void markAsked(key);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [key, now])
+  );
 
   const usual = late?.usual ?? missed?.usual;
-  if (!usual) return null;
-  const key = late ? `wake:${late.entry.id}` : `missed:${usual.getTime()}`;
+  // E hapur = prindi po e rregullon orën; s'i ikën nga dora.
+  if (!usual || !key || (expired && !open)) return null;
   const name = state.profile.babyName?.trim() || t("sleep_check_baby");
 
   // Kufijtë: jo në të ardhmen, jo para nisjes së gjumit (zgjimi) ose para zgjimit të fundit (gjumi i harruar).
@@ -78,7 +89,7 @@ export function SleepCheckCard() {
 
   function move(by: number) {
     haptics.select();
-    setShift({ key, ms: clamp(ms + by) - usual!.getTime() });
+    setShift({ key: key!, ms: clamp(ms + by) - usual!.getTime() });
   }
   function startAt(at: Date) {
     haptics.success();
@@ -101,39 +112,57 @@ export function SleepCheckCard() {
   }
 
   return (
-    <View style={shadows.soft} className="mt-3 rounded-xl3 bg-surface p-4" accessibilityLiveRegion="polite">
+    <View style={shadows.soft} className="mt-3 rounded-xl3 bg-surface py-1 pl-4 pr-1" accessibilityLiveRegion="polite">
       <View className="flex-row items-center">
-        <Icon name="moon" size={18} color={theme.olive} />
-        <Text accessibilityRole="header" className="ml-2 flex-1 font-bodySemibold text-base text-ink">
-          {t(late ? "sleep_check_wake_title" : "sleep_check_missed_title", { name })}
-        </Text>
+        <Icon name="moon" size={16} color={theme.olive} />
+        <Pressable
+          onPress={() => {
+            haptics.select();
+            setOpenKey(open ? "" : key);
+          }}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          accessibilityLabel={`${t(late ? "sleep_check_wake_title" : "sleep_check_missed_title", { name })} ${time}. ${t("edit_action")}`}
+          className="ml-2 flex-1 justify-center active:opacity-70"
+          style={{ minHeight: 48 }}
+        >
+          <Text numberOfLines={1} className="font-bodyMedium text-sm text-ink">
+            {t(late ? "sleep_check_wake_title" : "sleep_check_missed_title", { name })}
+          </Text>
+          <Text numberOfLines={1} className="font-body text-xs text-ink-soft">
+            {time} · <Text className="underline">{t("edit_action")}</Text>
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={yes}
+          accessibilityRole="button"
+          accessibilityLabel={t(late ? "sleep_check_wake_yes" : "sleep_check_missed_yes", { time })}
+          hitSlop={{ top: 4, bottom: 4 }}
+          className="items-center justify-center rounded-full bg-olive px-5 active:opacity-80"
+          style={{ minHeight: 38 }}
+        >
+          <Text className="font-bodySemibold text-sm text-on-accent">{t("sleep_check_yes")}</Text>
+        </Pressable>
+        <Pressable
+          onPress={no}
+          accessibilityRole="button"
+          accessibilityLabel={t(late ? "sleep_check_wake_no" : "sleep_check_missed_no")}
+          className="h-12 w-11 items-center justify-center active:opacity-70"
+        >
+          <Icon name="close" size={16} color={theme.inkSoft} />
+        </Pressable>
       </View>
-      <Text className="mt-1 font-body text-[13px] leading-5 text-ink-soft">
-        {t(late ? "sleep_check_wake_body" : "sleep_check_missed_body", { time: clockTime(usual) })}
-      </Text>
 
-      <View className="mt-3 flex-row items-center justify-center" style={{ gap: 16 }}>
-        <StepButton sign="−" label={t("sleep_check_earlier")} disabled={ms <= min} onPress={() => move(-STEP_MS)} />
-        <Text className="font-display text-2xl text-ink" style={{ minWidth: 80, textAlign: "center" }}>
-          {time}
-        </Text>
-        <StepButton sign="+" label={t("sleep_check_later")} disabled={ms >= max} onPress={() => move(STEP_MS)} />
-      </View>
-
-      <Pressable
-        onPress={yes}
-        accessibilityRole="button"
-        className="mt-3 items-center justify-center rounded-full bg-olive px-3 active:opacity-80"
-        style={{ minHeight: 48 }}
-      >
-        <Text className="text-center font-bodySemibold text-[15px] text-on-accent">
-          {t(late ? "sleep_check_wake_yes" : "sleep_check_missed_yes", { time })}
-        </Text>
-      </Pressable>
-      <View className="mt-2 flex-row" style={{ gap: 10 }}>
-        {late ? null : <QuietButton label={t("sleep_check_missed_now")} onPress={() => startAt(new Date())} />}
-        <QuietButton label={t(late ? "sleep_check_wake_no" : "sleep_check_missed_no")} onPress={no} />
-      </View>
+      {open ? (
+        <View className="flex-row items-center pb-2 pr-3" style={{ gap: 8 }}>
+          <StepButton sign="−" label={t("sleep_check_earlier")} disabled={ms <= min} onPress={() => move(-STEP_MS)} />
+          <Text className="font-bodySemibold text-base text-ink" style={{ minWidth: 48, textAlign: "center" }}>
+            {time}
+          </Text>
+          <StepButton sign="+" label={t("sleep_check_later")} disabled={ms >= max} onPress={() => move(STEP_MS)} />
+          {late ? null : <QuietButton label={t("sleep_check_missed_now")} onPress={() => startAt(new Date())} />}
+        </View>
+      ) : null}
     </View>
   );
 }

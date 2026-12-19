@@ -8,6 +8,7 @@ import type { SleepEntry } from "@/lib/state/babyTypes";
 
 jest.mock("@react-native-async-storage/async-storage", () => require("@react-native-async-storage/async-storage/jest/async-storage-mock"));
 jest.mock("@/lib/notifications", () => ({ setLocalReminder: jest.fn(async () => true) }));
+jest.mock("expo-router", () => ({ useFocusEffect: (f: () => void) => jest.requireActual("react").useEffect(f, [f]) }));
 jest.mock("@/lib/analytics/babyEvents", () => ({ trackRecordLogged: jest.fn() }));
 jest.mock("@/lib/haptics", () => ({ haptics: { success: jest.fn(), tap: jest.fn(), select: jest.fn() } }));
 jest.mock("@/lib/toast/ToastContext", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
@@ -40,6 +41,7 @@ const press = (label: string) => {
   const hit = tree.root.findAll(
     (x) => typeof x.props.onPress === "function" && (x.props.accessibilityLabel === label || x.findAllByType(Text).some((y) => y.props.children === label))
   );
+  expect(hit.length).toBeGreaterThan(0);
   act(() => hit[hit.length - 1].props.onPress());
 };
 
@@ -55,6 +57,7 @@ afterEach(() => {
 it("harroi butonin: 'Po' e shënon në orën e zakonshme, e rregulluar me −10", async () => {
   mockLog = naps();
   await render();
+  press("sleep_check_missed_title 13:00. edit_action");
   press("sleep_check_earlier");
   press("sleep_check_missed_yes 12:50");
   expect(mockBaby.startSleep).toHaveBeenCalledWith(true, expect.objectContaining({ at: at(10, 12, 50).toISOString() }));
@@ -77,6 +80,20 @@ it("pa orar s'shfaqet; 'Jo' e mbyll për sot", async () => {
   await render();
   expect(tree.toJSON()).not.toBeNull();
   press("sleep_check_missed_no");
+  expect(tree.toJSON()).toBeNull();
+});
+
+it("ikën vetë 10 minuta pasi u pa, dhe s'kthehet kur hapet sërish faqja", async () => {
+  jest.setSystemTime(at(11, 13, 45));
+  mockLog = naps();
+  await render();
+  expect(tree.toJSON()).not.toBeNull();
+  await act(async () => {
+    jest.advanceTimersByTime(11 * 60_000);
+  });
+  expect(tree.toJSON()).toBeNull();
+  act(() => tree.unmount());
+  await render();
   expect(tree.toJSON()).toBeNull();
 });
 

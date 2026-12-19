@@ -16,9 +16,14 @@ import { lateWake, missedSleep, nextUsualSleep, sleepReminders, type SleepRemind
 const ANSWERS_KEY = "bebix_sleep_answers_v1";
 const PLANNED_KEY = "bebix_sleep_reminders_v1";
 const SNOOZE_MS = 60 * 60_000;
+/** Pyetja rri kaq që nga hera e parë që u pa, pastaj ikën vetë (Meti, 20 dhjetor: "mos të jetë konstante"). */
+const VISIBLE_MS = 10 * 60_000;
+/** "Gjumi i radhës" del vetëm kur po afron. */
+const NEXT_SOON_MS = 60 * 60_000;
 
-type Answers = { dismissed: { child: string; at: number }[]; snooze: { entryId: string; until: number } | null };
-let answers: Answers = { dismissed: [], snooze: null };
+type Answers = { dismissed: { child: string; at: number }[]; snooze: { entryId: string; until: number } | null; asked: { key: string; at: number }[] };
+let answers: Answers = { dismissed: [], snooze: null, asked: [] };
+let ready = false;
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
@@ -30,11 +35,14 @@ function emit(next: Answers) {
 function load() {
   loading ??= AsyncStorage.getItem(ANSWERS_KEY)
     .then((raw) => {
-      if (!raw) return;
-      const v = JSON.parse(raw) as Partial<Answers>;
-      emit({ dismissed: Array.isArray(v.dismissed) ? v.dismissed : [], snooze: v.snooze ?? null });
+      const v = (raw ? JSON.parse(raw) : {}) as Partial<Answers>;
+      ready = true;
+      emit({ dismissed: Array.isArray(v.dismissed) ? v.dismissed : [], snooze: v.snooze ?? null, asked: Array.isArray(v.asked) ? v.asked : [] });
     })
-    .catch(() => {});
+    .catch(() => {
+      ready = true;
+      emit({ ...answers });
+    });
   return loading;
 }
 
@@ -49,7 +57,20 @@ export function dismissMissedSleep(child: string, usual: Date) {
 }
 
 export function snoozeWake(entryId: string) {
-  save({ ...answers, snooze: { entryId, until: Date.now() + SNOOZE_MS } });
+  // Pas një ore pyetet sërish, ndaj harrohet që u pa.
+  const asked = answers.asked.filter((a) => a.key !== wakeKey(entryId));
+  save({ ...answers, asked, snooze: { entryId, until: Date.now() + SNOOZE_MS } });
+}
+
+export const wakeKey = (entryId: string) => `wake:${entryId}`;
+export const missedKey = (child: string, usual: Date) => `missed:${child}:${usual.getTime()}`;
+
+/** Shënon herën e parë që prindi e pa pyetjen. Pret leximin, që të mos i mbishkruajë përgjigjet e ruajtura. */
+export async function markAsked(key: string) {
+  await load();
+  if (answers.asked.some((a) => a.key === key)) return;
+  const yesterday = Date.now() - 86_400_000;
+  save({ ...answers, asked: [...answers.asked.filter((a) => a.at > yesterday), { key, at: Date.now() }] });
 }
 
 /** Rifreskohet çdo minutë dhe kur app-i kthehet në ekran. */
@@ -83,7 +104,7 @@ function useAnswers(childId: string | null) {
   }, []);
   const child = childId ?? "";
   return useMemo(
-    () => ({ child, dismissed: a.dismissed.filter((d) => d.child === child).map((d) => d.at), snooze: a.snooze }),
+    () => ({ child, dismissed: a.dismissed.filter((d) => d.child === child).map((d) => d.at), snooze: a.snooze, asked: a.asked }),
     [a, child]
   );
 }
@@ -111,9 +132,21 @@ export function useSleepCheck() {
   const { state } = useAppState();
   const log = state.baby.sleepLog;
   const { childId } = useActiveChild();
-  const { child, dismissed, snooze } = useAnswers(childId);
+  const { child, dismissed, snooze, asked } = useAnswers(childId);
   const result = useMemo(() => check(tick, log, dismissed, snooze), [tick, log, dismissed, snooze]);
-  return { ...result, child };
+  const { now, missed, late, next } = result;
+  const key = late ? wakeKey(late.entry.id) : missed ? missedKey(child, missed.usual) : null;
+  const seen = asked.find((a) => a.key === key)?.at;
+  return {
+    now,
+    missed,
+    late,
+    child,
+    key,
+    /** Koha për ta parë kaloi (ose përgjigjet s'janë lexuar ende). */
+    expired: !ready || (seen !== undefined && now.getTime() - seen >= VISIBLE_MS),
+    next: next && next.getTime() - now.getTime() <= NEXT_SOON_MS ? next : null,
+  };
 }
 
 // --- Njoftimet lokale --------------------------------------------------------
