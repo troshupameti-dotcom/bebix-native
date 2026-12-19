@@ -12,6 +12,8 @@ const BY_TYPE: Record<string, string> = {
   feeding: "/(main)/baby/feeding",
   diaper: "/(main)/baby/diaper",
   sleep: "/(main)/baby/sleep",
+  // "A fjeti?": pyetja del te kreu i bebit.
+  sleep_check: "/(main)/baby",
   medicine: "/(main)/baby/medical",
   vaccine: "/(main)/baby/vaccinations",
   growth: "/(main)/baby/growth",

@@ -19,6 +19,7 @@ import { useBabyRecordsSync } from "@/lib/hooks/useBabyRecordsSync";
 import { currentPath, noteTabSwitch, sectionOf } from "@/lib/navigation/history";
 import { hardwareBack } from "@/components/ui/BackButton";
 import { useNoChild } from "@/lib/hooks/useNoChild";
+import { useSleepReminders } from "@/lib/baby/sleepCheck";
 
 
 import { useBabyNightMode } from "@/lib/baby/useBabyNightMode";
@@ -217,6 +218,9 @@ export default function MainLayout() {
   useEffect(() => {
     void syncWeeklyRecapReminder({ enabled: weeklyOn, title: weeklyTitle, body: weeklyBody });
   }, [weeklyOn, weeklyTitle, weeklyBody, pushReady]);
+
+  // Gjumi i harruar: kujtesë sipas orarit të zakonshëm të bebit (lib/baby/sleepPattern.ts).
+  useSleepReminders(isAuthenticated, pushReady);
 
   // Emri, lidhja dhe gjuha ime te familja: partneri sheh "Mami" te "Ekipi sot"
   // dhe njoftimet e tij për mua vijnë në gjuhën time.

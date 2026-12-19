@@ -169,10 +169,11 @@ export async function syncWeeklyRecapReminder(opts: { enabled: boolean; title: s
  * Kujtesë lokale që e ndez vetë prindi (p.sh. "Pi ujë" çdo ditë në 11:00, ose
  * kontrolli pas lindjes një herë). `null` e heq. Kthen false kur s'u
  * planifikua (pa leje ose pa modulin) — UI e kthen çelësin mbrapsht.
+ * `ask: false`: njoftim që e planifikon vetë app-i; leja s'kërkohet.
  */
 export async function setLocalReminder(
   id: string,
-  reminder: { title: string; body: string; daily?: { hour: number; minute: number }; date?: Date; route?: string; data?: Record<string, string> } | null
+  reminder: { title: string; body: string; daily?: { hour: number; minute: number }; date?: Date; route?: string; data?: Record<string, string>; ask?: boolean } | null
 ): Promise<boolean> {
   const Notifications = loadNotifications();
   if (!Notifications) return false;
@@ -181,7 +182,7 @@ export async function setLocalReminder(
     if (!reminder) return true;
     let { status } = await Notifications.getPermissionsAsync();
     // Prindi e ndezi vetë: këtu ka kuptim të kërkohet leja.
-    if (status !== "granted") status = (await Notifications.requestPermissionsAsync()).status;
+    if (status !== "granted" && reminder.ask !== false) status = (await Notifications.requestPermissionsAsync()).status;
     if (status !== "granted") return false;
     const trigger = reminder.date
       ? { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date, channelId: "default" }

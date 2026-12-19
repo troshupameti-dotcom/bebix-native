@@ -25,6 +25,7 @@ import { shadows } from "@/lib/shadows";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { themedTone, useTones } from "@/lib/theme/tone";
 import { NowCard } from "@/components/baby/NowCard";
+import { SleepCheckCard } from "@/components/baby/SleepCheckCard";
 import { QuickTextCard } from "@/components/baby/QuickTextCard";
 import { ActivitiesCard } from "@/components/baby/ActivitiesCard";
 import { WeeklyRecapCard } from "@/components/baby/WeeklyRecapCard";
@@ -775,6 +776,8 @@ export default function BabyProfileScreen() {
             {ageInfo.stage !== "pregnancy" ? <BirthConfirmCard babyName={profile.nickname || profile.babyName} /> : null}
 
             {trackers ? <NowCard status={status} onToggleSleep={toggleSleep} /> : null}
+            {/* "A fjeti?" vetëm kur prindi harroi butonin e gjumit. */}
+            {trackers ? <SleepCheckCard /> : null}
             {trackers ? <QuickTextCard /> : null}
             {trackers ? <ActivitiesCard /> : null}
 

@@ -5,6 +5,7 @@ import { shadows } from "@/lib/shadows";
 import { haptics } from "@/lib/haptics";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { NextSleepLine } from "@/components/baby/SleepCheckCard";
 import { sinceLabel, type LiveStatus } from "@/lib/baby/dayStats";
 
 /**
@@ -75,6 +76,7 @@ export function NowCard({ status, onToggleSleep, now = new Date() }: Props) {
         <Text className="font-bodySemibold text-base text-ink flex-1">{headline}</Text>
       </View>
 
+      <NextSleepLine />
       <View className="flex-row mb-4">
         <Text className="font-body text-xs text-ink-soft flex-1">
           {t("now_last_feeding")} <Text className="font-bodyMedium text-ink">{feedingSince ?? "—"}</Text>
