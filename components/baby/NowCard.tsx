@@ -77,7 +77,7 @@ export function NowCard({ status, onToggleSleep, now = new Date() }: Props) {
       </View>
 
       <NextSleepLine />
-      <View className="flex-row mb-4">
+      <View className="flex-row mb-4" style={{ gap: 12 }}>
         <Text className="font-body text-xs text-ink-soft flex-1">
           {t("now_last_feeding")} <Text className="font-bodyMedium text-ink">{feedingSince ?? "—"}</Text>
         </Text>
