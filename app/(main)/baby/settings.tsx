@@ -265,7 +265,7 @@ export default function BabySettingsScreen() {
         <Text className="mb-2 mt-8 font-bodySemibold text-base text-ink">{t("baby_settings_emergency_contacts")}</Text>
         <View style={shadows.soft} className="rounded-xl3 border border-ink/10 bg-surface p-5">
           {state.baby.emergencyContacts.map((c) => (
-            <View key={c.id} className="flex-row items-center justify-between border-b border-ink/8 py-3">
+            <View key={c.id} className="flex-row items-center justify-between border-b border-ink/10 py-3">
               <View>
                 <Text className="font-bodySemibold text-[13.5px] text-ink">{c.name}</Text>
                 <Text className="font-body text-xs text-ink-soft">
@@ -291,7 +291,7 @@ export default function BabySettingsScreen() {
         <View style={shadows.soft} className="overflow-hidden rounded-xl3 border border-ink/10 bg-surface">
           <Pressable
             onPress={() => router.push("/(main)/baby/archive")}
-            className="flex-row items-center gap-3 border-b border-ink/8 px-5 py-4"
+            className="flex-row items-center gap-3 border-b border-ink/10 px-5 py-4"
           >
             <Icon name="download" size={17} color="#2C271F" />
             <Text className="flex-1 font-bodyMedium text-[14px] text-ink">{t("archived_records_title")}</Text>
@@ -299,7 +299,7 @@ export default function BabySettingsScreen() {
           </Pressable>
           <Pressable
             onPress={() => router.push("/(main)/baby/audit-log")}
-            className="flex-row items-center gap-3 border-b border-ink/8 px-5 py-4"
+            className="flex-row items-center gap-3 border-b border-ink/10 px-5 py-4"
           >
             <Icon name="edit" size={17} color="#2C271F" />
             <Text className="flex-1 font-bodyMedium text-[14px] text-ink">{t("audit_log_title")}</Text>
@@ -327,7 +327,7 @@ export default function BabySettingsScreen() {
           <View className="flex-1 justify-end bg-black/30">
             <Pressable style={{ flex: 1 }} onPress={() => setShowDobPicker(false)} />
             <View className="rounded-t-3xl bg-surface pb-8">
-              <View className="flex-row items-center justify-between border-b border-ink/8 px-5 py-3">
+              <View className="flex-row items-center justify-between border-b border-ink/10 px-5 py-3">
                 <Pressable onPress={() => setShowDobPicker(false)} hitSlop={8}>
                   <Text className="font-bodyMedium text-[15px] text-ink-soft">{t("cancel_action")}</Text>
                 </Pressable>

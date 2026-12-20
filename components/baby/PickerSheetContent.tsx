@@ -55,7 +55,7 @@ export function PickerSheetContent({
             <Pressable
               key={opt.key}
               onPress={() => onSelect(opt.key)}
-              className="flex-row items-center gap-3 border-b border-ink/8 py-3"
+              className="flex-row items-center gap-3 border-b border-ink/10 py-3"
             >
               {opt.icon && (
                 <View className="h-9 w-9 items-center justify-center rounded-xl bg-cream-soft">

@@ -235,7 +235,7 @@ export default function GrowthScreen() {
                   <Pressable
                     key={item.id}
                     onPress={() => openEdit(item.id)}
-                    className={`flex-row items-center px-4 py-3.5 ${i < arr.length - 1 ? "border-b border-ink/8" : ""}`}
+                    className={`flex-row items-center px-4 py-3.5 ${i < arr.length - 1 ? "border-b border-ink/10" : ""}`}
                   >
                     <View className="mr-3 h-2.5 w-2.5 rounded-full" style={{ backgroundColor: cfg.tone.tint }} />
                     <Text className="flex-1 font-body text-[13.5px] text-ink-soft">{formatDate(item.date, lang)}</Text>

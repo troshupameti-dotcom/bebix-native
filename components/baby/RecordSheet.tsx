@@ -102,7 +102,7 @@ export function RecordSheet({
       {children}
 
       {!isNew && (
-        <View className="mt-5 flex-row flex-wrap gap-2 border-t border-ink/8 pt-4">
+        <View className="mt-5 flex-row flex-wrap gap-2 border-t border-ink/10 pt-4">
           {onDuplicate && (
             <Pressable onPress={handleDuplicate} className="flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-cream-soft py-3">
               <Icon name="repeat" size={15} color="#2C271F" />

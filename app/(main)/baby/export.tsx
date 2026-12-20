@@ -59,7 +59,7 @@ export default function ExportScreen() {
               disabled={!!loading}
               onPress={() => handleExport(opt.format)}
               accessibilityRole="button"
-              className={`flex-row items-center py-3.5 active:opacity-70 ${i < options.length - 1 ? "border-b border-ink/8" : ""}`}
+              className={`flex-row items-center py-3.5 active:opacity-70 ${i < options.length - 1 ? "border-b border-ink/10" : ""}`}
             >
               <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-olive-bg">
                 <Icon name={opt.icon} size={17} color="#6E7452" />
