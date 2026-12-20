@@ -26,6 +26,7 @@ import { IconTile, TILE_COLORS } from "@/components/settings/IconTile";
 import { useIsAdmin } from "@/lib/admin/access";
 import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
 import { setScreenshotMode, useScreenshotMode } from "@/lib/demo/screenshotMode";
+import { regionName, useRegion, useShopAvailable } from "@/lib/region/region";
 import { useActiveChild } from "@/lib/age/useActiveChild";
 import { useHouseholdRole } from "@/lib/hooks/useHouseholdRole";
 import { useBirthConfirm } from "@/lib/baby/birthConfirm";
@@ -170,6 +171,8 @@ export default function MoreScreen() {
   const { profile } = state;
   const { t, language, setLanguage } = useLanguage();
   const { email, provider } = useAuthUser();
+  const region = useRegion();
+  const shop = useShopAvailable();
   const [query, setQuery] = useState("");
   const [whatsNewSeen, setWhatsNewSeen] = useState(true);
   // Paneli i adminit shfaqet vetëm për llogaritë te tabela `admins`.
@@ -226,9 +229,9 @@ export default function MoreScreen() {
         key: "saved",
         title: t("section_saved"),
         rows: [
-          { key: "orders", icon: Package, color: C.orange, label: t("my_orders"), keywords: "porosi blerje dyqan orders shop", onPress: () => router.push("/shop/orders", { withAnchor: true }) },
-          { key: "wishlist", icon: Heart, color: C.pink, label: t("saved_products"), keywords: "produkte pelqyera wishlist", onPress: () => router.push("/shop/wishlist", { withAnchor: true }) },
-          ...(GIFTS_ENABLED && !noChild
+          ...(shop ? [{ key: "orders", icon: Package, color: C.orange, label: t("my_orders"), keywords: "porosi blerje dyqan orders shop", onPress: () => router.push("/shop/orders", { withAnchor: true }) }] : []),
+          ...(shop ? [{ key: "wishlist", icon: Heart, color: C.pink, label: t("saved_products"), keywords: "produkte pelqyera wishlist", onPress: () => router.push("/shop/wishlist", { withAnchor: true }) }] : []),
+          ...(GIFTS_ENABLED && shop && !noChild
             ? [{ key: "gifts", icon: Gift, color: C.purple, label: t("gift_title"), keywords: "dhurata lista gifts registry", onPress: () => router.push("/more/gifts") }]
             : []),
           { key: "visit", icon: Stethoscope, color: C.green, label: t("visit_title"), keywords: "vizita mjeku pediatri pyetje doctor visit appointment questions", onPress: () => router.push("/baby/doctor-visit", { withAnchor: true }) },
@@ -274,9 +277,9 @@ export default function MoreScreen() {
             key: "language",
             icon: Languages,
             color: C.gray,
-            label: t("language"),
-            keywords: "gjuha shqip anglisht language english albanian",
-            badge: language === "sq" ? t("language_sq") : t("language_en"),
+            label: t("region_settings_title"),
+            keywords: "gjuha shqip anglisht language english albanian vendi shteti regjioni rajoni kosove shqiperi maqedoni country region",
+            badge: regionName(region, language) || (language === "sq" ? t("language_sq") : t("language_en")),
             onPress: () => router.push("/more/language"),
           },
           ...(noChild
@@ -336,7 +339,7 @@ export default function MoreScreen() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, language, state.darkMode, night.prefs.auto, night.relevant, provider, whatsNewSeen, canEditDates, hasDue, canUndoBirth, undoBirth, noChild, canSetStatus, statusBadge]
+    [t, language, region, shop, state.darkMode, night.prefs.auto, night.relevant, provider, whatsNewSeen, canEditDates, hasDue, canUndoBirth, undoBirth, noChild, canSetStatus, statusBadge]
   );
 
   const results = useMemo(

@@ -38,6 +38,7 @@ import { useBabyPhotoPicker } from "@/lib/baby/babyPhoto";
 import { CelebrationModal } from "@/components/baby/CelebrationModal";
 import { useCelebration } from "@/lib/baby/useCelebration";
 import { TeamCard } from "@/components/baby/TeamCard";
+import { useShopAvailable } from "@/lib/region/region";
 import { ShopSuggestionCard } from "@/components/shop/ShopSuggestionCard";
 import { FamilyView } from "@/components/baby/FamilyView";
 import { useHouseholdRole } from "@/lib/hooks/useHouseholdRole";
@@ -172,8 +173,11 @@ export default function BabyProfileScreen() {
   // Kreu sipas fazës së fëmijës aktiv (lib/age/stageConfig.ts): çka s'vlen për moshën, fshihet. Pa datë: si më parë.
   const ageInfo = useActiveChild();
   const noChild = useNoChild();
+  const shop = useShopAvailable();
   useEffect(() => {
-    if (noChild) router.navigate("/(main)/shop");
+    if (noChild) router.navigate(shop ? "/(main)/shop" : "/(main)/recipes");
+    // Pa `shop` te lista: ndërrimi i vendit te Cilësimet s'duhet ta largojë prindin prej andej.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [noChild]);
   // Historiku i shtatzënisë, për kartën në fund pas lindjes.
   const pregnancyStory = usePregnancyStory();
@@ -813,7 +817,7 @@ export default function BabyProfileScreen() {
             {trackers ? <WeeklyRecapCard feedings={feedings} sleeps={sleeps} diapers={diapers} babyName={profile.babyName} /> : null}
 
             {/* Dyqani: një kartë e vetme (pelenat, madhësia, mosha), mbyllet me "Jo tani". */}
-            {trackers && can("shopRecommendations") ? <ShopSuggestionCard /> : null}
+            {trackers && shop && can("shopRecommendations") ? <ShopSuggestionCard /> : null}
 
             {trackers ? (
             <DayClock
@@ -845,7 +849,8 @@ export default function BabyProfileScreen() {
             {/* Renditja e poshtme: përralla e sontme → rritja → kujtimet → vaksinat dhe mjekësore. Recetat s'dalin më këtu
                 (14 nëntor): kanë skedën e vet "Ushqim" në shirit, dhe dy vende për të njëjtën gjë ishin tepër. */}
             {/* Përralla e mbrëmjes, sipas moshës; biblioteka e plotë hapet prej këtu ose nga Cilësimet. */}
-            {can("stories") ? <StoryTonightCard months={ageInfo.months} /> : null}
+            {/* Përrallat janë vetëm shqip: në anglisht rrinë te faqja e tyre, me shënimin. */}
+            {can("stories") && lang === "sq" ? <StoryTonightCard months={ageInfo.months} /> : null}
 
             {/* Growth summary */}
             {can("growth") ? (

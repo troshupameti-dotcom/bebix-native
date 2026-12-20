@@ -1,36 +1,30 @@
-import { View, Text } from "react-native";
-import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BackButton } from "@/components/ui/BackButton";
+import { LanguagePicker, RegionList } from "@/components/region/RegionList";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { shadows } from "@/lib/shadows";
+import { setRegion, useRegion } from "@/lib/region/region";
 
+/** Vendi dhe gjuha. Këtu janë dy zgjedhje të ndara: kush ndërron vendin, e mban gjuhën që ka. */
 export default function LanguageScreen() {
-  const { t, language, setLanguage } = useLanguage();
-  const isEnglish = language === "en";
+  const { t, setLanguage } = useLanguage();
+  const region = useRegion();
 
   return (
     <SafeAreaView className="flex-1 bg-cream" edges={["top"]}>
-      <View className="flex-row items-center px-5 pt-2 mb-4">
+      <View className="mb-2 flex-row items-center px-5 pt-2">
         <BackButton fallback="/(main)/more" className="mr-3" />
-        <Text className="font-display text-xl text-ink">{t("language_title")}</Text>
+        <Text accessibilityRole="header" className="font-display text-xl text-ink">
+          {t("region_settings_title")}
+        </Text>
       </View>
-      <View className="px-5">
-        <Text className="font-body text-sm text-ink-soft mb-6">{t("language_hint")}</Text>
-
-        <View className="bg-surface rounded-xl2 overflow-hidden flex-row items-center px-4 py-3.5" style={shadows.soft}>
-          <Text className={`font-bodySemibold text-sm mr-3 ${!isEnglish ? "text-ink" : "text-ink-faint"}`}>
-            {t("language_sq")}
-          </Text>
-          <ThemedSwitch
-            value={isEnglish}
-            onValueChange={(value) => setLanguage(value ? "en" : "sq")}
-          />
-          <Text className={`font-bodySemibold text-sm ml-3 ${isEnglish ? "text-ink" : "text-ink-faint"}`}>
-            {t("language_en")}
-          </Text>
-        </View>
-      </View>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}>
+        <Text className="mb-2 font-bodySemibold text-sm text-ink">{t("language_title")}</Text>
+        <LanguagePicker onPick={setLanguage} />
+        <Text className="mb-1 mt-6 font-bodySemibold text-sm text-ink">{t("region_label")}</Text>
+        <Text className="mb-3 font-body text-[13px] leading-5 text-ink-soft">{t("region_settings_hint")}</Text>
+        <RegionList value={region} onPick={setRegion} />
+      </ScrollView>
     </SafeAreaView>
   );
 }

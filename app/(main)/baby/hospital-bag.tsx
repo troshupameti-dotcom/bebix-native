@@ -8,6 +8,7 @@ import { useTones } from "@/lib/theme/tone";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { shadows } from "@/lib/shadows";
 import { haptics } from "@/lib/haptics";
+import { useShopAvailable } from "@/lib/region/region";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n/translations";
 import {
@@ -29,6 +30,7 @@ const INTRO: Record<BagPhase, TranslationKey> = { before: "bag_intro_before", ho
  */
 export default function HospitalBagScreen() {
   const tones = useTones();
+  const shop = useShopAvailable();
   const theme = useThemeColors();
   const { t } = useTranslation();
   const [bag, setBag] = useState<BagState | null>(null);
@@ -215,9 +217,9 @@ export default function HospitalBagScreen() {
                 {suggested.filter((i) => i.group === g.id).map((item) => row(item.id, t(`bag_item_${item.id}` as TranslationKey)))}
               </View>
             ))
-          : suggested.map((item) => row(item.id, t(`bag_item_${item.id}` as TranslationKey), item.shopQuery ? shopLink(item.shopQuery) : null))}
+          : suggested.map((item) => row(item.id, t(`bag_item_${item.id}` as TranslationKey), shop && item.shopQuery ? shopLink(item.shopQuery) : null))}
 
-        <Pressable
+        {shop ? (<Pressable
           onPress={() => {
             haptics.tap();
             router.push("/(main)/shop");
@@ -231,7 +233,7 @@ export default function HospitalBagScreen() {
           </View>
           <Text className="flex-1 font-bodySemibold text-[14.5px] text-ink">{t("bag_shop")}</Text>
           <Icon name="chevronRight" size={18} color={tones.inkSoft} />
-        </Pressable>
+        </Pressable>) : null}
       </ScrollView>
     </SafeAreaView>
   );

@@ -4,6 +4,7 @@ import { setContentLang } from "./content";
 import { translations, Language, TranslationKey } from "./translations";
 
 const STORAGE_KEY = "bebix_language_v1";
+const ONBOARDING_KEY = "bebix_onboarding_seen";
 
 type TranslateParams = Record<string, string | number>;
 
@@ -23,14 +24,17 @@ type LanguageContextValue = {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("sq");
+  const [language, setLanguageState] = useState<Language>("en");
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY).then((raw) => {
-      if (raw !== "sq" && raw !== "en") return;
-      setContentLang(raw);
-      setLanguageState(raw);
-    });
+    // Instalim i ri = anglisht (Meti, 20 dhjetor). Kush e përdorte app-in pa zgjedhur gjuhë, e kishte shqip: i mbetet.
+    Promise.all([AsyncStorage.getItem(STORAGE_KEY), AsyncStorage.getItem(ONBOARDING_KEY)])
+      .catch(() => [null, null])
+      .then(([raw, seen]) => {
+        const lang: Language = raw === "sq" || raw === "en" ? raw : seen === "true" ? "sq" : "en";
+        setContentLang(lang);
+        setLanguageState(lang);
+      });
   }, []);
 
   const setLanguage = (lang: Language) => {

@@ -7,6 +7,7 @@ import { useTones } from "@/lib/theme/tone";
 import { haptics } from "@/lib/haptics";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { useShopAvailable } from "@/lib/region/region";
 import { fetchAllOrders } from "@/lib/shop/reorder";
 import type { SupplyEstimate, SupplyStock } from "@/lib/baby/supply";
 import type { MyOrder, OrderItem } from "@/lib/shop/orders";
@@ -52,6 +53,7 @@ export function SupplyCard({ entries, config, compactUntilSet = false }: { entri
   const [loaded, setLoaded] = useState(false);
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
+  const shop = useShopAvailable();
   const [lastItem, setLastItem] = useState<OrderItem | null>(null);
   const { load, estimate: estimateOf, lastItem: findLast, text } = config;
 
@@ -197,7 +199,7 @@ export function SupplyCard({ entries, config, compactUntilSet = false }: { entri
       </Text>
       {days !== null ? <Text className="font-body text-xs text-ink-soft">{t(text.days, { d: days < 1 ? "<1" : Math.round(days) })}</Text> : null}
 
-      {low ? (
+      {low && shop ? (
         <Pressable onPress={order} accessibilityRole="button" className="mt-3 items-center rounded-full bg-ink px-5 py-3">
           <Text className="font-bodySemibold text-sm text-cream" numberOfLines={1}>
             {lastItem ? t(text.reorder, { name: lastItem.name }) : t(text.find)}

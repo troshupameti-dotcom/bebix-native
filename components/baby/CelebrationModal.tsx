@@ -7,6 +7,7 @@ import { useTranslation } from "@/lib/i18n/LanguageContext";
 import type { Celebration } from "@/lib/baby/celebrations";
 import { useTones } from "@/lib/theme/tone";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
+import { useShopAvailable } from "@/lib/region/region";
 import { useBirthdayOffer } from "@/lib/shop/birthdayDiscount";
 
 /** Festimi → parametrat e ekranit "Krijo kartë". */
@@ -80,6 +81,7 @@ export function CelebrationModal({
   const card = isDark ? surface : "#FFF8EF";
   const { t } = useTranslation();
   // Ditëlindja: dhurata nga TROA (20% këtë javë), vetëm kur vlen vërtet për këtë llogari.
+  const shop = useShopAvailable();
   const offer = useBirthdayOffer(celebration?.kind === "year");
   useEffect(() => {
     if (celebration) haptics.success();
@@ -138,7 +140,7 @@ export function CelebrationModal({
             {body}
           </Text>
 
-          {c.kind === "year" && offer ? (
+          {c.kind === "year" && offer && shop ? (
             <Pressable
               onPress={() => {
                 haptics.tap();

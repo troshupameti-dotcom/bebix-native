@@ -17,6 +17,7 @@ import { getMockContext } from "expo-router/build/testing-library/mock-config";
 import { navigationRef } from "expo-router/build/global-state/navigationRef";
 import { getRouteInfoFromState } from "expo-router/build/global-state/getRouteInfoFromState";
 import { goBackOr, hardwareBack, registerNavigation } from "@/components/ui/BackButton";
+import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { noteTabSwitch, recordPath, resetHistory, sectionOf, currentPath } from "@/lib/navigation/history";
 
 /* eslint-disable @typescript-eslint/no-require-imports -- fabrikat e jest.mock dhe layout-et e vërteta ngarkohen me require() */
@@ -42,7 +43,7 @@ function Root() {
   const nav = useNavigationContainerRef();
   useEffect(() => { recordPath(p); }, [p]);
   useEffect(() => { registerNavigation(nav); }, [nav]);
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <LanguageProvider><Stack screenOptions={{ headerShown: false }} /></LanguageProvider>;
 }
 /** Si app/(main)/_layout.tsx për përdoruesin e kyçur; prekja e tab-it shënohet si te guardTabPress. */
 function Main() {

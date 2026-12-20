@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { ChevronRight, MessageCircle, ShoppingBag, Stethoscope, Syringe, type LucideIcon } from "lucide-react-native";
 import { ProductCard } from "@/components/ProductCard";
+import { useShopAvailable } from "@/lib/region/region";
 import { fetchProductPage } from "@/lib/shopData";
 import type { Product } from "@/lib/homeContent";
 import { fetchAgeGroup, fetchExperts, fetchFeed, type CommunityExpert, type CommunityPost } from "@/lib/communityData";
@@ -65,13 +66,14 @@ export function ChildHome({ stage, months, ageGroupKey, vaccines, childName }: {
 }) {
   const { t, lang } = useTranslation();
   const tones = useTones();
+  const shop = useShopAvailable();
   const [products, setProducts] = useState<Product[]>([]);
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [expert, setExpert] = useState<CommunityExpert | null>(null);
 
   useEffect(() => {
     let alive = true;
-    if (months != null) {
+    if (shop && months != null) {
       fetchProductPage({ ranking: { ageFrom: months, ageTo: months, pregnancy: false }, pageSize: 6 })
         .then((page) => alive && setProducts(page.items))
         .catch(() => alive && setProducts([]));
@@ -79,7 +81,7 @@ export function ChildHome({ stage, months, ageGroupKey, vaccines, childName }: {
     return () => {
       alive = false;
     };
-  }, [months, lang]);
+  }, [months, lang, shop]);
 
   useEffect(() => {
     let alive = true;
@@ -112,7 +114,7 @@ export function ChildHome({ stage, months, ageGroupKey, vaccines, childName }: {
 
   return (
     <View>
-      {products.length > 0 ? (
+      {shop && products.length > 0 ? (
         <View className="mt-5">
           <CardTitle
             icon={ShoppingBag}

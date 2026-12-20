@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useContentLang } from "@/lib/i18n/content";
+import { useShopAvailable } from "@/lib/region/region";
 import { fetchProductsMatching } from "@/lib/shopData";
 import { normalize } from "@/lib/recipes/catalog";
 import type { Product } from "@/lib/homeContent";
@@ -57,13 +58,15 @@ export function pickTools(products: Product[], recipe: Pick<Recipe, "stage" | "a
 }
 
 const cache = new Map<string, Promise<Product[]>>();
+const NONE: Product[] = [];
 
 export function useRecipeTools(recipe: Recipe | null, months: number | null): Product[] {
   const [tools, setTools] = useState<Product[]>([]);
   const lang = useContentLang();
+  const shop = useShopAvailable();
 
   useEffect(() => {
-    if (!recipe) return;
+    if (!recipe || !shop) return;
     const age = toolAge(recipe, months);
     const key = `${age.from}-${age.to}-${lang}`;
     let alive = true;
@@ -81,9 +84,9 @@ export function useRecipeTools(recipe: Recipe | null, months: number | null): Pr
     return () => {
       alive = false;
     };
-  }, [recipe, months, lang]);
+  }, [recipe, months, lang, shop]);
 
-  return tools;
+  return shop ? tools : NONE;
 }
 
 export function __resetRecipeToolsForTests() {

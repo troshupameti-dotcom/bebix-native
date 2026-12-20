@@ -145,6 +145,9 @@ const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top:
 
 /** Ekrani brenda provider-ave; pret që ngarkimi nga ruajtja dhe pyetjet "pa rrjet" të mbarojnë. */
 export async function renderScreen(element: ReactElement): Promise<ReactTestRenderer> {
+  // App-i nis anglisht; testet lexojnë tekstet shqip, përveç kur testi zgjedh vetë gjuhën.
+  const storage = require("@react-native-async-storage/async-storage");
+  if (!(await storage.getItem("bebix_language_v1"))) await storage.setItem("bebix_language_v1", "sq");
   let r!: ReactTestRenderer;
   await act(async () => {
     r = create(

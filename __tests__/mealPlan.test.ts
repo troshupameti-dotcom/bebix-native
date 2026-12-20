@@ -28,6 +28,9 @@ import {
   type PlanMap,
 } from "@/lib/recipes/planner";
 import { pickTools, toolKindOf } from "@/lib/recipes/tools";
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- fabrika e jest.mock ekzekutohet para importeve
+jest.mock("@react-native-async-storage/async-storage", () => require("@react-native-async-storage/async-storage/jest/async-storage-mock"));
 import { MEAL_TYPES, type Food, type FoodTry, type Recipe } from "@/lib/recipes/types";
 import type { Product } from "@/lib/homeContent";
 

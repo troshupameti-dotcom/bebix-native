@@ -8,6 +8,7 @@ import { BackButton } from "@/components/ui/BackButton";
 import { IconTile, TILE_COLORS } from "@/components/settings/IconTile";
 import { AddChildSheet } from "@/components/children/AddChildSheet";
 import { PremiumModal } from "@/components/children/PremiumModal";
+import { useShopAvailable } from "@/lib/region/region";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { useActiveChild } from "@/lib/age/useActiveChild";
@@ -28,6 +29,7 @@ export default function StatusScreen() {
   const theme = useThemeColors();
   const { child } = useActiveChild();
   const noChild = useNoChild();
+  const shop = useShopAvailable();
   const status: Status = noChild ? "none" : !child.birthDate && child.dueDate ? "expecting" : "baby";
   const [sheet, setSheet] = useState<"born" | "expecting" | null>(null);
   const [premium, setPremium] = useState(false);
@@ -58,7 +60,7 @@ export default function StatusScreen() {
       icon: HeartHandshake,
       color: TILE_COLORS.teal,
       title: "status_none",
-      sub: "status_none_sub",
+      sub: shop ? "status_none_sub" : "status_none_sub_no_shop",
       cta: null,
       onPress:
         status === "none"

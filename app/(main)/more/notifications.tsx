@@ -6,6 +6,7 @@ import {
   Send, Sparkles, Star, Stethoscope, Syringe, Tag, Users, type LucideIcon,
 } from "lucide-react-native";
 import { useAppState } from "@/lib/state/AppStateContext";
+import { useShopAvailable } from "@/lib/region/region";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { ThemedSwitch } from "@/components/ui/ThemedSwitch";
 import { shadows } from "@/lib/shadows";
@@ -143,6 +144,7 @@ function Stepper({
 }
 
 export default function NotificationsScreen() {
+  const shop = useShopAvailable();
   const { state, setNotificationPref: savePref, setQuietHours, setReminderGap } = useAppState();
   // Ruaj, dhe analitikës i shkon vetëm sa lloje janë fikur (jo cilat).
   const setNotificationPref = (key: NotificationKey, value: boolean) => {
@@ -208,7 +210,7 @@ export default function NotificationsScreen() {
         </Group>
 
         {/* Grupet */}
-        {NOTIFICATION_GROUPS.map(({ group, titleKey }) => {
+        {NOTIFICATION_GROUPS.filter((g) => shop || g.group !== "shop").map(({ group, titleKey }) => {
           const entries = NOTIFICATION_CATALOG.filter((e) => e.group === group);
           return (
             <Group key={group} title={t(titleKey)} dim={!pushOn}>

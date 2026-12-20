@@ -12,6 +12,7 @@ import { supabase } from "@/lib/supabase/client";
 import { markOnboardingSeen, markGuestMode } from "@/lib/hooks/useOnboardingStatus";
 import { syncPendingProfileToSupabase } from "@/lib/babyProfile";
 import { useAppState } from "@/lib/state/AppStateContext";
+import { useShopAvailable } from "@/lib/region/region";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import type { LoginFormValues, FormErrors } from "@/types/auth";
 import { BackButton } from "@/components/ui/BackButton";
@@ -24,6 +25,7 @@ const initialValues: LoginFormValues = { email: "", password: "" };
 export default function LoginScreen() {
   const { t } = useTranslation();
   const { refreshProfileFromServer } = useAppState();
+  const shop = useShopAvailable();
   const { redirect } = useLocalSearchParams<{ redirect?: string }>();
   const [values, setValues] = useState<LoginFormValues>(initialValues);
   const [errors, setErrors] = useState<FormErrors<LoginFormValues>>({});
@@ -137,7 +139,7 @@ export default function LoginScreen() {
             </View>
 
             {/* Dyqani s'kërkon llogari: kush do vetëm të blejë, hyn si mysafir. */}
-            {!redirect && (
+            {!redirect && shop && (
               <Pressable
                 onPress={async () => {
                   await markGuestMode();

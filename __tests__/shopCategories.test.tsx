@@ -133,6 +133,7 @@ describe("kategoritë te Dyqani", () => {
     await renderScreen(<Shop />);
     await flush();
     const calls = fakeSupabase().calls.filter((c) => c.kind === "rpc" && c.name === "shop_product_order");
-    expect(calls.at(-1)?.args).toMatchObject({ p_age_from: 8, p_age_to: 8, p_pregnancy: false });
+    // Jo domosdo e fundit: ofertat dhe më të shiturat pyesin pa moshë, dhe nisin sërish kur lexohet gjuha.
+    expect(calls.map((c) => c.args)).toContainEqual(expect.objectContaining({ p_age_from: 8, p_age_to: 8, p_pregnancy: false }));
   });
 });

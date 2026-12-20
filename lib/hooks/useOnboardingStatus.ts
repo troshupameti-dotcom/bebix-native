@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { loadRegion } from "@/lib/region/region";
 import { supabase } from "@/lib/supabase/client";
 
 const ONBOARDING_KEY = "bebix_onboarding_seen";
@@ -14,7 +15,8 @@ type OnboardingStatus = {
 
 /**
  * Logjika e hyrjes:
- *   instalim i ri, pa session, pa zgjedhje    -> Welcome (2 opsione)
+ *   instalim i ri                              -> Vendi dhe gjuha (app/(auth)/region.tsx)
+ *   pa session, pa zgjedhje                    -> Welcome (2 opsione)
  *   zgjodhi "Vazhdo pa Login"                  -> Store (guest)
  *   ka kalu welcome-in, pa session, jo guest   -> Login
  *   session aktiv i Supabase                   -> Home (personalizuar)
@@ -32,6 +34,8 @@ export function useOnboardingStatus(): OnboardingStatus {
       const [seen, guest] = await Promise.all([
         AsyncStorage.getItem(ONBOARDING_KEY),
         AsyncStorage.getItem(GUEST_MODE_KEY),
+        // Para ekranit të parë: prej vendit varet nëse ka Dyqan.
+        loadRegion(),
       ]);
       const {
         data: { session },

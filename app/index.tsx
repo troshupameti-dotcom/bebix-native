@@ -2,9 +2,12 @@ import { View } from "react-native";
 import { Redirect } from "expo-router";
 import { Image } from "expo-image";
 import { useOnboardingStatus } from "@/lib/hooks/useOnboardingStatus";
+import { useRegion, useShopAvailable } from "@/lib/region/region";
 
 export default function Index() {
   const { loading, hasSeenOnboarding, isAuthenticated, isGuest } = useOnboardingStatus();
+  const region = useRegion();
+  const shop = useShopAvailable();
 
   // 1. Sa kohë po lexohet storage/auth state, shfaq ekranin e ngarkimit
   if (loading) {
@@ -21,7 +24,12 @@ export default function Index() {
     return <Redirect href="/(main)/baby" />;
   }
 
-  if (isGuest) {
+  if (!region) {
+    return <Redirect href="/(auth)/region" />;
+  }
+
+  // Mysafiri sheh vetëm Dyqanin: ku s'ka Dyqan, kalon te hyrja.
+  if (isGuest && shop) {
     return <Redirect href="/(main)/shop" />;
   }
 

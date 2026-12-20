@@ -16,6 +16,7 @@ import type { TranslationKey } from "@/lib/i18n/translations";
 import { track } from "@/lib/analytics/posthog";
 import { friendlyError } from "@/lib/errors/userMessage";
 import { isValidPhone, newOrderRef, reconcileCart, type CartChange, type ProductNow } from "@/lib/shop/cartCheck";
+import { getRegion, isShipCountry } from "@/lib/region/region";
 import { SHIPPING_COUNTRIES, type ShipCountry } from "@/lib/shop/shipping";
 import { AVAILABLE_METHODS, BANK_DETAILS, paymentReference, type PaymentMethod } from "@/lib/shop/payment";
 import { startCardPayment } from "@/lib/shop/cardPayment";
@@ -63,7 +64,10 @@ export default function CheckoutScreen() {
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
-  const [country, setCountry] = useState<ShipCountry>("XK");
+  const [country, setCountry] = useState<ShipCountry>(() => {
+    const region = getRegion();
+    return isShipCountry(region) ? region : "XK";
+  });
   const [method, setMethod] = useState<PaymentMethod>("cod");
   // Çfarë u dërgua, për udhëzimet e pagesës në ekranin e fundit.
   const [placedPay, setPlacedPay] = useState<{ method: PaymentMethod; amount: number } | null>(null);

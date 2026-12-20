@@ -11,22 +11,25 @@ import { PrimaryButton } from "@/components/auth/PrimaryButton";
 import { SecondaryButton } from "@/components/auth/SecondaryButton";
 import { OnboardingDots } from "@/components/auth/OnboardingDots";
 import { markOnboardingSeen, markGuestMode } from "@/lib/hooks/useOnboardingStatus";
+import { useShopAvailable } from "@/lib/region/region";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n/translations";
 
 
 // Çdo faqe: foto, titull i shkurtër dhe një fjali me dobinë konkrete (jo vetëm slogan), që prindi ta kuptojë në
 // 3 sekonda çfarë merr.
-const SLIDES: { titleKey: TranslationKey; subKey: TranslationKey; image: number }[] = [
+const SLIDES: { titleKey: TranslationKey; subKey: TranslationKey; image: number; shop?: boolean }[] = [
   { titleKey: "welcome_title_1", subKey: "welcome_sub_1", image: require("@/assets/images/onboarding/baby-first-steps.jpg") },
   { titleKey: "welcome_title_2", subKey: "welcome_sub_2", image: require("@/assets/images/onboarding/track-illustration.jpg") },
-  { titleKey: "welcome_title_3", subKey: "welcome_sub_3", image: require("@/assets/images/onboarding/shop-products.jpg") },
+  { titleKey: "welcome_title_3", subKey: "welcome_sub_3", image: require("@/assets/images/onboarding/shop-products.jpg"), shop: true },
 ];
 
 export default function WelcomeScreen() {
   const SCREEN_WIDTH = useContentWidth();
   const { t } = useTranslation();
   const theme = useThemeColors();
+  const shop = useShopAvailable();
+  const slides = SLIDES.filter((s) => shop || !s.shop);
   const [index, setIndex] = useState(0);
   const scrollRef = useRef<ScrollViewInstance>(null);
 
@@ -69,7 +72,7 @@ export default function WelcomeScreen() {
         onMomentumScrollEnd={handleScrollEnd}
         className="mt-3 flex-1"
       >
-        {SLIDES.map((slide, i) => (
+        {slides.map((slide, i) => (
           <View key={i} style={{ width: SCREEN_WIDTH }} className="items-center px-6">
             <MotiView
               from={{ opacity: 0, translateY: 24 }}
@@ -94,14 +97,14 @@ export default function WelcomeScreen() {
               transition={{ type: "timing", duration: 400, delay: 200 }}
             >
               <Text accessibilityRole="header" className="mt-4 text-center font-display text-2xl text-ink">{t(slide.titleKey)}</Text>
-              <Text className="mt-1.5 px-2 text-center font-body text-[15px] leading-[21px] text-ink-soft">{t(slide.subKey)}</Text>
+              <Text className="mt-1.5 px-2 text-center font-body text-[15px] leading-[21px] text-ink-soft">{t(!shop && slide.subKey === "welcome_sub_1" ? "welcome_sub_1_no_shop" : slide.subKey)}</Text>
             </MotiView>
           </View>
         ))}
       </ScrollView>
 
       <View className="mt-2 items-center">
-        <OnboardingDots count={SLIDES.length} activeIndex={index} onSelect={goTo} />
+        <OnboardingDots count={slides.length} activeIndex={index} onSelect={goTo} />
       </View>
 
       <MotiView
@@ -111,7 +114,7 @@ export default function WelcomeScreen() {
         className="gap-3 px-6 pb-2 pt-6"
       >
         <PrimaryButton label={t("welcome_create_profile")} onPress={handleCreateProfile} />
-        <SecondaryButton label={t("welcome_guest_shop")} onPress={handleGuestShop} />
+        {shop ? <SecondaryButton label={t("welcome_guest_shop")} onPress={handleGuestShop} /> : null}
       </MotiView>
 
       <Pressable onPress={handleLogin} className="items-center pb-4 pt-2">

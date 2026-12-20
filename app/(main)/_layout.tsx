@@ -18,6 +18,7 @@ import { routeForNotification } from "@/lib/notifications/routing";
 import { useBabyRecordsSync } from "@/lib/hooks/useBabyRecordsSync";
 import { currentPath, noteTabSwitch, sectionOf } from "@/lib/navigation/history";
 import { hardwareBack } from "@/components/ui/BackButton";
+import { useShopAvailable } from "@/lib/region/region";
 import { useNoChild } from "@/lib/hooks/useNoChild";
 import { useSleepReminders } from "@/lib/baby/sleepCheck";
 
@@ -105,9 +106,9 @@ if (Platform.OS !== "web") {
 }
 
 // Pa fëmijë s'ka faqe "Bebi" (Meti, 7 dhjetor): shiriti nis te Dyqani. Fëmija shtohet te Cilësimet → "Gjendja ime".
-const TABS_NO_CHILD = TABS.filter((tab) => tab.name !== "baby");
-/** Rrënjët e skedave ku "mbrapa", pa fëmijë, të çon te Dyqani (skeda e parë), jo te "Bebi" që s'shfaqet. */
-const NO_CHILD_BACK_TO_SHOP = new Set(["/", "/baby", "/recipes", "/community", "/more"]);
+// Ku s'dërgojmë s'ka as "Dyqani" (Meti, 20 dhjetor): atëherë e para është "Ushqim".
+/** Rrënjët e skedave ku "mbrapa", pa fëmijë, të çon te skeda e parë që shihet, jo te "Bebi". */
+const TAB_ROOTS = new Set(["/", "/baby", "/shop", "/recipes", "/community", "/more"]);
 
 // Tabet që s'kërkojnë profil — një guest mund t'i shohë pa login.
 // Të gjitha tabet e tjera kërkojnë profil (varen nga të dhëna personale).
@@ -131,7 +132,9 @@ export default function MainLayout() {
   const { loading, isAuthenticated, isGuest } = useOnboardingStatus();
   const theme = useThemeColors();
 
-  const canBrowse = isAuthenticated || isGuest;
+  const shop = useShopAvailable();
+  // Mysafiri sheh vetëm Dyqanin.
+  const canBrowse = isAuthenticated || (isGuest && shop);
 
   useEffect(() => {
     if (!loading && !canBrowse) {
@@ -162,15 +165,15 @@ export default function MainLayout() {
   // s'thirrej kurrë. Prandaj regjistrohet një çast më vonë dhe rishtas pas çdo lëvizjeje, që të jetë e fundit.
   useEffect(() => {
     let sub: { remove: () => void } | undefined;
-    // Pa fëmijë, "firstRoute" do të çonte te "Bebi" (që s'shfaqet): nga rrënja e skedave shkon te Dyqani, dhe nga
-    // Dyqani del nga app-i.
+    // Pa fëmijë, "firstRoute" do të çonte te "Bebi" (që s'shfaqet): nga rrënja e skedave shkon te skeda e parë që
+    // shihet (Dyqani, ose Ushqim ku s'ka Dyqan), dhe prej saj del nga app-i.
     const onBack = () => {
-      if (noChild && NO_CHILD_BACK_TO_SHOP.has(pathname)) {
-        router.navigate("/(main)/shop");
+      if (noChild && pathname === (shop ? "/shop" : "/recipes")) {
+        BackHandler.exitApp();
         return true;
       }
-      if (noChild && pathname === "/shop") {
-        BackHandler.exitApp();
+      if (noChild && TAB_ROOTS.has(pathname)) {
+        router.navigate(shop ? "/(main)/shop" : "/(main)/recipes");
         return true;
       }
       return hardwareBack();
@@ -182,7 +185,7 @@ export default function MainLayout() {
       clearTimeout(id);
       sub?.remove();
     };
-  }, [pathname, noChild]);
+  }, [pathname, noChild, shop]);
 
   // Historiku i baby-t sinkronizohet me Supabase (offline-first: AsyncStorage
   // mbetet burimi per UI-n, sync-u punon ne sfond).
@@ -243,6 +246,8 @@ export default function MainLayout() {
 
   if (loading || !canBrowse) return null;
 
+  const isHidden = (name: string) => (name === "baby" && noChild) || (name === "shop" && !shop);
+
   const nightBar = night.active && role !== "viewer" && (pathname === "/baby" || pathname === "/");
   const nc = nightPalette(night.prefs.textColor);
   const colors = nightBar
@@ -283,14 +288,14 @@ export default function MainLayout() {
           sceneStyle: { backgroundColor: theme.cream },
         }}
         // Shiriti ynë: ikona e prekur mbushet nga qendra dhe kërcen pak (components/ui/TabBar.tsx).
-        tabBar={(props) => <TabBar {...(props as unknown as TabBarNavProps)} items={noChild ? TABS_NO_CHILD : TABS} colors={colors} />}
+        tabBar={(props) => <TabBar {...(props as unknown as TabBarNavProps)} items={TABS.filter((tab) => !isHidden(tab.name))} colors={colors} />}
       >
         {TABS.map((tab) => (
           <TopTabs.Screen
             key={tab.name}
             name={tab.name}
-            // Pa fëmijë, faqja "Bebi" s'është as te shiriti, as te rrëshqitja.
-            options={{ title: t(tab.labelKey), hidden: tab.name === "baby" && noChild }}
+            // Pa fëmijë s'ka "Bebi", dhe ku s'dërgojmë s'ka "Dyqani": as te shiriti, as te rrëshqitja.
+            options={{ title: t(tab.labelKey), hidden: isHidden(tab.name) }}
             listeners={{
               tabPress: (e) => guardTabPress(tab.name, e),
               // Rrëshqitja është ndërrim skede si prekja: ekrani që hapet s'ka "prej nga erdhi" të ri.

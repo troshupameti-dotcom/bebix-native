@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { DueMonthPicker } from "@/components/children/DueMonthPicker";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { savePendingProfile, parseDobInput, formatDobInput, dueFromMonth, type DueMonth } from "@/lib/babyProfile";
+import { useShopAvailable } from "@/lib/region/region";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n/translations";
 import { BackButton, goBackOr } from "@/components/ui/BackButton";
@@ -35,6 +36,7 @@ export default function CreateProfileScreen() {
   const { t } = useTranslation();
   const { redirect } = useLocalSearchParams<{ redirect?: string }>();
   const { updateProfile } = useAppState();
+  const shop = useShopAvailable();
 
   const [kind, setKind] = useState<Kind | null>(null);
   const [step, setStep] = useState<Step>("kind");
@@ -176,7 +178,7 @@ export default function CreateProfileScreen() {
                         className={kind === k.kind ? "border-olive bg-olive/10" : "border-cream-line bg-surface"}
                       >
                         <Text className="font-bodySemibold text-[16px] text-ink">{t(k.title)}</Text>
-                        <Text className="mt-1 font-body text-[13.5px] leading-[19px] text-ink-soft">{t(k.sub)}</Text>
+                        <Text className="mt-1 font-body text-[13.5px] leading-[19px] text-ink-soft">{t(!shop && k.kind === "none" ? "onb_kind_none_sub_no_shop" : k.sub)}</Text>
                       </Pressable>
                     ))}
                   </View>

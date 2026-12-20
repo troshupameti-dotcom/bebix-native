@@ -11,7 +11,8 @@ export function LanguageToggle() {
   return (
     <View
       pointerEvents="box-none"
-      style={{ position: "absolute", top: insets.top + 8, left: 16, zIndex: 50 }}
+      // Djathtas: majtas e mbulonte butonin "mbrapa" te hyrja dhe regjistrimi.
+      style={{ position: "absolute", top: insets.top + 8, right: 16, zIndex: 50 }}
     >
       <View
         className="flex-row rounded-full border border-ink/10 bg-cream-soft p-0.5"
