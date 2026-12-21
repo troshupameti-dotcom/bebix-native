@@ -147,6 +147,17 @@ serve(async (req) => {
   report.community_blocks = (blocksMade ?? 0) + (blocksReceived ?? 0);
 
   // --- 3. Porositë: anonimizohen, nuk fshihen.
+  // Email-i i porosisë (opsional) hiqet edhe nga radha e email-eve të dërguara.
+  const { data: ownOrders } = await admin.from("orders").select("id").eq("user_id", userId);
+  const orderIds = (ownOrders ?? []).map((o: { id: string }) => o.id);
+  if (orderIds.length > 0) {
+    const { count: outboxCleared, error: outboxError } = await admin
+      .from("email_outbox")
+      .update({ to_email: null }, { count: "exact" })
+      .in("order_id", orderIds);
+    report.email_outbox_anonymised = outboxError ? `gabim: ${outboxError.message}` : outboxCleared ?? 0;
+  }
+
   const { count: anonymised, error: ordersError } = await admin
     .from("orders")
     .update(
@@ -156,6 +167,7 @@ serve(async (req) => {
         phone: "",
         address: "",
         city: "",
+        email: null,
       },
       { count: "exact" }
     )
