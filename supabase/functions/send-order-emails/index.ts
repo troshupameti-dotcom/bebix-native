@@ -21,7 +21,8 @@ const RESEND_KEY = Deno.env.get("RESEND_API_KEY");
 const FROM = (Deno.env.get("ORDER_EMAIL_FROM") ?? "TROA <porosi@bebix.store>").replace(/^\s*"?bebix"?\s*</i, "TROA <");
 /** Email-i i dyqanit (u ndërrua më 18 nëntor 2026 nga info.bebix@gmail.com). */
 const SHOP_EMAIL = "info.troababy@gmail.com";
-const REPLY_TO = SHOP_EMAIL;
+// Klienti i përgjigjet adresës së firmës; njoftimet e adminit shkojnë direkt te Gmail-i.
+const REPLY_TO = "info@troa-eu.com";
 // Njoftimet e porosive shkojnë te adresa e re; sekreti ADMIN_ALERT_EMAIL vlen vetëm kur s'është adresa e vjetër.
 const ADMIN_ENV = (Deno.env.get("ADMIN_ALERT_EMAIL") ?? "").trim();
 const ADMIN_TO = ADMIN_ENV && ADMIN_ENV.toLowerCase() !== "info.bebix@gmail.com" ? ADMIN_ENV : SHOP_EMAIL;

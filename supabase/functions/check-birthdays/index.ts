@@ -103,7 +103,7 @@ async function householdOf(ownerIds: string[]): Promise<Map<string, string[]>> {
 const RESEND_KEY = Deno.env.get("RESEND_API_KEY");
 const BIRTHDAY_FROM = Deno.env.get("BIRTHDAY_EMAIL_FROM") ?? "TROA <urime@bebix.store>";
 /** I njëjti si te email-et e porosive (send-order-emails). */
-const REPLY_TO = "info.troababy@gmail.com";
+const REPLY_TO = "info@troa-eu.com";
 
 type ChildRow = { id: string; owner_id: string; name: string | null; birth_date: string };
 
