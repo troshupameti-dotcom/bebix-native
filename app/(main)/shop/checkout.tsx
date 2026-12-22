@@ -18,7 +18,7 @@ import { friendlyError } from "@/lib/errors/userMessage";
 import { isValidPhone, newOrderRef, reconcileCart, type CartChange, type ProductNow } from "@/lib/shop/cartCheck";
 import { getRegion, isShipCountry } from "@/lib/region/region";
 import { SHIPPING_COUNTRIES, type ShipCountry } from "@/lib/shop/shipping";
-import { AVAILABLE_METHODS, BANK_DETAILS, paymentReference, type PaymentMethod } from "@/lib/shop/payment";
+import { AVAILABLE_METHODS, BANK_DETAILS, CARD_ENABLED, paymentReference, type PaymentMethod } from "@/lib/shop/payment";
 import { startCardPayment } from "@/lib/shop/cardPayment";
 import { birthdayDiscountAmount, useBirthdayOffer } from "@/lib/shop/birthdayDiscount";
 
@@ -456,7 +456,7 @@ export default function CheckoutScreen() {
               ) : null}
             </View>
           </Section>
-          <Text className="-mt-4 mb-6 px-1 font-body text-xs text-ink-faint leading-4">{t("co_delivery_note")}</Text>
+          <Text className="-mt-4 mb-6 px-1 font-body text-xs text-ink-faint leading-4">{t(CARD_ENABLED ? "co_delivery_note_card" : "co_delivery_note")}</Text>
 
           <Section title={t("co_sec_contact")}>
             <Field label={t("co_full_name")} value={fullName} onChangeText={setFullName} placeholder={t("co_ph_name")} autoComplete="name" />
