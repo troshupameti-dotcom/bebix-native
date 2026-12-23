@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, Children, type ReactElement, type ReactNode } from "react";
-import { Animated, Keyboard, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from "react-native";
+import { Animated, Keyboard, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from "react-native";
 import { targetPage } from "@/lib/navigation/pagerMath";
 
 /**
@@ -52,7 +52,11 @@ export function Pager({
   children,
 }: Props) {
   const { index, routes } = navigationState;
-  const { width, height } = layout;
+  // Vetëm gjerësia: `layout.height` është e gjithë pamja BASHKË me shiritin poshtë. Kur faqet e merrnin atë, 92 pt e
+  // fundit të çdo skede rrinin pas shiritit (luajtësi i natës, "Dhëmbët"; Meti, 23 dhjetor). Faqja merr lartësinë e
+  // matur të vetë pager-it (para matjes shtrihet vetë sa ai).
+  const { width } = layout;
+  const [pageHeight, setPageHeight] = useState<number | undefined>(undefined);
   const count = routes.length;
 
   const scrollRef = useRef<ScrollRef | null>(null);
@@ -179,12 +183,13 @@ export function Pager({
             offset.current = e.nativeEvent.contentOffset.x;
             finish();
           }}
+          onLayout={(e: LayoutChangeEvent) => setPageHeight(e.nativeEvent.layout.height || undefined)}
           onTouchEnd={settleSoon}
           onTouchCancel={settleSoon}
           style={[{ flex: 1 }, style]}
         >
           {Children.map(pages, (page, i) => (
-            <View key={routes[i]?.key ?? i} style={{ width, height }}>
+            <View key={routes[i]?.key ?? i} style={{ width, height: pageHeight }}>
               {page}
             </View>
           ))}

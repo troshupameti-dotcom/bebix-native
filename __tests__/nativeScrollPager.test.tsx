@@ -33,6 +33,14 @@ describe("pager-i i iPhone-it", () => {
     expect(tree.root.findAllByType(Text)).toHaveLength(5);
   });
 
+  it("faqet s'marrin lartësinë e gjithë pamjes (bashkë me shiritin): fundi i tyre do të fshihej pas tij", async () => {
+    const heights = () => tree.root.findAllByType(View).filter((n) => n.props.style?.width === W).map((p) => p.props.style.height);
+    expect(heights()).toEqual(Array(5).fill(undefined));
+    // Pamja është 700, shiriti 92: pager-i mat 608.
+    await act(async () => { scroll().props.onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: W, height: 608 } } }); });
+    expect(heights()).toEqual(Array(5).fill(608));
+  });
+
   it("skeda ndërrohet sapo lëshohet gishti, pa pritur ndalimin, dhe vetëm një herë", async () => {
     await act(async () => {
       scroll().props.onScrollBeginDrag();

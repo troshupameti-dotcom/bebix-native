@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { View, Text, StatusBar, useWindowDimensions } from "react-native";
+import { ScrollView, View, Text, StatusBar, useWindowDimensions } from "react-native";
 import { Pressable } from "@/components/ui/Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAppState, active } from "@/lib/state/AppStateContext";
@@ -66,9 +66,10 @@ export function NightMode() {
   const b = state.baby;
   const { width, height } = useWindowDimensions();
   const compact = height < 720;
+  const tiny = height < 660;
   // Tre butona katrorë me hapësirë 12 mes tyre dhe 16 anash. Më të vegjël se më parë (104/120), se poshtë tyre
   // tani rri luajtësi i madh i tingujve.
-  const btn = Math.floor(Math.min(compact ? 92 : 108, (width - 32 - 24) / 3));
+  const btn = Math.floor(Math.min(tiny ? 84 : compact ? 92 : 108, (width - 32 - 24) / 3));
   const [now, setNow] = useState(() => new Date());
   const [timer, setTimer] = useState<BreastTimer | null>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -217,9 +218,15 @@ export function NightMode() {
         </Pressable>
       </View>
 
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 }}>
+      {/* Kur ekrani është i vogël ose shkrimi i madh, mesi rrëshqet: luajtësi poshtë shihet gjithmonë i plotë. */}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 }}
+        alwaysBounceVertical={false}
+        showsVerticalScrollIndicator={false}
+      >
         {analog ? (
-          <AnalogNightClock now={now} size={compact ? 140 : 190} colors={C} />
+          <AnalogNightClock now={now} size={tiny ? 112 : compact ? 140 : 190} colors={C} />
         ) : (
           <Text style={{ color: C.text, fontSize: compact ? 56 : 72, fontFamily: "Inter_600SemiBold", letterSpacing: -2 }}>
             {formatTime(now.toISOString(), lang)}
@@ -246,7 +253,7 @@ export function NightMode() {
             </View>
           ) : null}
         </View>
-      </View>
+      </ScrollView>
 
       {/* Tingujt e gjumit (Meti, 13 dhjetor): luajtësi i madh horizontal, poshtë, ku arrin gishti i madh. */}
       <SleepMiniPlayer colors={C} />
