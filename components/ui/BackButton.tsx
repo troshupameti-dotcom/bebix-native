@@ -1,7 +1,8 @@
+import { useEffect, type ReactElement } from "react";
 import { Pressable } from "react-native";
 import { router, type Href } from "expo-router";
 import {
-  canDismissFocused, currentPath, decideBack, hardwareBackTarget, lastPathInOtherSection, noteBackMove, originOf, rewindTo, type NavState,
+  canDismissFocused, currentPath, decideBack, hardwareBackTarget, isTabRoot, lastPathInOtherSection, noteBackMove, notePush, originOf, previousPath, rewindTo, type NavState,
 } from "@/lib/navigation/history";
 import { Icon } from "@/components/ui/Icon";
 import { haptics } from "@/lib/haptics";
@@ -74,6 +75,55 @@ export function hardwareBack(): boolean {
   if (!target) return false;
   returnTo(target);
   return true;
+}
+
+/**
+ * Hap një faqe të një pjese tjetër (p.sh. Cilësimet → Përrallat), me faqen kryesore të asaj pjese poshtë.
+ * "Mbrapa" kthehet gjithmonë aty ku u shtyp, edhe kur sapo u rrëshqit mes skedave ose faqja ishte hapur më parë.
+ */
+export function openFromHere(path: Href) {
+  notePush();
+  router.push(path, { withAnchor: true });
+}
+
+type RemovedEvent = { data: { action: object } };
+type ScreenNavigation = { addListener: (type: "removed", callback: (e: RemovedEvent) => void) => () => void };
+
+/**
+ * Rrëshqitja "mbrapa" e iPhone-it. Atë e bën vetë sistemi, pa kaluar nga goBackOr: nga Cilësimet → Përrallat →
+ * rrëshqitje përfundonte te kreu i Bebit (Meti, 23 dhjetor). Vetëm gjesti native e ka `source` te veprimi POP;
+ * `router.dismiss()` dhe `router.back()` s'e kanë.
+ */
+function onScreenRemoved(e: RemovedEvent) {
+  const { type, source } = e.data.action as { type?: string; source?: string };
+  if (type !== "POP" || !source) return;
+  // Pas përfundimit të heqjes: gjendja e navigimit dhe historiku këtu janë ende në mes të lëvizjes.
+  setTimeout(() => {
+    // Poshtë ka ende një faqe tjetër (Porositë → produkti → rrëshqitje): kthimi është i saktë.
+    if (canDismissFocused(navigation?.getRootState() as NavState | undefined)) return;
+    // Rruga e re mund të jetë shënuar tashmë ose jo: faqja që u mbyll është e fundit që s'është faqe kryesore.
+    const current = currentPath();
+    const closed = isTabRoot(current) ? previousPath() : current;
+    const target = hardwareBackTarget(originOf(closed), closed);
+    if (!target) return;
+    noteBackMove();
+    rewindTo(target);
+    router.replace(target as Href);
+  }, 0);
+}
+
+function SwipeBackScope({ navigation: screen, children }: { navigation: ScreenNavigation; children: ReactElement }) {
+  useEffect(() => {
+    const unsubscribe = screen.addListener("removed", onScreenRemoved);
+    // Ngjarja vjen pasi ekrani çmontohet: çregjistrimi pret një çast (dokumentimi i expo-router).
+    return () => queueMicrotask(unsubscribe);
+  }, [screen]);
+  return children;
+}
+
+/** `screenLayout` i stivave të pjesëve (Bebi, Dyqani, Ushqim, Komuniteti, Cilësimet). */
+export function swipeBackLayout({ navigation: screen, children }: { navigation: unknown; children: ReactElement }) {
+  return <SwipeBackScope navigation={screen as ScreenNavigation}>{children}</SwipeBackScope>;
 }
 
 type BackButtonProps = {

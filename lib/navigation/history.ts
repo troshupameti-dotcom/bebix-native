@@ -24,7 +24,7 @@ let history: string[] = [];
 const origins = new Map<string, string>();
 
 /** Si u arrit rruga e radhës: me prekje tab-i, me kthim, apo me lëvizje përpara (parazgjedhja). */
-type MoveKind = "tab" | "back";
+type MoveKind = "tab" | "back" | "push";
 let pending: { kind: MoveKind; at: number } | null = null;
 /** Shënimi vlen vetëm për lëvizjen që pason menjëherë. */
 const PENDING_MS = 1500;
@@ -32,6 +32,19 @@ const PENDING_MS = 1500;
 /** Thirret para ndërrimit të tab-it nga shiriti poshtë: ekrani që hapet s'ka "prej nga erdhi" të ri. */
 export function noteTabSwitch(): void {
   pending = { kind: "tab", at: Date.now() };
+}
+
+/**
+ * Rrëshqitja mes skedave mbaroi. Kur s'ndërroi skedë (gishti lëvizi pak anash), shënimi i saj s'duhet t'i ngjitet
+ * faqes që hapet menjëherë pas: ajo humbiste prej nga erdhi. Një çast mbetet, që ndërrimi i vërtetë të shënohet.
+ */
+export function noteSwipeEnd(): void {
+  if (pending?.kind === "tab") pending.at = Math.min(pending.at, Date.now() - PENDING_MS + 250);
+}
+
+/** Thirret para hapjes së një faqeje të një pjese tjetër (Cilësimet → Përrallat): është gjithmonë hyrje e re. */
+export function notePush(): void {
+  pending = { kind: "push", at: Date.now() };
 }
 
 /** Thirret para çdo kthimi (butoni mbrapa, butoni fizik): kthimi s'është hyrje e re. */
@@ -63,7 +76,7 @@ export function recordPath(path: string | null | undefined): void {
   // Kthim pa shënim (rrëshqitja mbrapa në iPhone, "mbrapa" native): rruga është ajo para së fundit.
   const isBack = note === "back" || (note === null && history.length >= 2 && history[history.length - 2] === path);
 
-  if (note === null && !isBack && previous) {
+  if ((note === null || note === "push") && !isBack && previous) {
     // Lëvizje përpara: nga një pjesë tjetër mbahet mend prej nga erdhi; brenda së njëjtës pjesë kthimi
     // është thjesht ekrani poshtë në stivë, ndaj harrohet një "prej nga" i vjetër.
     if (sectionOf(previous) !== sectionOf(path)) origins.set(path, previous);
@@ -117,6 +130,8 @@ export function decideBack(previous: string | null, current: string | null): Bac
 
 /** Rrënjët e tab-eve: aty "mbrapa" i Android-it ndjek sjelljen e tab-eve (firstRoute / dalje). */
 const TAB_ROOTS = new Set(["/", "/baby", "/shop", "/recipes", "/community", "/more"]);
+export const isTabRoot = (path: string | null): boolean => !!path && TAB_ROOTS.has(path.split("?")[0]);
+
 /** Ekranet jashtë (main), edhe njoftimet dhe biseda me AI: stiva e rrënjës i kthen vetë saktë. */
 const OUTSIDE_MAIN = new Set(["log", "sleep", "auth", "notifications", "ai-chat"]);
 

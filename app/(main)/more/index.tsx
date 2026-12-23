@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, ScrollView, Image, Alert, TextInput, type ScrollViewInstance } from "react-native";
 import { Pressable } from "@/components/ui/Pressable";
+import { openFromHere } from "@/components/ui/BackButton";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useScrollToTop } from "expo-router";
 import Constants from "expo-constants";
@@ -229,17 +230,17 @@ export default function MoreScreen() {
         key: "saved",
         title: t("section_saved"),
         rows: [
-          ...(shop ? [{ key: "orders", icon: Package, color: C.orange, label: t("my_orders"), keywords: "porosi blerje dyqan orders shop", onPress: () => router.push("/shop/orders", { withAnchor: true }) }] : []),
-          ...(shop ? [{ key: "wishlist", icon: Heart, color: C.pink, label: t("saved_products"), keywords: "produkte pelqyera wishlist", onPress: () => router.push("/shop/wishlist", { withAnchor: true }) }] : []),
+          ...(shop ? [{ key: "orders", icon: Package, color: C.orange, label: t("my_orders"), keywords: "porosi blerje dyqan orders shop", onPress: () => openFromHere("/shop/orders") }] : []),
+          ...(shop ? [{ key: "wishlist", icon: Heart, color: C.pink, label: t("saved_products"), keywords: "produkte pelqyera wishlist", onPress: () => openFromHere("/shop/wishlist") }] : []),
           ...(GIFTS_ENABLED && shop && !noChild
             ? [{ key: "gifts", icon: Gift, color: C.purple, label: t("gift_title"), keywords: "dhurata lista gifts registry", onPress: () => router.push("/more/gifts") }]
             : []),
-          { key: "visit", icon: Stethoscope, color: C.green, label: t("visit_title"), keywords: "vizita mjeku pediatri pyetje doctor visit appointment questions", onPress: () => router.push("/baby/doctor-visit", { withAnchor: true }) },
-          { key: "names", icon: Smile, color: C.pink, label: t("names_title"), keywords: "emra emri bebe kuptimi baby names meaning", onPress: () => router.push("/baby/names", { withAnchor: true }) },
-          { key: "posts", icon: Bookmark, color: C.teal, label: t("saved_posts"), keywords: "postime komuniteti posts", onPress: () => router.push("/community/saved", { withAnchor: true }) },
+          { key: "visit", icon: Stethoscope, color: C.green, label: t("visit_title"), keywords: "vizita mjeku pediatri pyetje doctor visit appointment questions", onPress: () => openFromHere("/baby/doctor-visit") },
+          { key: "names", icon: Smile, color: C.pink, label: t("names_title"), keywords: "emra emri bebe kuptimi baby names meaning", onPress: () => openFromHere("/baby/names") },
+          { key: "posts", icon: Bookmark, color: C.teal, label: t("saved_posts"), keywords: "postime komuniteti posts", onPress: () => openFromHere("/community/saved") },
           ...(noChild
             ? []
-            : [{ key: "stories", icon: BookOpen, color: C.green, label: t("stories_title"), keywords: "perralla histori lexim gjume te preferuarat stories tales bedtime reading", onPress: () => router.push("/baby/stories", { withAnchor: true }) }]),
+            : [{ key: "stories", icon: BookOpen, color: C.green, label: t("stories_title"), keywords: "perralla histori lexim gjume te preferuarat stories tales bedtime reading", onPress: () => openFromHere("/baby/stories") }]),
         ],
       },
       {

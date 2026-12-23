@@ -16,9 +16,9 @@ import { ExpoRoot } from "expo-router/build/ExpoRoot";
 import { getMockContext } from "expo-router/build/testing-library/mock-config";
 import { navigationRef } from "expo-router/build/global-state/navigationRef";
 import { getRouteInfoFromState } from "expo-router/build/global-state/getRouteInfoFromState";
-import { goBackOr, hardwareBack, registerNavigation } from "@/components/ui/BackButton";
+import { goBackOr, hardwareBack, openFromHere, registerNavigation } from "@/components/ui/BackButton";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
-import { noteTabSwitch, recordPath, resetHistory, sectionOf, currentPath } from "@/lib/navigation/history";
+import { noteSwipeEnd, noteTabSwitch, recordPath, resetHistory, sectionOf, currentPath } from "@/lib/navigation/history";
 
 /* eslint-disable @typescript-eslint/no-require-imports -- fabrikat e jest.mock dhe layout-et e vërteta ngarkohen me require() */
 const fs = require("fs") as { readdirSync(dir: string, opts: { recursive: true }): string[] };
@@ -209,6 +209,91 @@ describe("Cilësimet → Porositë → mbrapa → Produktet e ruajtura → mbrap
     // Faqet e hapura nga Cilësimet s'mbeten në stivën e Dyqanit: tab-i Dyqani hapet te fillimi i tij.
     tapTab("shop");
     expect(where()).toBe("/shop");
+  });
+});
+
+/** iPhone, si native-stack te onDismissed: POP me `source` = ekrani dhe `target` = stiva e tij. */
+const nativeSwipe = () => {
+  type S = { key: string; index?: number; routes: { key: string; state?: S }[] };
+  let s = navigationRef.getRootState() as unknown as S;
+  let stack = s;
+  for (;;) {
+    stack = s;
+    const next = s.routes[s.index ?? s.routes.length - 1]?.state;
+    if (!next) break;
+    s = next;
+  }
+  const source = stack.routes[stack.index ?? stack.routes.length - 1].key;
+  act(() => { navigationRef.current?.dispatch({ type: "POP", payload: { count: 1 }, source, target: stack.key } as never); });
+  step(() => {});
+};
+const openSetting = (p: string) => step(() => openFromHere(p as never));
+
+describe("Cilësimet → faqja e një pjese tjetër → mbrapa = Cilësimet (23 dhjetor)", () => {
+  const pages = ["/baby/stories", "/baby/names", "/baby/doctor-visit", "/shop/orders", "/shop/wishlist", "/community/saved"];
+  const ways = { ...BACKS, "rrëshqitja e iPhone-it": nativeSwipe };
+  describe.each(Object.entries(ways))("%s", (_n, goBack) => {
+    it.each(pages)("%s, dy herë radhazi", (page) => {
+      open();
+      tapTab("more");
+      for (let i = 0; i < 2; i++) {
+        openSetting(page);
+        expect(where()).toBe(page);
+        goBack();
+        expect(where()).toBe("/more");
+      }
+      // S'mbetet e hapur te skeda e vet.
+      const s = sectionOf(page)!;
+      tapTab(s);
+      expect(where()).toBe(sectionRoot(s));
+    });
+
+    it("edhe menjëherë pas një rrëshqitjeje që s'ndërroi skedë", () => {
+      open();
+      tapTab("more");
+      noteTabSwitch();
+      openSetting("/baby/stories");
+      goBack();
+      expect(where()).toBe("/more");
+    });
+
+    it("edhe kur faqja ishte e hapur te skeda e vet para se të vije te Cilësimet", () => {
+      open();
+      push("/baby/stories");
+      tapTab("more");
+      openSetting("/baby/stories");
+      goBack();
+      expect(where()).toBe("/more");
+    });
+  });
+
+  it("rrëshqitja brenda së njëjtës pjesë mbetet aty", () => {
+    open();
+    push("/baby/stories");
+    nativeSwipe();
+    expect(where()).toBe("/baby");
+  });
+
+  it("Cilësimet → Porositë → produkti → rrëshqitje = Porositë → rrëshqitje = Cilësimet", () => {
+    open();
+    tapTab("more");
+    openSetting("/shop/orders");
+    push("/shop/1");
+    nativeSwipe();
+    expect(where()).toBe("/shop/orders");
+    nativeSwipe();
+    expect(where()).toBe("/more");
+  });
+
+  it("një rrëshqitje skedash që s'ndërroi gjë harrohet shpejt", () => {
+    open();
+    tapTab("more");
+    noteTabSwitch();
+    noteSwipeEnd();
+    act(() => { jest.setSystemTime(Date.now() + 300); });
+    push("/shop/orders");
+    back();
+    expect(where()).toBe("/more");
   });
 });
 

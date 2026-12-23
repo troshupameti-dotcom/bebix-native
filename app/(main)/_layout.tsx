@@ -16,7 +16,7 @@ import { relationFromProfile } from "@/lib/baby/team";
 import { useHouseholdRole } from "@/lib/hooks/useHouseholdRole";
 import { routeForNotification } from "@/lib/notifications/routing";
 import { useBabyRecordsSync } from "@/lib/hooks/useBabyRecordsSync";
-import { currentPath, noteTabSwitch, sectionOf } from "@/lib/navigation/history";
+import { currentPath, noteSwipeEnd, noteTabSwitch, sectionOf } from "@/lib/navigation/history";
 import { hardwareBack } from "@/components/ui/BackButton";
 import { useShopAvailable } from "@/lib/region/region";
 import { useNoChild } from "@/lib/hooks/useNoChild";
@@ -305,6 +305,7 @@ export default function MainLayout() {
               },
               swipeEnd: () => {
                 swipeUntil = 0;
+                noteSwipeEnd();
               },
             }}
           />

@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { swipeBackLayout } from "@/components/ui/BackButton";
 
 /**
  * Stiva e kësaj pjese nis gjithmonë nga faqja e saj kryesore, edhe kur një faqe e brendshme hapet nga diku tjetër
@@ -14,5 +15,5 @@ export const unstable_settings = { anchor: "index" };
  * native slide-from-right transition.
  */
 export default function BabyLayout() {
-  return <Stack screenOptions={{ headerShown: false, animation: "slide_from_right" }} />;
+  return <Stack screenLayout={swipeBackLayout} screenOptions={{ headerShown: false, animation: "slide_from_right" }} />;
 }

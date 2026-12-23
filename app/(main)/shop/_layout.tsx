@@ -3,6 +3,7 @@ import { router, Stack, usePathname } from "expo-router";
 import { Pressable } from "@/components/ui/Pressable";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useShopAvailable } from "@/lib/region/region";
+import { swipeBackLayout } from "@/components/ui/BackButton";
 
 /**
  * Stiva e kësaj pjese nis gjithmonë nga faqja e saj kryesore, edhe kur një faqe e brendshme hapet nga diku tjetër
@@ -35,5 +36,5 @@ export default function ShopLayout() {
       </View>
     );
   }
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <Stack screenLayout={swipeBackLayout} screenOptions={{ headerShown: false }} />;
 }

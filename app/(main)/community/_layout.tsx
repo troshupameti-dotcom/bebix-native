@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { swipeBackLayout } from "@/components/ui/BackButton";
 
 /**
  * Stiva e kësaj pjese nis gjithmonë nga faqja e saj kryesore, edhe kur një faqe e brendshme hapet nga diku tjetër
@@ -8,5 +9,5 @@ import { Stack } from "expo-router";
 export const unstable_settings = { anchor: "index" };
 
 export default function CommunityLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <Stack screenLayout={swipeBackLayout} screenOptions={{ headerShown: false }} />;
 }
