@@ -255,7 +255,9 @@ export default function FeedingScreen() {
         )}
 
         {/* Formula e mbetur, si pelenat: e plotë kur bebi pi formulë, përndryshe një rresht i vogël që hapet. */}
-        <FormulaStockCard log={log} />
+        <View className="mt-5">
+          <FormulaStockCard log={log} />
+        </View>
 
         {log.length === 0 ? (
           <EmptyState text={t("feeding_empty")} />

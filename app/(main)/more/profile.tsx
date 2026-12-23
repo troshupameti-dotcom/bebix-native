@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { Check } from "lucide-react-native";
 import { View, Text, Pressable, TextInput, Image, Alert, ActivityIndicator } from "react-native";
 import { KeyboardScrollView } from "@/lib/ui/keyboard";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,7 +8,7 @@ import { setMyCommunityAvatar } from "@/lib/community/avatars";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { ParentRelation } from "@/lib/state/types";
 import { Icon } from "@/components/ui/Icon";
-import { shadows } from "@/lib/shadows";
+import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { useAuthUser } from "@/lib/hooks/useAuthUser";
 import { supabase } from "@/lib/supabase/client";
 import { BackButton, goBackOr } from "@/components/ui/BackButton";
@@ -30,9 +31,21 @@ const PROVIDER_KEYS: Record<string, TranslationKey> = {
   email: "prof_login_email",
 };
 
+/** Një rubrikë: titulli dhe rreshtat mes dy vijave të holla, nga skaji në skaj. Pa kartela që notojnë dhe pa hije. */
+function Group({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
+  return (
+    <View className="mb-7">
+      {title ? <Text accessibilityRole="header" className="mb-2 px-5 font-bodySemibold text-[15px] text-ink">{title}</Text> : null}
+      {note ? <Text className="mb-2.5 px-5 font-body text-[13px] leading-[19px] text-ink-soft">{note}</Text> : null}
+      <View className="border-y border-cream-line bg-surface">{children}</View>
+    </View>
+  );
+}
+
 export default function ProfileScreen() {
   const { state, updateProfile } = useAppState();
   const { t } = useTranslation();
+  const theme = useThemeColors();
   const userId = useCurrentUserId();
   const { email, provider, loading: authLoading } = useAuthUser();
   const [name, setName] = useState(state.profile.parentName || "");
@@ -102,110 +115,136 @@ export default function ProfileScreen() {
     );
   };
 
+  const initial = name.trim().charAt(0).toUpperCase();
+
   return (
     <SafeAreaView className="flex-1 bg-cream" edges={["top"]}>
-      <View className="flex-row items-center justify-between px-5 pt-2 mb-5">
+      <View className="flex-row items-center justify-between px-5 pb-3 pt-2">
         <BackButton fallback="/(main)/more" />
-        <Text className="font-bodyMedium text-lg text-ink">{t("prof_title")}</Text>
-        <Pressable onPress={save} className="px-4 py-2 rounded-full bg-olive">
-          <Text className="font-bodySemibold text-xs text-on-accent">{t("prof_save")}</Text>
+        <Text accessibilityRole="header" className="font-bodySemibold text-[17px] text-ink">{t("prof_title")}</Text>
+        <Pressable onPress={save} accessibilityRole="button" hitSlop={8} className="justify-center active:opacity-60" style={{ minHeight: 44, minWidth: 40 }}>
+          <Text className="text-right font-bodySemibold text-[16px] text-olive">{t("prof_save")}</Text>
         </Pressable>
       </View>
 
       <KeyboardScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-        <View className="items-center mb-6">
-          <Pressable accessibilityRole="button" accessibilityLabel={t("prof_change_photo")} onPress={pickPhoto} className="w-24 h-24 rounded-full bg-olive-bg items-center justify-center overflow-hidden mb-2">
-            {photo ? <Image source={{ uri: photo }} className="w-24 h-24" /> : <Icon name="camera" size={28} color="#6E7452" />}
-          </Pressable>
-          <Pressable onPress={pickPhoto}>
-            <Text className="font-bodyMedium text-xs text-olive">{t("prof_change_photo")}</Text>
-          </Pressable>
-        </View>
-
-        <View className="px-5">
-          <Text className="font-bodySemibold text-xs text-ink-soft mb-2">{t("prof_name")}</Text>
-          <View style={shadows.soft} className="bg-surface rounded-xl2 px-4 py-3 mb-5">
-            <TextInput value={name} onChangeText={setName} placeholder={t("prof_ph_name")} placeholderClassName="text-ink-faint" className="font-body text-sm text-ink" />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("prof_change_photo")}
+          onPress={pickPhoto}
+          className="mb-6 mt-2 flex-row items-center px-5 active:opacity-70"
+        >
+          <View className="h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-full bg-cream-soft">
+            {photo ? (
+              <Image source={{ uri: photo }} className="h-[72px] w-[72px]" />
+            ) : initial ? (
+              <Text className="font-display text-[28px] text-ink-soft">{initial}</Text>
+            ) : (
+              <Icon name="camera" size={24} color="#6E7452" />
+            )}
           </View>
+          <View className="ml-4 flex-1">
+            {name.trim() ? <Text className="font-display text-xl text-ink" numberOfLines={1}>{name.trim()}</Text> : null}
+            <Text className="mt-0.5 font-bodyMedium text-[14px] text-olive">{t("prof_change_photo")}</Text>
+          </View>
+        </Pressable>
 
-          <Text className="font-bodySemibold text-xs text-ink-soft mb-2">{t("prof_relation")}</Text>
-          <View className="flex-row mb-5">
-            {RELATIONS.map((r) => (
+        <Group>
+          <View className="flex-row items-center px-5" style={{ minHeight: 52 }}>
+            <Text className="w-24 font-body text-[15px] text-ink-soft">{t("prof_name")}</Text>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              placeholder={t("prof_ph_name")}
+              placeholderClassName="text-ink-faint"
+              accessibilityLabel={t("prof_name")}
+              className="flex-1 py-3 font-bodyMedium text-[15px] text-ink"
+            />
+          </View>
+        </Group>
+
+        <Group title={t("prof_relation")}>
+          {RELATIONS.map((r, i) => {
+            const on = relation === r.value;
+            return (
               <Pressable
                 key={r.value}
                 onPress={() => setRelation(r.value)}
-                className={`px-4 py-2 rounded-full mr-2 ${relation === r.value ? "bg-olive" : "bg-surface"}`}
-                style={relation !== r.value ? shadows.soft : undefined}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                className="pl-5 active:opacity-60"
               >
-                <Text className={`font-bodyMedium text-xs ${relation === r.value ? "text-on-accent" : "text-ink-soft"}`}>{t(r.labelKey)}</Text>
+                <View className={`flex-row items-center justify-between pr-5 ${i ? "border-t border-cream-line" : ""}`} style={{ minHeight: 48 }}>
+                  <Text className={`text-[15px] text-ink ${on ? "font-bodySemibold" : "font-body"}`}>{t(r.labelKey)}</Text>
+                  {on ? <Check size={19} color={theme.olive} strokeWidth={2.4} /> : null}
+                </View>
               </Pressable>
-            ))}
-          </View>
+            );
+          })}
+        </Group>
 
-          <Text className="font-bodySemibold text-xs text-ink-soft mb-2">{t("prof_account")}</Text>
-          <View style={shadows.soft} className="bg-surface rounded-xl2 px-4 py-3 mb-5">
+        <Group title={t("prof_account")}>
+          <View className="justify-center px-5 py-3" style={{ minHeight: 52 }}>
             {authLoading ? (
               <ActivityIndicator className="text-olive" />
             ) : (
               <>
-                <Text className="font-bodySemibold text-sm text-ink">{email ?? t("prof_no_email")}</Text>
+                <Text className="font-body text-[15px] text-ink">{email ?? t("prof_no_email")}</Text>
                 {provider ? (
-                  <Text className="font-body text-xs text-ink-soft mt-1">
+                  <Text className="mt-0.5 font-body text-[13px] text-ink-soft">
                     {PROVIDER_KEYS[provider] ? t(PROVIDER_KEYS[provider]) : t("prof_login_other", { provider })}
                   </Text>
                 ) : null}
               </>
             )}
           </View>
+        </Group>
 
-          <Text className="font-bodySemibold text-xs text-ink-soft mb-2">
-            {isSocial ? t("prof_set_password") : t("prof_change_password")}
-          </Text>
-          <View style={shadows.soft} className="bg-surface rounded-xl2 px-4 py-3">
-            {isSocial ? (
-              <Text className="font-body text-xs text-ink-soft mb-3 leading-5">
-                {t("prof_social_note", { provider: provider === "google" ? "Google" : "Apple" })}
-              </Text>
-            ) : null}
-
+        <Group
+          title={isSocial ? t("prof_set_password") : t("prof_change_password")}
+          note={isSocial ? t("prof_social_note", { provider: provider === "google" ? "Google" : "Apple" }) : undefined}
+        >
+          <View className="pl-5">
             <TextInput
               value={password}
               onChangeText={setPassword}
               placeholder={t("prof_ph_new_password")}
               placeholderClassName="text-ink-faint"
+              accessibilityLabel={t("prof_ph_new_password")}
               secureTextEntry
               autoComplete="new-password"
-              className="font-body text-sm text-ink border-b border-cream-line pb-2 mb-3"
+              className="py-3 pr-5 font-body text-[15px] text-ink"
+              style={{ minHeight: 48 }}
             />
             <TextInput
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               placeholder={t("prof_ph_repeat")}
               placeholderClassName="text-ink-faint"
+              accessibilityLabel={t("prof_ph_repeat")}
               secureTextEntry
               autoComplete="new-password"
-              className="font-body text-sm text-ink border-b border-cream-line pb-2"
+              className="border-t border-cream-line py-3 pr-5 font-body text-[15px] text-ink"
+              style={{ minHeight: 48 }}
             />
-
-            {passwordError ? (
-              <Text className="font-body text-xs text-red-500 mt-3">{passwordError}</Text>
-            ) : null}
-
             <Pressable
               onPress={savePassword}
               disabled={savingPassword}
-              className={`mt-4 py-2.5 rounded-full items-center ${savingPassword ? "bg-olive/50" : "bg-olive"}`}
+              accessibilityRole="button"
+              className="items-start justify-center border-t border-cream-line pr-5 active:opacity-60"
+              style={{ minHeight: 48 }}
             >
               {savingPassword ? (
-                <ActivityIndicator className="text-on-accent" />
+                <ActivityIndicator className="text-olive" />
               ) : (
-                <Text className="font-bodySemibold text-xs text-on-accent">
+                <Text className="font-bodySemibold text-[15px] text-olive">
                   {isSocial ? t("prof_set_password_btn") : t("prof_save_password_btn")}
                 </Text>
               )}
             </Pressable>
           </View>
-        </View>
+        </Group>
+        {passwordError ? <Text className="-mt-4 px-5 font-body text-[13px] text-red-500">{passwordError}</Text> : null}
       </KeyboardScrollView>
     </SafeAreaView>
   );
