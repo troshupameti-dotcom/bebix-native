@@ -16,7 +16,7 @@ import { ExpoRoot } from "expo-router/build/ExpoRoot";
 import { getMockContext } from "expo-router/build/testing-library/mock-config";
 import { navigationRef } from "expo-router/build/global-state/navigationRef";
 import { getRouteInfoFromState } from "expo-router/build/global-state/getRouteInfoFromState";
-import { goBackOr, hardwareBack, openFromHere, registerNavigation } from "@/components/ui/BackButton";
+import { goBackOr, hardwareBack, openFromHere, openHere, registerNavigation } from "@/components/ui/BackButton";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { noteSwipeEnd, noteTabSwitch, recordPath, resetHistory, sectionOf, currentPath } from "@/lib/navigation/history";
 
@@ -294,6 +294,80 @@ describe("Cilësimet → faqja e një pjese tjetër → mbrapa = Cilësimet (23 
     push("/shop/orders");
     back();
     expect(where()).toBe("/more");
+  });
+});
+
+describe("Cilësimet si te iPhone-i: faqja hapet mbi Cilësimet, pa ndërruar skedë (23 dhjetor)", () => {
+  type S = { index?: number; routes: { name: string; state?: S }[] };
+  const find = (s: S | undefined, name: string): S | undefined => {
+    for (const r of s?.routes ?? []) {
+      if (r.name === name) return r.state;
+      const deep = find(r.state, name);
+      if (deep) return deep;
+    }
+    return undefined;
+  };
+  const state = () => navigationRef.getRootState() as unknown as S;
+  /** Skeda e zgjedhur poshtë. */
+  const tab = () => { const s = find(state(), "(main)")!; return s.routes[s.index ?? 0].name; };
+  const settingsStack = () => (find(state(), "more")?.routes ?? []).map((r) => r.name);
+  const here = (p: string) => step(() => openHere(p));
+  const ways = { ...BACKS, "rrëshqitja e iPhone-it": nativeSwipe };
+
+  describe.each(Object.entries(ways))("%s", (_n, goBack) => {
+    it.each(["orders", "wishlist", "doctor-visit", "names", "saved", "stories"])("%s: hyrja dhe kthimi mbeten te Cilësimet", (page) => {
+      open();
+      tapTab("more");
+      push(`/more/${page}`);
+      expect(tab()).toBe("more");
+      goBack();
+      expect(where()).toBe("/more");
+      expect(settingsStack()).toEqual(["index"]);
+    });
+
+    it.each([
+      ["/more/wishlist", "/shop/7", "/more/product/7"],
+      ["/more/saved", "/community/post/7", "/more/post/7"],
+      ["/more/stories", "/baby/stories/varka", "/more/stories/varka"],
+      ["/more/stories", "/baby/stories/read/varka?from=2", "/more/stories/read/varka"],
+      ["/more/whats-new", "/(main)/baby/names", "/more/names"],
+    ])("%s → %s hapet si %s dhe kthehet hap pas hapi", (from, link, page) => {
+      open();
+      tapTab("more");
+      push(from);
+      here(link);
+      expect(where()).toBe(page);
+      expect(tab()).toBe("more");
+      goBack();
+      expect(where()).toBe(from);
+      goBack();
+      expect(where()).toBe("/more");
+    });
+
+    it("produkti → shporta (skedë tjetër) → mbrapa = i njëjti produkt, pa e hapur dy herë", () => {
+      open();
+      tapTab("more");
+      push("/more/wishlist");
+      here("/shop/7");
+      const before = settingsStack();
+      here("/shop/cart");
+      expect(where()).toBe("/shop/cart");
+      goBack();
+      expect(where()).toBe("/more/product/7");
+      expect(settingsStack()).toEqual(before);
+      goBack();
+      expect(where()).toBe("/more/wishlist");
+    });
+  });
+
+  it("jashtë Cilësimeve të njëjtat lidhje mbeten te pjesa e tyre", () => {
+    open();
+    tapTab("shop");
+    here("/shop/7");
+    expect(where()).toBe("/shop/7");
+    tapTab("baby");
+    here("/baby/stories/varka");
+    expect(where()).toBe("/baby/stories/varka");
   });
 });
 

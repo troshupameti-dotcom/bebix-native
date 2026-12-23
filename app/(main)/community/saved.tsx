@@ -1,17 +1,16 @@
 import { useCallback, useState } from "react";
 import { View, Text, ScrollView, ActivityIndicator, RefreshControl } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter, useFocusEffect } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { Icon } from "@/components/ui/Icon";
 import { PostCard } from "@/components/community/PostCard";
 import { fetchSavedPosts, CommunityPost } from "@/lib/communityData";
-import { BackButton } from "@/components/ui/BackButton";
+import { BackButton, openHere } from "@/components/ui/BackButton";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { logWarn } from "@/lib/log";
 
 export default function SavedPostsScreen() {
-  const router = useRouter();
   const { t } = useTranslation();
   const theme = useThemeColors();
   const [loading, setLoading] = useState(true);
@@ -71,7 +70,7 @@ export default function SavedPostsScreen() {
           }
         >
           {posts.map((p) => (
-            <PostCard key={p.id} post={p} onOpen={() => router.push(`/community/post/${p.id}`)} onRemoved={(id, reason) => (reason === "blocked" ? load() : setPosts((prev) => prev.filter((x) => x.id !== id)))} />
+            <PostCard key={p.id} post={p} onOpen={() => openHere(`/community/post/${p.id}`)} onRemoved={(id, reason) => (reason === "blocked" ? load() : setPosts((prev) => prev.filter((x) => x.id !== id)))} />
           ))}
         </ScrollView>
       )}

@@ -5,7 +5,7 @@ import { useRouter, useFocusEffect } from "expo-router";
 import { Icon } from "@/components/ui/Icon";
 import { shadows } from "@/lib/shadows";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
-import { BackButton } from "@/components/ui/BackButton";
+import { BackButton, openHere } from "@/components/ui/BackButton";
 import {
   fetchMyOrders, orderStatusLabelKey, orderHintKeyFor, orderPaymentLabelKey, canPayByCard, ORDER_TIMELINE,
   MyOrder, OrderStatus,
@@ -67,7 +67,6 @@ const PAYMENT_TONE: Record<string, { fg: string; bg: string }> = {
 
 function OrderCard({ order, onPaymentOpened }: { order: MyOrder; onPaymentOpened: () => void }) {
   const theme = useThemeColors();
-  const router = useRouter();
   const { addToCart } = useAppState();
   const { t, language } = useTranslation();
   const [payBusy, setPayBusy] = useState(false);
@@ -178,7 +177,7 @@ function OrderCard({ order, onPaymentOpened }: { order: MyOrder; onPaymentOpened
         <Pressable
           onPress={() => {
             for (const i of order.items) addToCart({ id: i.id, name: i.name, price: i.price, imageUrl: i.imageUrl ?? null, icon: i.icon ?? "cube" }, i.qty, { quiet: true });
-            router.push("/shop/cart");
+            openHere("/shop/cart");
           }}
           accessibilityRole="button"
           className="mt-3 items-center rounded-full border border-cream-line py-2.5"

@@ -1,7 +1,6 @@
 import { View, Text, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
-import { BackButton } from "@/components/ui/BackButton";
+import { BackButton, openHere } from "@/components/ui/BackButton";
 import { WhatsNewList } from "@/components/WhatsNew";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
@@ -16,7 +15,7 @@ export default function WhatsNewScreen() {
       </View>
       <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingBottom: 32 }}>
         <Text className="mb-5 font-body text-[14px] leading-6 text-ink-soft">{t("wn_intro")}</Text>
-        <WhatsNewList onOpen={(item) => item.route && router.push(item.route)} />
+        <WhatsNewList onOpen={(item) => item.route && openHere(item.route as string)} />
       </ScrollView>
     </SafeAreaView>
   );

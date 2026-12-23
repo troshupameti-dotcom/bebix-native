@@ -2,7 +2,7 @@ import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { View, Text, ScrollView, Pressable, TextInput, ActivityIndicator, Alert, RefreshControl } from "react-native";
 import { KeyboardSafeView } from "@/lib/ui/keyboard";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, useFocusEffect, useRouter } from "expo-router";
+import { useLocalSearchParams, useFocusEffect } from "expo-router";
 import { MessageCircle } from "lucide-react-native";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { haptics } from "@/lib/haptics";
@@ -14,7 +14,7 @@ import { timeAgoLabel } from "@/lib/i18n/timeAgo";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { ModerationSheet, type ModerationTarget } from "@/components/community/ModerationSheet";
-import { BackButton, goBackOr } from "@/components/ui/BackButton";
+import { BackButton, goBackOr, openHere } from "@/components/ui/BackButton";
 import { logWarn } from "@/lib/log";
 import {
   fetchPost, fetchComments, addComment, deleteComment,
@@ -86,7 +86,6 @@ export default function PostDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state } = useAppState();
   const myId = useCurrentUserId();
-  const router = useRouter();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [loading, setLoading] = useState(true);
@@ -153,7 +152,7 @@ export default function PostDetailScreen() {
     setReplyTo(c);
     inputRef.current?.focus();
   }
-  const openAuthor = (c: CommunityComment) => router.push(`/community/user/${c.authorId}`);
+  const openAuthor = (c: CommunityComment) => openHere(`/community/user/${c.authorId}`);
   const myInitial = (state.profile.parentName || "T").trim().charAt(0).toUpperCase();
 
   function openCommentMenu(c: CommunityComment) {

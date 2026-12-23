@@ -2,6 +2,7 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { Text, View } from "react-native";
 import { Pager } from "@/components/navigation/NativeScrollPager";
+import { noteTabSwitch } from "@/lib/navigation/history";
 import { targetPage } from "@/lib/navigation/pagerMath";
 
 const W = 390;
@@ -68,6 +69,19 @@ describe("pager-i i iPhone-it", () => {
       scroll().props.onMomentumScrollEnd(event(2 * W));
     });
     expect(onIndexChange).not.toHaveBeenCalled();
+  });
+
+  it("prekja e shiritit rrëshqet; një lidhje ose “mbrapa” e vendos skedën menjëherë, pa kaluar nëpër të tjerat", async () => {
+    const instance = tree.root.findAll((n) => typeof n.instance?.scrollTo === "function")[0].instance as { scrollTo: unknown };
+    const scrollTo = jest.fn();
+    instance.scrollTo = scrollTo;
+    const animated = () => scrollTo.mock.calls.at(-1)?.[0];
+    jest.setSystemTime(Date.now() + 5000);
+    await act(async () => tree.update(pager(0)));
+    expect(animated()).toEqual({ x: 0, y: 0, animated: false });
+    noteTabSwitch();
+    await act(async () => tree.update(pager(1)));
+    expect(animated()).toEqual({ x: W, y: 0, animated: true });
   });
 
   it("targetPage rri brenda kufijve", () => {

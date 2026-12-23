@@ -2,7 +2,7 @@ import { useEffect, type ReactElement } from "react";
 import { Pressable } from "react-native";
 import { router, type Href } from "expo-router";
 import {
-  canDismissFocused, currentPath, decideBack, hardwareBackTarget, isTabRoot, lastPathInOtherSection, noteBackMove, notePush, originOf, previousPath, rewindTo, type NavState,
+  canDismissFocused, currentPath, decideBack, hardwareBackTarget, isTabRoot, lastPathInOtherSection, noteBackMove, notePush, originOf, pathHere, previousPath, rewindTo, sectionOf, type NavState,
 } from "@/lib/navigation/history";
 import { Icon } from "@/components/ui/Icon";
 import { haptics } from "@/lib/haptics";
@@ -84,6 +84,18 @@ export function hardwareBack(): boolean {
 export function openFromHere(path: Href) {
   notePush();
   router.push(path, { withAnchor: true });
+}
+
+/**
+ * Hap një faqe nga ekranet që shihen edhe brenda Cilësimeve (produkti, postimi, përralla): brenda së njëjtës pjesë
+ * kur mundet, përndryshe te pjesa e vet me kthim aty ku u shtyp.
+ */
+export function openHere(path: string) {
+  const current = currentPath();
+  const target = pathHere(path, current);
+  const clean = target.replace(/^\/\(main\)/, "");
+  if (!current || sectionOf(clean) === sectionOf(current) || isTabRoot(clean)) router.push(target as Href);
+  else openFromHere(target as Href);
 }
 
 type RemovedEvent = { data: { action: object } };

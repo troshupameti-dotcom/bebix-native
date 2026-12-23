@@ -32,6 +32,16 @@ const PENDING_MS = 1500;
 /** Thirret para ndërrimit të tab-it nga shiriti poshtë: ekrani që hapet s'ka "prej nga erdhi" të ri. */
 export function noteTabSwitch(): void {
   pending = { kind: "tab", at: Date.now() };
+  tabSwitchAt = Date.now();
+}
+
+/**
+ * A po ndërrohet skeda nga prekja e shiritit. Vetëm atëherë faqet rrëshqasin anash; kur skedën e ndërron një lidhje
+ * ose "mbrapa", kalimi është i menjëhershëm: rrëshqitja nëpër Dyqan, Ushqim e Komunitet dukej keq (Meti, 23 dhjetor).
+ */
+let tabSwitchAt = 0;
+export function isTabSwitch(): boolean {
+  return Date.now() - tabSwitchAt < 500;
 }
 
 /**
@@ -110,6 +120,29 @@ export function sectionOf(path: string | null | undefined): string | null {
   const clean = path.split("?")[0];
   const segments = clean.split("/").filter(Boolean);
   return segments[0] ?? null;
+}
+
+/** Faqet e pjesëve të tjera që hapen edhe brenda Cilësimeve (app/(main)/more): rruga e tyre → rruga te Cilësimet. */
+const IN_SETTINGS: [RegExp, string][] = [
+  [/^\/shop\/(orders|wishlist)$/, "/more/$1"],
+  [/^\/shop\/(?!cart$|checkout$)([^/]+)$/, "/more/product/$1"],
+  [/^\/baby\/(doctor-visit|names)$/, "/more/$1"],
+  [/^\/baby\/stories(\/.*)?$/, "/more/stories$1"],
+  [/^\/community\/saved$/, "/more/saved"],
+  [/^\/community\/post\/([^/]+)$/, "/more/post/$1"],
+];
+
+/**
+ * E njëjta faqe, në pjesën ku ndodhet përdoruesi: te Cilësimet "/baby/stories" bëhet "/more/stories", që faqja të
+ * rrëshqasë mbi Cilësimet dhe kthimi t'i zbulojë ato, si te iPhone-i. Kudo tjetër rruga s'ndryshon.
+ */
+export function pathHere(path: string, current: string | null = currentPath()): string {
+  if (sectionOf(current) !== "more") return path;
+  const [clean, query] = path.replace(/^\/\(main\)/, "").split("?");
+  for (const [pattern, target] of IN_SETTINGS) {
+    if (pattern.test(clean)) return clean.replace(pattern, target) + (query ? `?${query}` : "");
+  }
+  return path;
 }
 
 export type BackDecision =

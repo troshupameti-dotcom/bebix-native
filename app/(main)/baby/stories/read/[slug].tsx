@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, Pressable, ActivityIndicator, AccessibilityInfo, Platform, useWindowDimensions } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, type Href } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { ChevronLeft, ChevronRight, Heart, Minus, Plus, Type, X } from "lucide-react-native";
@@ -26,6 +26,7 @@ import {
 import { READER_THEMES, READER_THEME_ORDER, useBookFonts, type ReaderThemeName } from "@/components/stories/book/theme";
 import { useStoryMeta } from "@/components/stories/StoryParts";
 import { goBackOr } from "@/components/ui/BackButton";
+import { pathHere } from "@/lib/navigation/history";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { haptics } from "@/lib/haptics";
@@ -220,8 +221,8 @@ export default function StoryReader() {
             haptics.tap();
             setAnchor({ kind: "cover" });
           }}
-          onNext={() => next && router.replace({ pathname: "/(main)/baby/stories/read/[slug]", params: { slug: next.slug } })}
-          onLibrary={() => router.replace("/(main)/baby/stories")}
+          onNext={() => next && router.replace(pathHere(`/baby/stories/read/${next.slug}`) as Href)}
+          onLibrary={() => router.replace(pathHere("/baby/stories") as Href)}
         />
       );
     }
@@ -363,7 +364,7 @@ export default function StoryReader() {
               {state.kind === "missing" ? t("stories_not_found") : t("stories_load_error")}
             </Text>
             <Pressable
-              onPress={() => (state.kind === "missing" ? router.replace("/(main)/baby/stories") : retry())}
+              onPress={() => (state.kind === "missing" ? router.replace(pathHere("/baby/stories") as Href) : retry())}
               accessibilityRole="button"
               style={{ marginTop: 16, minHeight: 44, paddingHorizontal: 20, borderRadius: 22, justifyContent: "center", backgroundColor: theme.button }}
             >

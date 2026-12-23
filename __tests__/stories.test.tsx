@@ -170,7 +170,7 @@ describe("biblioteka", () => {
     await settle();
     await act(async () => r.root.findByType(TextInput).props.onChangeText("varka"));
     await pressText(r, "Varka e letrës");
-    expect(router().push).toHaveBeenCalledWith({ pathname: "/(main)/baby/stories/[slug]", params: { slug: "varka-e-letres" } });
+    expect(router().push).toHaveBeenCalledWith("/baby/stories/varka-e-letres");
   });
 });
 
@@ -188,7 +188,7 @@ describe("faqja e përrallës", () => {
     expect(r.root.findAll((n) => n.props.accessibilityLabel === "Hiq nga të preferuarat").length).toBeGreaterThan(0);
     expect(fakeSupabase().calls.some((c) => c.name === "story_favorites")).toBe(true);
     await pressText(r, "Lexo");
-    expect(router().push).toHaveBeenCalledWith({ pathname: "/(main)/baby/stories/read/[slug]", params: { slug: "varka-e-letres", from: "0" } });
+    expect(router().push).toHaveBeenCalledWith("/baby/stories/read/varka-e-letres?from=0");
   });
 
   it("përralla që s'është më në bazë, dhe gabimi pa rrjet për përrallë që s'e ka telefoni", async () => {

@@ -12,7 +12,7 @@ import { recordViewed } from "@/lib/shop/recentlyViewed";
 import { Product } from "@/lib/homeContent";
 import { fetchProductById, fetchRelatedProducts } from "@/lib/shopData";
 import { ProductCard } from "@/components/ProductCard";
-import { BackButton, goBackOr } from "@/components/ui/BackButton";
+import { BackButton, goBackOr, openHere } from "@/components/ui/BackButton";
 import { track } from "@/lib/analytics/posthog";
 import { ProductReviews, Stars } from "@/components/shop/ProductReviews";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
@@ -126,7 +126,7 @@ export default function ProductDetailsScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("cart_title")}
-            onPress={() => router.push("/shop/cart")}
+            onPress={() => openHere("/shop/cart")}
             style={shadows.soft}
             className="w-10 h-10 rounded-full bg-surface items-center justify-center"
           >
@@ -251,7 +251,7 @@ export default function ProductDetailsScreen() {
             >
               {related.map((p) => (
                 <View key={p.id} className="mr-3">
-                  <ProductCard product={p} cardWidth={150} onPress={() => router.push(`/shop/${p.id}`)} />
+                  <ProductCard product={p} cardWidth={150} onPress={() => openHere(`/shop/${p.id}`)} />
                 </View>
               ))}
             </ScrollView>
@@ -293,7 +293,7 @@ export default function ProductDetailsScreen() {
               icon: product.icon,
             }, 1, { quiet: true });
             track("added_to_cart", { product_id: product.id, price: product.price });
-            router.push("/shop/cart");
+            openHere("/shop/cart");
           }}
           className="flex-1 bg-olive rounded-xl2 py-3.5 items-center"
         >

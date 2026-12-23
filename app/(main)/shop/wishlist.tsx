@@ -1,16 +1,14 @@
 import { View, Text, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
 import { useAppState } from "@/lib/state/AppStateContext";
 import { Icon } from "@/components/ui/Icon";
 import { shadows } from "@/lib/shadows";
 import { ZoomScreen } from "@/components/ZoomScreen";
-import { BackButton } from "@/components/ui/BackButton";
+import { BackButton, openHere } from "@/components/ui/BackButton";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 export default function WishlistScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
   const { state, toggleFavorite } = useAppState();
 
   return (
@@ -34,7 +32,7 @@ export default function WishlistScreen() {
               {state.favorites.map((f) => (
                 <Pressable
                   key={f.id}
-                  onPress={() => router.push(`/shop/${f.id}`)}
+                  onPress={() => openHere(`/shop/${f.id}`)}
                   style={shadows.soft}
                   className="flex-row items-center bg-surface rounded-xl2 p-3 mb-3"
                 >

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Animated, View, Text, Image } from "react-native";
 import { Pressable } from "@/components/ui/Pressable";
 import { useRouter } from "expo-router";
+import { openHere } from "@/components/ui/BackButton";
 import { BadgeCheck, Bookmark, Ellipsis, Heart, Info, MessageCircle, Send } from "lucide-react-native";
 import { haptics } from "@/lib/haptics";
 import { useCurrentUserId } from "@/lib/hooks/useCurrentUserId";
@@ -164,7 +165,7 @@ export function PostCard({ post, onOpen, onRemoved, interactiveMedia = false, li
         <Pressable
           onPress={() => {
             haptics.tap();
-            router.push(`/community/user/${post.authorId}`);
+            openHere(`/community/user/${post.authorId}`);
           }}
           disabled={!linkAuthor}
           accessibilityRole={linkAuthor ? "button" : undefined}

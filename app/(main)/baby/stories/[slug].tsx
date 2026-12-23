@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { View, Text, ScrollView, Pressable, ActivityIndicator, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, type Href } from "expo-router";
 import { BookOpen, Clock, Heart, RotateCcw } from "lucide-react-native";
-import { BackButton } from "@/components/ui/BackButton";
+import { BackButton, openHere } from "@/components/ui/BackButton";
+import { pathHere } from "@/lib/navigation/history";
 import { StoryBookCover } from "@/components/stories/StoryBookCover";
 import { CATEGORY_META, useStoryMeta } from "@/components/stories/StoryParts";
 import { useBookFonts } from "@/components/stories/book/theme";
@@ -58,7 +59,7 @@ export default function StoryDetail() {
   const read = (from: number) => {
     if (!story) return;
     haptics.tap();
-    router.push({ pathname: "/(main)/baby/stories/read/[slug]", params: { slug: story.slug, from: String(from) } });
+    openHere(`/baby/stories/read/${story.slug}?from=${from}`);
   };
 
   const actions = story ? (
@@ -108,7 +109,7 @@ export default function StoryDetail() {
             {state.kind === "missing" ? t("stories_not_found") : t("stories_load_error")}
           </Text>
           <Pressable
-            onPress={() => (state.kind === "missing" ? router.replace("/(main)/baby/stories") : retry())}
+            onPress={() => (state.kind === "missing" ? router.replace(pathHere("/baby/stories") as Href) : retry())}
             accessibilityRole="button"
             className="mt-4 justify-center rounded-full bg-ink px-5"
             style={{ minHeight: 44 }}

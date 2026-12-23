@@ -1,9 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { View, Text, TextInput, Pressable, FlatList, ScrollView, ActivityIndicator, RefreshControl, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
 import { Heart, Search, X } from "lucide-react-native";
-import { BackButton } from "@/components/ui/BackButton";
+import { BackButton, openHere } from "@/components/ui/BackButton";
 import { BookCard, CATEGORY_META, Chip, HeroCard, SectionTitle, StoryRow, StoryTile } from "@/components/stories/StoryParts";
 import { useBookFonts } from "@/components/stories/book/theme";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
@@ -61,8 +60,8 @@ export default function StoriesLibrary() {
   const recent = pick(user.recent);
   const favorites = pick(user.favorites);
 
-  const open = useCallback((slug: string) => router.push({ pathname: "/(main)/baby/stories/[slug]", params: { slug } }), []);
-  const read = useCallback((slug: string, from: number) => router.push({ pathname: "/(main)/baby/stories/read/[slug]", params: { slug, from: String(from) } }), []);
+  const open = useCallback((slug: string) => openHere(`/baby/stories/${slug}`), []);
+  const read = useCallback((slug: string, from: number) => openHere(`/baby/stories/read/${slug}?from=${from}`), []);
   const bleed = { marginHorizontal: -padH };
   const rowPad = { paddingHorizontal: padH };
   const countLabel = (n: number) => (n === 1 ? t("stories_count_one") : t("stories_count", { n }));

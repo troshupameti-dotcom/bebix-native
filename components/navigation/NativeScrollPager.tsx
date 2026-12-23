@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, Children, type ReactElement, type ReactNode } from "react";
 import { Animated, Keyboard, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from "react-native";
+import { isTabSwitch } from "@/lib/navigation/history";
 import { targetPage } from "@/lib/navigation/pagerMath";
 
 /**
@@ -84,13 +85,13 @@ export function Pager({
     onTabSelect?.({ index: page });
   };
 
-  // Skeda e zgjedhur nga shiriti ose nga navigimi. Kur ndryshon gjerësia ose numri i skedave, vendoset pa lëvizje.
+  // Skeda e zgjedhur nga shiriti rrëshqet; nga një lidhje ose "mbrapa" vendoset menjëherë (isTabSwitch). Kur ndryshon gjerësia ose numri i skedave, vendoset pa lëvizje.
   useLayoutEffect(() => {
     const resized = last.current.width !== width || last.current.count !== count;
     last.current = { width, count };
     if (!width || (!resized && target.current === index)) return;
     target.current = index;
-    scrollRef.current?.scrollTo({ x: index * width, y: 0, animated: !resized && animationEnabled });
+    scrollRef.current?.scrollTo({ x: index * width, y: 0, animated: !resized && animationEnabled && isTabSwitch() });
   }, [index, width, count, animationEnabled]);
 
   useEffect(() => {
