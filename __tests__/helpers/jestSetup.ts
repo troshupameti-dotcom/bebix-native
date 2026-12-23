@@ -22,6 +22,9 @@ jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
   return { __esModule: true, default: Swipeable };
 });
 
+// Testet e Dyqanit e provojnë të hapur; gjendja e mbyllur provohet te shopClosed.test.tsx.
+jest.mock("@/lib/shop/open", () => ({ SHOP_OPEN: true }));
+
 // Tingujt e gjumit (expo-audio): moduli native s'ekziston në jest. Luajtësi i rremë mban vetëm gjendjen.
 jest.mock("expo-audio", () => ({
   createAudioPlayer: () => ({

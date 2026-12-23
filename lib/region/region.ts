@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Language } from "@/lib/i18n/translations";
+import { SHOP_OPEN } from "@/lib/shop/open";
 import { SHIPPING_COUNTRIES, type ShipCountry } from "@/lib/shop/shipping";
 
 /**
@@ -77,7 +78,7 @@ const emit = (next: string | null) => {
 export const getRegion = () => region;
 
 /** Pa vend të zgjedhur Dyqani mbetet: te çdo instalim i ri ekrani i vendit del para tij. */
-export const isShopAvailable = () => region === null || isShipCountry(region);
+export const isShopAvailable = () => SHOP_OPEN && (region === null || isShipCountry(region));
 
 /** Thirret para hyrjes në app (useOnboardingStatus). Instalimet para 20 dhjetorit ishin vetëm për Kosovën. */
 export async function loadRegion(): Promise<void> {

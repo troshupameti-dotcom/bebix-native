@@ -11,6 +11,7 @@ import { haptics } from "@/lib/haptics";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { itemsFor, whatsNewDecision, WHATS_NEW_KEY, WHATS_NEW_VERSION, type WhatsNewItem } from "@/lib/whatsNew";
 import { useBabyNightMode } from "@/lib/baby/useBabyNightMode";
+import { useShopAvailable } from "@/lib/region/region";
 
 const TONE_CYCLE: Tone[] = [TONES.purple, TONES.amber, TONES.pink, TONES.green, TONES.blue, TONES.orange];
 
@@ -20,9 +21,10 @@ export function WhatsNewList({ onOpen }: { onOpen?: (item: WhatsNewItem) => void
   const { t } = useTranslation();
   // Modaliteti i natës vetëm kur ka bebe të lindur (jo gjatë shtatzënisë apo pa fëmijë).
   const night = useBabyNightMode();
+  const shop = useShopAvailable();
   return (
     <View style={{ gap: 10 }}>
-      {itemsFor(Platform.OS).filter((item) => item.key !== "night" || night.relevant).map((item, i) => {
+      {itemsFor(Platform.OS).filter((item) => (item.key !== "night" || night.relevant) && (item.key !== "shop" || shop)).map((item, i) => {
         const tone = themed(TONE_CYCLE[i % TONE_CYCLE.length]);
         return (
           <Pressable

@@ -5,6 +5,7 @@ import { haptics } from "@/lib/haptics";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import type { Language } from "@/lib/i18n/translations";
 import { isShipCountry, regionsFor } from "@/lib/region/region";
+import { SHOP_OPEN } from "@/lib/shop/open";
 import { shadows } from "@/lib/shadows";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 
@@ -62,7 +63,7 @@ export function RegionList({ value, onPick }: { value: string | null; onPick: (c
           >
             <View className="flex-1 py-2">
               <Text className={`text-[15.5px] text-ink ${on ? "font-bodySemibold" : "font-body"}`}>{r[language]}</Text>
-              {isShipCountry(r.code) ? <Text className="mt-0.5 font-body text-xs text-ink-soft">{t("region_with_shop")}</Text> : null}
+              {SHOP_OPEN && isShipCountry(r.code) ? <Text className="mt-0.5 font-body text-xs text-ink-soft">{t("region_with_shop")}</Text> : null}
             </View>
             {on ? <Icon name="check" size={18} color={theme.olive} /> : null}
           </Pressable>
