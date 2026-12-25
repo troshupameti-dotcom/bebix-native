@@ -5,6 +5,8 @@ import { Heart } from "lucide-react-native";
 import { BackButton } from "@/components/ui/BackButton";
 import { Icon } from "@/components/ui/Icon";
 import { BABY_NAMES, filterNames, loadSavedNames, saveNames, type BabyName, type NameGender } from "@/lib/parent/babyNames";
+import { hasRegionNames } from "@/lib/parent/regionNames";
+import { regionName, useRegion } from "@/lib/region/region";
 import { haptics } from "@/lib/haptics";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n/translations";
@@ -18,13 +20,18 @@ const GENDERS: { id: NameGender | "all"; label: TranslationKey }[] = [
   { id: "m", label: "names_boys" },
 ];
 
-/** Emra për bebe: kuptimi, kërkimi (edhe sipas kuptimit: "dritë"), zemra për t'i ruajtur dhe ndarja me familjen. */
+type Source = "region" | "sq" | "all";
+
+/** Emra për bebe: nis me emrat e vendit të zgjedhur te Cilësimet, kuptimi, kërkimi (edhe sipas kuptimit: "dritë"), zemra për t'i ruajtur dhe ndarja me familjen. */
 export default function BabyNamesScreen() {
   const { t, lang } = useTranslation();
   const tones = useTones();
   const theme = useThemeColors();
   const [gender, setGender] = useState<NameGender | "all">("all");
-  const [albanianOnly, setAlbanianOnly] = useState(false);
+  const region = useRegion();
+  const ownRegion = hasRegionNames(region) ? region : null;
+  const [picked, setPicked] = useState<Source>("region");
+  const source: Source = picked === "region" && !ownRegion ? "all" : picked;
   const [onlySaved, setOnlySaved] = useState(false);
   const [query, setQuery] = useState("");
   const [saved, setSaved] = useState<string[]>([]);
@@ -39,8 +46,8 @@ export default function BabyNamesScreen() {
 
   const savedSet = useMemo(() => new Set(saved), [saved]);
   const list = useMemo(
-    () => filterNames({ gender, query, albanianOnly, saved: onlySaved ? savedSet : null }, lang),
-    [gender, query, albanianOnly, onlySaved, savedSet, lang],
+    () => filterNames({ gender, query, albanianOnly: source === "sq", region: source === "region" ? ownRegion : null, saved: onlySaved ? savedSet : null }, lang),
+    [gender, query, source, ownRegion, onlySaved, savedSet, lang],
   );
 
   function toggle(name: string) {
@@ -129,8 +136,12 @@ export default function BabyNamesScreen() {
         </View>
         <View className="mb-3 mt-3 flex-row flex-wrap" style={{ gap: 8 }}>
           {GENDERS.map((g) => chip(t(g.label), gender === g.id, () => setGender(g.id)))}
-          {chip(t("names_albanian"), albanianOnly, () => setAlbanianOnly((v) => !v))}
           {chip(`♥ ${saved.length}`, onlySaved, () => setOnlySaved((v) => !v), `${t("names_saved")}: ${saved.length}`)}
+        </View>
+        <View className="mb-3 flex-row flex-wrap" style={{ gap: 8 }}>
+          {ownRegion ? chip(regionName(ownRegion, lang), source === "region", () => setPicked("region")) : null}
+          {chip(t("names_albanian"), source === "sq", () => setPicked("sq"))}
+          {chip(t("names_all_countries"), source === "all", () => setPicked("all"))}
         </View>
       </View>
       <FlatList

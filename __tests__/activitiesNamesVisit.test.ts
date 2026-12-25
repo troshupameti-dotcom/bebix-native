@@ -1,6 +1,8 @@
 import { activityDay, activityLog, isMilestoneEvent, lastSevenDays } from "@/lib/baby/activities";
 import { parseTimer, timerMinutes } from "@/lib/baby/activityTimer";
 import { BABY_NAMES, filterNames } from "@/lib/parent/babyNames";
+import { hasRegionNames, usedInRegion } from "@/lib/parent/regionNames";
+import { regionsFor } from "@/lib/region/region";
 import { EMPTY_VISIT, addQuestion, reminderTimes, removeQuestion, toggleQuestion } from "@/lib/parent/doctorVisit";
 import { csvEscape } from "@/lib/csv";
 import { translations } from "@/lib/i18n/translations";
@@ -48,7 +50,7 @@ describe("aktivitetet", () => {
 
 describe("emrat", () => {
   it("pa dyfishime, me kuptim në të dyja gjuhët dhe me përkthim të prejardhjes", () => {
-    const keys = BABY_NAMES.map((n) => `${n.gender}-${n.name}`);
+    const keys = BABY_NAMES.map((n) => n.name);
     expect(new Set(keys).size).toBe(keys.length);
     for (const n of BABY_NAMES) {
       expect(n.sq.trim()).not.toBe("");
@@ -58,12 +60,34 @@ describe("emrat", () => {
   });
 
   it("kërkon pa theksa, sipas gjinisë dhe te të ruajturit", () => {
-    const base = { gender: "all" as const, query: "", albanianOnly: false, saved: null };
+    const base = { gender: "all" as const, query: "", albanianOnly: false, region: null, saved: null };
     expect(filterNames({ ...base, gender: "f" }, "sq").every((n) => n.gender === "f")).toBe(true);
     const first = BABY_NAMES[0];
     expect(filterNames({ ...base, query: first.name.toUpperCase() }, "sq")).toContain(first);
     expect(filterNames({ ...base, saved: new Set([first.name]) }, "sq").every((n) => n.name === first.name)).toBe(true);
     expect(filterNames({ ...base, query: "zzzz" }, "sq")).toEqual([]);
+    expect(filterNames({ ...base, query: "lukasz" }, "sq")[0].name).toBe("Łukasz");
+  });
+
+  it("çdo vend i listës ka mjaft emra për vajza dhe djem; grupet janë të njohura", () => {
+    const codes = regionsFor("sq").map((r) => r.code).filter((c) => c !== "ZZ");
+    for (const c of codes) {
+      expect(hasRegionNames(c)).toBe(true);
+      for (const g of ["f", "m"]) expect([c, g, BABY_NAMES.filter((n) => n.gender === g && usedInRegion(n, c)).length >= 25]).toEqual([c, g, true]);
+    }
+    for (const n of BABY_NAMES) expect([n.name, codes.some((c) => usedInRegion(n, c))]).toEqual([n.name, true]);
+    expect(hasRegionNames("ZZ")).toBe(false);
+    expect(hasRegionNames(null)).toBe(false);
+  });
+
+  it("vendi ngushton listën, por kërkimi dhe të ruajturit gjejnë çdo emër", () => {
+    const de = { gender: "all" as const, query: "", albanianOnly: false, region: "DE", saved: null };
+    const names = filterNames(de, "sq").map((n) => n.name);
+    expect(names).toContain("Lukas");
+    expect(names).not.toContain("Agim");
+    expect(filterNames({ ...de, query: "agim" }, "sq").map((n) => n.name)).toContain("Agim");
+    expect(filterNames({ ...de, query: "luka" }, "sq")[0].name).toBe("Lukas");
+    expect(filterNames({ ...de, saved: new Set(["Agim"]) }, "sq").map((n) => n.name)).toEqual(["Agim"]);
   });
 });
 

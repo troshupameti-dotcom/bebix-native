@@ -1,13 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { fold } from "@/lib/settings/search";
+import { REGION_NAMES, firstListGroups, foldName, usedInRegion } from "@/lib/parent/regionNames";
 
 /**
  * Emra për bebe, me kuptimin në të dyja gjuhët. Vetëm emra që kuptimin e kanë të qartë (fjalë shqipe, figura dhe vende
  * të njohura, ose origjinë e dokumentuar); kur origjina është e diskutueshme, emri s'është në listë.
  */
 export type NameGender = "f" | "m";
-export type NameOrigin = "sq" | "la" | "gr" | "he" | "ar" | "de" | "fa" | "tr";
-export type BabyName = { name: string; gender: NameGender; sq: string; en: string; origin: NameOrigin };
+export type NameOrigin = "sq" | "la" | "gr" | "he" | "ar" | "de" | "fa" | "tr" | "en" | "cel" | "nor" | "fi" | "sl" | "hu";
+export type BabyName = { name: string; gender: NameGender; sq: string; en: string; origin: NameOrigin; groups: string[] };
 
 const ROWS: [string, NameGender, string, string, NameOrigin][] = [
   ["Alba", "f", "agim, bardhësi", "dawn, whiteness", "la"],
@@ -163,24 +163,32 @@ const ROWS: [string, NameGender, string, string, NameOrigin][] = [
   ["Ylber", "m", "ylber", "rainbow", "sq"],
 ];
 
-export const BABY_NAMES: BabyName[] = ROWS.map(([name, gender, sq, en, origin]) => ({ name, gender, sq, en, origin })).sort((a, b) =>
-  fold(a.name).localeCompare(fold(b.name)),
-);
+/** Çelësi i renditjes llogaritet një herë për emër: me qindra emra, `localeCompare` te çdo krahasim e vonon hapjen. */
+export const BABY_NAMES: BabyName[] = [
+  ...ROWS.map(([name, gender, sq, en, origin]): BabyName => ({ name, gender, sq, en, origin, groups: firstListGroups(name) })),
+  ...REGION_NAMES,
+]
+  .map((n) => ({ n, key: foldName(n.name) }))
+  .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+  .map(({ n }) => n);
 
-export type NameFilter = { gender: NameGender | "all"; query: string; albanianOnly: boolean; saved: ReadonlySet<string> | null };
+export type NameFilter = { gender: NameGender | "all"; query: string; albanianOnly: boolean; region: string | null; saved: ReadonlySet<string> | null };
 
-/** Kërkimi gjen emrin dhe kuptimin, edhe pa "ë/ç". Emrat që nisin me kërkimin dalin të parët. */
+/** Kërkimi gjen emrin dhe kuptimin, edhe pa "ë/ç". Emrat që nisin me kërkimin dalin të parët.
+ * Vendi ngushton vetëm shfletimin: kërkimi dhe të ruajturit shohin gjithë listën, me emrat e vendit përpara. */
 export function filterNames(f: NameFilter, lang: "sq" | "en", names: BabyName[] = BABY_NAMES): BabyName[] {
-  const q = fold(f.query);
+  const q = foldName(f.query);
+  const region = f.region;
   const list = names.filter(
     (n) =>
       (f.gender === "all" || n.gender === f.gender) &&
       (!f.albanianOnly || n.origin === "sq") &&
+      (!region || !!q || !!f.saved || usedInRegion(n, region)) &&
       (!f.saved || f.saved.has(n.name)) &&
-      (!q || fold(n.name).includes(q) || fold(n[lang]).includes(q)),
+      (!q || foldName(n.name).includes(q) || foldName(n[lang]).includes(q)),
   );
   if (!q) return list;
-  const starts = (n: BabyName) => (fold(n.name).startsWith(q) ? 0 : 1);
+  const starts = (n: BabyName) => (foldName(n.name).startsWith(q) ? 0 : 2) + (!region || usedInRegion(n, region) ? 0 : 1);
   return [...list].sort((a, b) => starts(a) - starts(b));
 }
 
