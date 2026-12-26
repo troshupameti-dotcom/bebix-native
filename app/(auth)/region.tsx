@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { router } from "expo-router";
+import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton } from "@/components/auth/PrimaryButton";
 import { LanguagePicker, RegionList } from "@/components/region/RegionList";
@@ -12,6 +12,8 @@ import { getRegion, languageForRegion, setRegion } from "@/lib/region/region";
  * dorë s'ndërrohet më prej tij.
  */
 export default function RegionScreen() {
+  // Jo `router` global: ai rrëzohet kur shtypet para se navigimi të jetë gati (Sentry, 26 dhjetor).
+  const router = useRouter();
   const { t, setLanguage } = useLanguage();
   const [code, setCode] = useState<string | null>(getRegion);
   const picked = useRef(false);

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
 import { View, Text, Pressable, ScrollView, NativeSyntheticEvent, NativeScrollEvent, type ScrollViewInstance } from "react-native";
 import { useContentWidth } from "@/lib/layout";
-import { router } from "expo-router";
+import { useRouter } from "expo-router";
 import { MotiView } from "moti";
 import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -25,6 +25,8 @@ const SLIDES: { titleKey: TranslationKey; subKey: TranslationKey; image: number;
 ];
 
 export default function WelcomeScreen() {
+  // Jo `router` global: ai rrëzohet kur shtypet para se navigimi të jetë gati (Sentry, 26 dhjetor).
+  const router = useRouter();
   const SCREEN_WIDTH = useContentWidth();
   const { t } = useTranslation();
   const theme = useThemeColors();
