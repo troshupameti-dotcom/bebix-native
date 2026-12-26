@@ -7,6 +7,7 @@ import { authCallbackUrl, authRedirectTo } from "@/lib/auth/callbackUrl";
 import Svg, { Path } from "react-native-svg";
 import { supabase } from "@/lib/supabase/client";
 import { parseOAuthRedirect } from "@/lib/auth/oauthRedirect";
+import { openAuthSession } from "@/lib/auth/authSession";
 import { nativeGoogleAvailable, signInWithGoogleNative } from "@/lib/auth/googleNative";
 import { captureToSentry } from "@/lib/errors/sentry";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
@@ -151,14 +152,12 @@ ${redirectTo}` : t("auth_redirect_blocked");
       }
 
       // Në Expo Go, Supabase kthehet te faqja e webit, e cila e çon shfletuesin te adresa e app-it: ajo pritet këtu.
-      const result = await WebBrowser.openAuthSessionAsync(data.url, authCallbackUrl());
+      const returnedUrl = await openAuthSession(data.url, authCallbackUrl());
 
-      if (result.type !== "success" || !result.url) {
-        // Përdoruesi e anuloi/mbylli browser-in — s'ka nevojë për gabim.
-        return;
-      }
+      // Përdoruesi e anuloi/mbylli browser-in — s'ka nevojë për gabim.
+      if (!returnedUrl) return;
 
-      const parsed = parseOAuthRedirect(result.url);
+      const parsed = parseOAuthRedirect(returnedUrl);
       let userId: string | undefined;
 
       if (parsed.type === "error") {
