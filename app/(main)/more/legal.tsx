@@ -21,7 +21,7 @@ import { useTranslation } from "@/lib/i18n/LanguageContext";
  * (pranonte porosi). Tani secila prej tyre përshkruan gjendjen e vërtetë.
  */
 
-const LAST_UPDATED = "24 tetor 2026";
+const LAST_UPDATED = "28 dhjetor 2026";
 
 const DOCS: { title: string; body: string }[] = [
   {
@@ -39,6 +39,7 @@ const DOCS: { title: string; body: string }[] = [
       "• Llogaria: email-i, dhe emri nëse e shkruan. Kur hyn me Google, marrim email-in dhe emrin nga Google.\n" +
       "• Bebi: emri, datëlindja, gjinia nëse e shton, dhe çdo regjistrim që fut vetë — ushqyerje, gjumë, pelena, rritje, vaksina, të dhëna mjekësore, momente me foto.\n" +
       "• Komuniteti: postimet, komentet, pëlqimet, foto e video që ngarkon.\n" +
+      "• Mesazhet private: teksti që i shkruan një prindi ose eksperti tjetër. I sheh vetëm ti dhe ai që e merr. Kur dikush raporton një mesazh, ekipi i TROA-s sheh vetëm atë mesazh.\n" +
       "• Dyqani: emri, telefoni dhe adresa që shkruan te porosia, bashkë me produktet e porositura.\n" +
       "• Telefoni: një identifikues për njoftimet (push token), nëse i lejon njoftimet.\n" +
       "• Asistenti AI: sa pyetje ke bërë sot (pa përmbajtjen), dhe përgjigjet që raporton vetë. Bisedat nuk ruhen.\n" +
