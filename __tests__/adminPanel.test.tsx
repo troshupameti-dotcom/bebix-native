@@ -157,6 +157,7 @@ describe("çdo ekran i panelit hapet me të dhëna", () => {
     expect(visibleText(experts.root).join(" ")).toContain("Dr. Arta");
 
     fake.tables.ai_reports = [{ id: "ai1", question: "Sa gjumë?", answer: "Rreth 14 orë.", reason: "unsafe", note: null, status: "open", created_at: ORDER.created_at }];
+    fake.tables.dm_reports = [{ id: "dm1", message_id: "m1", message_text: "Mesazh fyes", message_at: ORDER.created_at, reason: "harassment", status: "open", created_at: ORDER.created_at }];
     const reports = await renderScreen(<AdminReports />);
     await settle();
     const reportsText = visibleText(reports.root).join(" ");
@@ -165,5 +166,9 @@ describe("çdo ekran i panelit hapet me të dhëna", () => {
     expect(reportsText).toContain("Asistenti AI");
     expect(reportsText).toContain("E rrezikshme për shëndetin");
     expect(reportsText).toContain("Rreth 14 orë.");
+    // Mesazhet private: vetëm teksti i raportuar, me arsyen dhe butonin e fshirjes.
+    expect(reportsText).toContain("Mesazhet private Ngacmim");
+    expect(reportsText).toContain("Mesazh fyes");
+    expect(reportsText).toContain("Fshi mesazhin");
   });
 });

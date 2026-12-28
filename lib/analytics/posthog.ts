@@ -92,6 +92,8 @@ export function track(event: AnalyticsEvent, props: Props = {}): void {
             platform: Platform.OS,
             app_version: Constants.expoConfig?.version ?? null,
             is_signed_in: userId !== null,
+            // PostHog-u të mos e nxjerrë vendndodhjen nga IP-ja: te Data safety kemi deklaruar se s'e mbledhim.
+            $geoip_disable: true,
           },
           timestamp: new Date().toISOString(),
         }),

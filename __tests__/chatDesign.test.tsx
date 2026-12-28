@@ -57,4 +57,21 @@ describe("biseda", () => {
     await act(async () => r.root.findByType(TextInput).props.onChangeText("Tung"));
     expect(send().props.accessibilityState).toEqual({ disabled: false });
   });
+
+  it("mesazhi i tjetrit raportohet: shtyp gjatë, zgjidh arsyen", async () => {
+    const fake = fakeSupabase();
+    fake.tables.dm_messages = [msg("2", "me", "Tung", 1), msg("1", "ana", "Fyerje", 3)];
+    const sent: unknown[] = [];
+    fake.rpc.report_dm_message = (args?: unknown) => { sent.push(args); return null; };
+    const r = await renderScreen(<Chat />);
+    await settle();
+    const bubble = r.root.findAll((n) => typeof n.props.onLongPress === "function" && String(n.props.accessibilityLabel).startsWith("Fyerje"))[0];
+    await act(async () => bubble.props.onLongPress());
+    const row = (label: string) =>
+      r.root.findAll((n) => typeof n.props.onPress === "function" && visibleText(n).includes(label)).pop()!;
+    await act(async () => row("Raporto mesazhin").props.onPress());
+    await act(async () => row("Ngacmim ose gjuhë fyese").props.onPress());
+    await settle();
+    expect(sent).toEqual([{ p_message: "1", p_reason: "harassment" }]);
+  });
 });

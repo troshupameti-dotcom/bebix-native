@@ -5,11 +5,13 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { haptics } from "@/lib/haptics";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n/translations";
-import { blockUser, reportComment, reportPost, type ReportReason } from "@/lib/communityData";
+import { blockUser, reportComment, reportMessage, reportPost, type ReportReason } from "@/lib/communityData";
 
 export type ModerationTarget =
   | { kind: "post"; id: string; authorId: string; authorName: string; isMine: boolean }
-  | { kind: "comment"; id: string; authorId: string; authorName: string; isMine: boolean };
+  | { kind: "comment"; id: string; authorId: string; authorName: string; isMine: boolean }
+  /** Mesazh privat nga tjetri; të miat fshihen te vetë biseda. */
+  | { kind: "message"; id: string; authorId: string; authorName: string; isMine: false };
 
 type Props = {
   target: ModerationTarget | null;
@@ -29,7 +31,7 @@ const REASONS: { value: ReportReason; labelKey: TranslationKey }[] = [
 ];
 
 /**
- * Menuja "⋯" e postimeve dhe komenteve: fshi (tëndin), ose raporto / blloko
+ * Menuja "⋯" e postimeve, komenteve dhe mesazheve private: fshi (tëndin), ose raporto / blloko
  * (të tjerëve). Raportimi dhe bllokimi kërkohen nga App Store për çdo app ku
  * përdoruesit publikojnë përmbajtje (guideline 1.2).
  */
@@ -44,6 +46,8 @@ function SheetBody({ target, onClose, onDelete, onBlocked }: Props & { target: M
   const [step, setStep] = useState<"actions" | "reasons">("actions");
   const [busy, setBusy] = useState(false);
   const isPost = target?.kind === "post";
+  const reportLabel = { post: "mod_report_post", comment: "mod_report_comment", message: "mod_report_message" } as const;
+  const sendTo = { post: reportPost, comment: reportComment, message: reportMessage };
 
   async function run(action: () => Promise<void>, done: () => void) {
     setBusy(true);
@@ -104,7 +108,7 @@ function SheetBody({ target, onClose, onDelete, onBlocked }: Props & { target: M
   function sendReport(reason: ReportReason) {
     const item = target;
     run(
-      () => (item.kind === "post" ? reportPost(item.id, reason) : reportComment(item.id, reason)),
+      () => sendTo[item.kind](item.id, reason),
       () => {
         haptics.success();
         onClose();
@@ -125,7 +129,7 @@ function SheetBody({ target, onClose, onDelete, onBlocked }: Props & { target: M
             <Row icon="close" label={isPost ? t("mod_delete_post") : t("mod_delete_comment")} destructive onPress={confirmDelete} />
           ) : (
             <>
-              <Row icon="shield" label={isPost ? t("mod_report_post") : t("mod_report_comment")} onPress={() => setStep("reasons")} />
+              <Row icon="shield" label={t(reportLabel[target.kind])} onPress={() => setStep("reasons")} />
               <Row icon="eyeOff" label={t("mod_block_who", { name: target.authorName })} destructive onPress={confirmBlock} />
             </>
           )}

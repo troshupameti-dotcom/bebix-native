@@ -70,13 +70,14 @@ async function fetchInsightOrders(): Promise<{ rows: InsightOrder[]; error: stri
 
 export async function fetchDashboard(): Promise<Dashboard> {
   const countOf = (table: string) => supabase.from(table).select("id", { count: "exact", head: true });
-  const [summary, top, experts, reports, aiReports, drafts, products, brands, verified, lowStock, orders, activity] = await Promise.all([
+  const [summary, top, experts, reports, aiReports, dmReports, drafts, products, brands, verified, lowStock, orders, activity] = await Promise.all([
     supabase.from("admin_sales_summary").select("*").maybeSingle(),
     supabase.from("admin_top_products").select("*").order("units", { ascending: false }).limit(200),
     supabase.from("expert_applications").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("community_reports").select("id", { count: "exact", head: true }).eq("status", "open"),
     // Pa migrimin e AI-së tabela mungon: numri del 0.
     supabase.from("ai_reports").select("id", { count: "exact", head: true }).eq("status", "open"),
+    supabase.from("dm_reports").select("id", { count: "exact", head: true }).eq("status", "open"),
     // Pa migrimin e përrallave tabela mungon: numri del 0.
     supabase.from("stories").select("id", { count: "exact", head: true }).eq("status", "draft"),
     countOf("products").eq("is_active", true),
@@ -104,7 +105,7 @@ export async function fetchDashboard(): Promise<Dashboard> {
     cancelledPct30: num(s.cancelled_pct_30d),
     pendingOrders: num(s.pending_now),
     pendingExperts: experts.count ?? 0,
-    openReports: (reports.count ?? 0) + (aiReports.error ? 0 : aiReports.count ?? 0),
+    openReports: (reports.count ?? 0) + (aiReports.error ? 0 : aiReports.count ?? 0) + (dmReports.error ? 0 : dmReports.count ?? 0),
     storyDrafts: drafts.error ? 0 : drafts.count ?? 0,
     top: sold.slice().sort((a, b) => b.revenue - a.revenue).slice(0, 8),
     products: products.count ?? 0,
@@ -551,6 +552,37 @@ export async function removeReported(kind: "post" | "comment", id: string): Prom
 
 export async function markReports(kind: "post" | "comment", id: string, status: "dismissed" | "reviewed"): Promise<void> {
   const { error } = await supabase.from("community_reports").update({ status }).eq(kind === "post" ? "post_id" : "comment_id", id);
+  fail(error);
+}
+
+// ---- Raportimet e mesazheve private ----
+
+export type DmReport = { id: string; text: string; messageAt: string; reason: string; status: string; createdAt: string; canRemove: boolean };
+
+/** Mesazhet private që raportuan prindërit (vetëm teksti i raportuar, jo biseda); null para migrimit dm_reports. */
+export async function fetchDmReports(tab: ReportTab): Promise<DmReport[] | null> {
+  let query = supabase.from("dm_reports").select("id, message_id, message_text, message_at, reason, status, created_at").order("created_at", { ascending: false }).limit(100);
+  if (tab !== "all") query = query.eq("status", tab);
+  const { data, error } = await query;
+  if (error) return null;
+  return ((data ?? []) as Record<string, any>[]).map((r) => ({
+    id: r.id,
+    text: r.message_text ?? "",
+    messageAt: r.message_at,
+    reason: r.reason ?? "other",
+    status: r.status ?? "open",
+    createdAt: r.created_at,
+    canRemove: !!r.message_id,
+  }));
+}
+
+export async function markDmReport(id: string, status: "dismissed" | "reviewed"): Promise<void> {
+  const { error } = await supabase.from("dm_reports").update({ status }).eq("id", id);
+  fail(error);
+}
+
+export async function removeReportedDm(id: string): Promise<void> {
+  const { error } = await supabase.rpc("remove_reported_dm", { p_report: id });
   fail(error);
 }
 

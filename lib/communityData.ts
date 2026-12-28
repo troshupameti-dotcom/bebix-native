@@ -680,6 +680,12 @@ export function reportComment(commentId: string, reason: ReportReason) {
   return report({ comment_id: commentId }, reason);
 }
 
+/** Mesazh privat i raportuar: serveri e kopjon tekstin për adminët (dm_reports) dhe pranon vetëm mesazhin e tjetrit. */
+export async function reportMessage(messageId: string, reason: ReportReason) {
+  const { error } = await supabase.rpc("report_dm_message", { p_message: messageId, p_reason: reason });
+  if (error) throw error;
+}
+
 export async function blockUser(userId: string) {
   const uid = await getCurrentUserId();
   if (!uid) throw new Error("Duhet të jesh i kyçur.");

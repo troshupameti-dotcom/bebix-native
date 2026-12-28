@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { useToast } from "@/lib/toast/ToastContext";
 import { AdminScreen, Btn, Card, Chips, Empty, ErrorNote, Loading, Pill, SectionTitle, confirm, runAction, useAdminData } from "@/components/admin/AdminUI";
-import { fetchAiReports, fetchReports, markAiReportReviewed, markReports, removeReported, type ReportGroup, type ReportTab } from "@/lib/admin/api";
+import { fetchAiReports, fetchDmReports, fetchReports, markAiReportReviewed, markDmReport, markReports, removeReported, removeReportedDm, type DmReport, type ReportGroup, type ReportTab } from "@/lib/admin/api";
 import { AI_REPORT_REASON, REPORT_REASON, REPORT_STATUS, TONES, dateOnly, dateTime } from "@/lib/admin/labels";
 
 const TABS: { key: ReportTab; label: string }[] = [
@@ -17,8 +17,8 @@ export default function AdminReports() {
   const { showToast } = useToast();
   const [tab, setTab] = useState<ReportTab>("open");
   const { data, error, refreshing, reload, pull } = useAdminData(async () => {
-    const [community, ai] = await Promise.all([fetchReports(tab), fetchAiReports(tab)]);
-    return { community, ai };
+    const [community, ai, dm] = await Promise.all([fetchReports(tab), fetchAiReports(tab), fetchDmReports(tab)]);
+    return { community, ai, dm };
   }, [tab], "raportime");
 
   function remove(g: ReportGroup) {
@@ -38,8 +38,24 @@ export default function AdminReports() {
     });
   }
 
+  function removeDm(r: DmReport) {
+    confirm("Fshi mesazhin", "Të fshihet mesazhi për të dy? Teksti mbetet te raportimi.", "Fshi", () =>
+      void runAction(() => removeReportedDm(r.id), () => {
+        showToast("U fshi.");
+        reload();
+      })
+    );
+  }
+
+  function markDm(r: DmReport, status: "dismissed" | "reviewed") {
+    void runAction(() => markDmReport(r.id, status), () => {
+      showToast("U ruajt.");
+      reload();
+    });
+  }
+
   return (
-    <AdminScreen title="Raportimet" subtitle="Postime dhe komente të raportuara në Komunitet." refreshing={refreshing} onRefresh={pull}>
+    <AdminScreen title="Raportimet" subtitle="Postime, komente dhe mesazhe të raportuara në Komunitet." refreshing={refreshing} onRefresh={pull}>
       <Chips items={TABS} value={tab} onChange={setTab} />
       <ErrorNote message={error} />
       {!data && !error ? <Loading /> : null}
@@ -78,11 +94,34 @@ export default function AdminReports() {
               ) : null}
             </Card>
           ))}
-          <SectionTitle>Komuniteti</SectionTitle>
         </>
       ) : null}
-      {data && data.community.length === 0 && !(data.ai && data.ai.length) ? <Empty title="S'ka raportime me këtë filtër." /> : null}
-      {data && data.community.length === 0 && data.ai && data.ai.length > 0 ? <Empty title="S'ka raportime të Komunitetit me këtë filtër." /> : null}
+      {/* Mesazhet private: shihet vetëm mesazhi i raportuar, jo biseda. */}
+      {data?.dm && data.dm.length > 0 ? (
+        <>
+          <SectionTitle>Mesazhet private</SectionTitle>
+          {data.dm.map((r) => (
+            <Card key={r.id}>
+              <View className="flex-row flex-wrap items-center gap-2">
+                <Pill label={REPORT_REASON[r.reason] ?? r.reason} tone={TONES.orange} />
+                <Pill label={REPORT_STATUS[r.status] ?? r.status} />
+                <Text className="font-body text-xs text-ink-faint">{dateTime(r.messageAt)}</Text>
+              </View>
+              <View className="mt-3 rounded-xl bg-cream-soft p-3.5">
+                <Text className="font-body text-sm leading-5 text-ink">{r.text}</Text>
+              </View>
+              <View className="mt-4 flex-row flex-wrap gap-2">
+                {r.canRemove ? <Btn small kind="danger" label="Fshi mesazhin" onPress={() => removeDm(r)} /> : null}
+                {r.status === "open" ? <Btn small kind="light" label="Në rregull, shpërfille" onPress={() => markDm(r, "dismissed")} /> : null}
+                {r.status === "open" ? <Btn small kind="light" label="Shënoje të shqyrtuar" onPress={() => markDm(r, "reviewed")} /> : null}
+              </View>
+            </Card>
+          ))}
+        </>
+      ) : null}
+      {data?.ai?.length || data?.dm?.length ? <SectionTitle>Komuniteti</SectionTitle> : null}
+      {data && data.community.length === 0 && !data.ai?.length && !data.dm?.length ? <Empty title="S'ka raportime me këtë filtër." /> : null}
+      {data && data.community.length === 0 && (data.ai?.length || data.dm?.length) ? <Empty title="S'ka raportime të Komunitetit me këtë filtër." /> : null}
       {data?.community.map((g) => {
         const noun = g.kind === "post" ? "Postim" : "Koment";
         return (

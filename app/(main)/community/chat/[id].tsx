@@ -6,6 +6,7 @@ import * as ScreenCapture from "expo-screen-capture";
 import { ArrowUp, Camera, Ellipsis } from "lucide-react-native";
 import { BackButton, goBackOr } from "@/components/ui/BackButton";
 import { Avatar } from "@/components/community/PostCard";
+import { ModerationSheet, type ModerationTarget } from "@/components/community/ModerationSheet";
 import { haptics } from "@/lib/haptics";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useThemeColors } from "@/lib/theme/useThemeColors";
@@ -29,7 +30,7 @@ function sameGroup(a: Message | undefined, b: Message | undefined): boolean {
 }
 
 /**
- * Biseda: mesazhet (më të rejat poshtë), dërgimi, fshirja e mesazhit tim (shtyp gjatë), bllokimi. Mesazhet e reja
+ * Biseda: mesazhet (më të rejat poshtë), dërgimi, fshirja e mesazhit tim dhe raportimi i mesazhit të tjetrit (shtyp gjatë), bllokimi. Mesazhet e reja
  * vijnë menjëherë. Mesazhet e njëpasnjëshme të të njëjtit person grupohen, me orën vetëm te i fundit.
  * Screenshot-i: në Android ndalohet (ekrani del i zi); në iPhone, ku Apple s'e lejon ndalimin, biseda merr shënimin
  * "bëri një screenshot".
@@ -45,6 +46,7 @@ export default function ChatScreen() {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  const [reporting, setReporting] = useState<ModerationTarget | null>(null);
   const loadingMore = useRef(false);
 
   // Tastiera: hapësira poshtë = sa e mbulon tastiera ekranin e bisedës (pa shiritin e tab-eve, kur është aty).
@@ -126,8 +128,12 @@ export default function ChatScreen() {
   }
 
   function messageMenu(m: Message) {
-    if (m.senderId !== me || m.kind !== "text") return;
+    if (!me || !other || m.kind !== "text") return;
     haptics.select();
+    if (m.senderId !== me) {
+      setReporting({ kind: "message", id: m.id, authorId: other.otherId, authorName: other.otherName, isMine: false });
+      return;
+    }
     Alert.alert(t("dm_delete_title"), t("dm_delete_body"), [
       { text: t("cancel"), style: "cancel" },
       {
@@ -149,7 +155,8 @@ export default function ChatScreen() {
     if (!other) return;
     haptics.tap();
     Alert.alert(other.otherName, undefined, [
-      { text: t("dm_view_profile"), onPress: () => router.push(`/community/user/${other.otherId}`) },
+      // Android shfaq më së shumti 3 butona; profili hapet me prekjen e emrit lart.
+      { text: t("dm_report"), onPress: () => Alert.alert(t("dm_report"), t("dm_report_how")) },
       {
         text: t("dm_block"),
         style: "destructive",
@@ -324,6 +331,7 @@ export default function ChatScreen() {
           )}
         </View>
       ) : null}
+      <ModerationSheet target={reporting} onClose={() => setReporting(null)} onBlocked={() => goBackOr("/(main)/community/inbox")} />
     </SafeAreaView>
   );
 }
